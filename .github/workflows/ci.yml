@@ -37,6 +37,11 @@ jobs:
       - run: uv run python manage.py makemigrations --check --dry-run
       - run: uv run python manage.py migrate --noinput
       - run: uv run pytest -m 'not e2e' --cov --cov-report=term-missing --cov-fail-under=80
+      - name: Critical service coverage
+        run: |
+          for module in core audit catalog inventory; do
+            uv run coverage report --include="apps/$module/services.py" --fail-under=90
+          done
       - run: uv run playwright install --with-deps chromium firefox webkit
       - run: uv run pytest -m e2e --browser chromium --browser firefox --browser webkit
       - run: docker build -t salao-marisa:ci .
