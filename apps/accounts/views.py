@@ -1,7 +1,7 @@
 from time import time as timestamp
 
 from django.contrib import messages
-from django.contrib.auth import logout
+from django.contrib.auth import get_user_model, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.db import transaction
@@ -60,7 +60,7 @@ def preferences(request):
     form = PreferencesForm(request.POST if request.method == "POST" else None, initial=initial)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
-            user = type(request.user).objects.select_for_update().get(pk=request.user.pk)
+            user = get_user_model().objects.select_for_update().get(pk=request.user.pk)
             user.preferences = (user.preferences or {}) | form.cleaned_data
             user.save(update_fields=["preferences"])
             audit_event(user, "preferences.updated")

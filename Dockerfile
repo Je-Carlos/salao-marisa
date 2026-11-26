@@ -1,4 +1,4 @@
-FROM python:3.13.11-slim-bookworm
+FROM python:3.13.18-slim-bookworm
 RUN pip install --no-cache-dir uv==0.13.7
 WORKDIR /app
 COPY pyproject.toml uv.lock ./

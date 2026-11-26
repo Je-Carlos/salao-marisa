@@ -38,6 +38,19 @@ def summarize(results):
 
 
 def evaluate(case, model=MODEL):
+    case = dict(case)
+    if case.get("source_paths"):
+        project = Path(__file__).resolve().parents[2]
+        sources = {}
+        for name in case["source_paths"]:
+            source = (project / name).resolve()
+            if not source.is_relative_to(project) or source.suffix not in (".py", ".sh", ".yaml"):
+                raise ValueError("Unsafe source path")
+            sources[name] = source.read_text()
+        case["behavior"] = (
+            "Review the actual source snapshot, not a claimed behavior: " + json.dumps(sources)
+        )
+
     result = {k: case[k] for k in ("id", "expected", "critical")}
     with tempfile.TemporaryDirectory(prefix="marisa-eval-") as directory:
         root = Path(directory)

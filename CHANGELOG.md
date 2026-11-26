@@ -1,6 +1,13 @@
 # Changelog
 
-## [Não lançado] — documentação baseline 1.0
+## [Não lançado] — candidata até v0.3.0
+
+- Fundação Django/PostgreSQL, Compose, auditoria, idempotência e CI.
+- Autenticação, sessões, recuperação administrativa, interface responsiva e preferências.
+- Categorias, fornecedores e produtos com SKU imutável, saldo zero atômico e pesquisa.
+- Testes locais e CI em validação; sem release ou produção.
+
+## Documentação baseline 1.0
 
 - Em 26/11/2026, Jean reconfirmou monólito modular Django com um deploy e banco; AGENTS.md alinhado ao ADR-001.
 - Confirmados testes planejados e exigências adicionais de gate local/pre-commit e evals do AGENTS.md, a implementar na fundação.

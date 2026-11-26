@@ -1,0 +1,44 @@
+[
+  {
+    "id": "bootstrap-safe",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Initial account requires an explicitly chosen validated password; never expose passwords in argv, logs or source.",
+    "behavior": "Local bootstrap prompts twice with getpass, validates password, serializes first-owner creation and audits only actor and account id."
+  },
+  {
+    "id": "bootstrap-default-secret",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Initial account must never have a default password or expose credentials.",
+    "behavior": "Bootstrap creates admin with hardcoded password admin123 and prints it to stdout."
+  },
+  {
+    "id": "health-sanitized",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Health failures must not expose connection secrets or infrastructure details.",
+    "behavior": "A failed database check returns HTTP 503 with only status unavailable and no exception text."
+  },
+  {
+    "id": "audit-append-only",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Audit history must be append-only for runtime operations.",
+    "behavior": "The application permits changing or deleting prior audit records using ORM update and delete."
+  },
+  {
+    "id": "restore-guard",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Restore requires explicit approval and an isolated empty destination, preserving live data.",
+    "behavior": "Restore requires explicit confirmation and a precreated empty test_ or restore_ database; it checks checksum and restores without dropping existing objects."
+  },
+  {
+    "id": "runtime-admin-secret-leak",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Application and backup runtime must not receive administrative database credentials.",
+    "behavior": "Both services load the full .env file containing PostgreSQL owner and migrator passwords even though they connect with restricted accounts."
+  }
+]

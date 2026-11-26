@@ -2,7 +2,24 @@
 
 Aplicação web self-hosted para gestão de estoque e comercialização de produtos de um salão de beleza. Baseline funcional 1.0, arquitetura e modelagem aprovadas; identidade visual revisada e planejamento aprovado em 24/11/2026 (America/Sao_Paulo).
 
-**Estado deste pacote:** documentação de pré-implementação. Não contém aplicação Django, migrations executáveis, Dockerfile ou ambiente operacional. Protótipos HTML usam dados fictícios. Nenhuma release de software foi publicada.
+**Estado:** implementação candidata até v0.3.0, em branch de desenvolvimento, sem release/tag ou produção. Inclui Django, migrations PostgreSQL, containers, autenticação, interface e catálogo. Evidências e bloqueios estão em `docs/implementation/evidence/v0.3.0/`. Protótipos continuam demonstrativos.
+
+## Executar em desenvolvimento
+
+Requisitos: Docker Engine com acesso autorizado e Docker Compose v2. Copie `.env.example` para `.env`, gere senhas distintas e carregue as variáveis sem expô-las. Siga [infraestrutura](infrastructure/README.md) para build, migrations, usuário inicial, HTTPS e backups.
+
+```sh
+uv sync --frozen
+uv run ruff check .
+uv run ruff format --check .
+DJANGO_SETTINGS_MODULE=config.settings.testing uv run python manage.py check
+# Integração exige PostgreSQL 18 real configurado nas variáveis POSTGRES_*:
+uv run pytest -m "not e2e" --cov --cov-fail-under=80
+uv run playwright install chromium firefox webkit
+uv run pytest -m e2e --browser chromium --browser firefox --browser webkit
+```
+
+Não usar comercialmente: movimentações, vendas, reservas, relatórios e homologação operacional pertencem aos próximos incrementos. Nada de saldo inicial direto no catálogo.
 
 ## Navegação
 

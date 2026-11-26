@@ -88,3 +88,36 @@ def test_layout_uses_local_assets_and_authenticated_preferences():
     assert 'aria-label="Produtos"' in html
     assert 'href="#main-content"' in html
     assert "Tudo começa com organização." in html
+
+
+def test_preference_save_accepts_lazy_authenticated_user():
+    from django.test import RequestFactory
+    from django.utils.functional import SimpleLazyObject
+
+    from apps.accounts import views
+
+    req = RequestFactory().post(
+        "/configuracoes/preferencias/", {"theme": "dark", "density": "compact"}
+    )
+    req.user = SimpleLazyObject(
+        lambda: SimpleNamespace(pk=7, is_authenticated=True, preferences={})
+    )
+    stored_user = SimpleNamespace(pk=7, preferences={"unrelated": "preserved"}, save=Mock())
+    model = Mock()
+    model.objects.select_for_update.return_value.get.return_value = stored_user
+    with (
+        patch("apps.accounts.views.get_user_model", create=True, return_value=model),
+        patch("apps.accounts.views.transaction.atomic"),
+        patch("apps.accounts.views.audit_event"),
+        patch("apps.accounts.views.messages.success"),
+    ):
+        response = views.preferences(req)
+    assert response.status_code == 302
+    assert stored_user.preferences == {
+        "unrelated": "preserved",
+        "theme": "dark",
+        "density": "compact",
+        "sidebar_collapsed": False,
+    }
+    stored_user.save.assert_called_once_with(update_fields=["preferences"])
+    model.objects.select_for_update.return_value.get.assert_called_once_with(pk=7)

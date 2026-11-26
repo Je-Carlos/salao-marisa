@@ -104,7 +104,7 @@ def test_category_case_and_space_normalization():
     assert form.is_valid(), form.errors
     form.save()
     assert Category.objects.get().name == "Cabelos"
-    with transaction.atomic(), pytest.raises(IntegrityError):
+    with pytest.raises(IntegrityError), transaction.atomic():
         Category.objects.create(name="cabelos")
 
 
@@ -122,7 +122,7 @@ def test_related_objects_are_protected(actor, category):
 
 def test_sku_immutable_even_direct_sql(actor, category):
     product = create_product(actor=actor, request_id=uuid.uuid4(), data=product_data(category))
-    with transaction.atomic(), pytest.raises(DatabaseError):
+    with pytest.raises(DatabaseError), transaction.atomic():
         with connection.cursor() as cursor:
             cursor.execute("UPDATE products SET sku = %s WHERE id = %s", ["PRD-999999", product.pk])
     product.refresh_from_db()
@@ -131,7 +131,7 @@ def test_sku_immutable_even_direct_sql(actor, category):
 
 def test_sku_unique_constraint(actor, category):
     product = create_product(actor=actor, request_id=uuid.uuid4(), data=product_data(category))
-    with transaction.atomic(), pytest.raises(IntegrityError):
+    with pytest.raises(IntegrityError), transaction.atomic():
         Product.objects.create(sku=product.sku, name="Outro", category=category, sale_price=1)
 
 

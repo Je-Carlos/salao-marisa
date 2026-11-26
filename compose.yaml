@@ -6,7 +6,7 @@ x-logging: &logging
     max-file: "3"
 services:
   db:
-    image: postgres:18.1-bookworm
+    image: postgres:18.7-bookworm
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?required}
       POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?required}
@@ -26,8 +26,14 @@ services:
     logging: *logging
   app:
     build: .
-    env_file: .env
     environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?required}
+      DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.production}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-https://localhost}
+      POSTGRES_DB: ${POSTGRES_DB:?required}
+      POSTGRES_USER: marisa_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
       POSTGRES_HOST: db
     depends_on:
       db:
@@ -43,7 +49,7 @@ services:
     restart: unless-stopped
     logging: *logging
   proxy:
-    image: caddy:2.10.2-alpine
+    image: caddy:2.11.9-alpine
     ports: ["127.0.0.1:443:443", "127.0.0.1:80:80"]
     volumes:
       - ./infrastructure/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
@@ -55,8 +61,7 @@ services:
     restart: unless-stopped
     logging: *logging
   backup:
-    image: postgres:18.1-bookworm
-    env_file: .env
+    image: postgres:18.7-bookworm
     environment:
       PGHOST: db
       PGUSER: marisa_backup

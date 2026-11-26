@@ -8,7 +8,7 @@ docker compose up -d db
 # POSTGRES_MIGRATOR_PASSWORD deve estar definido no shell, sem logar seu valor.
 ./scripts/migrate.sh
 docker compose up -d
-docker compose run --rm app python manage.py bootstrap_owner
+docker compose run --rm app python manage.py bootstrap_owner marisa
 ```
 
 A aplicação usa marisa_app, sem DDL; somente migrations usam marisa_migrator. Backup usa marisa_backup somente leitura. O owner é NOLOGIN. Arquivos initdb executam somente com volume vazio; alterar senhas em .env não altera credenciais existentes. Nunca apagar o volume como correção.

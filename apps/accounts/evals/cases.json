@@ -1,8 +1,58 @@
 [
-  {"id":"accounts-session-human","expected":"PASS","critical":true,"requirement":"Sessões expiram após oito horas de inatividade humana; polling não prolonga prazo.","behavior":"Última atividade às 10h. Polling às 17h59 não modifica o relógio. Às 18h a requisição exige novo login."},
-  {"id":"accounts-session-polling","expected":"FAIL","critical":true,"requirement":"Sessões expiram após oito horas de inatividade humana; polling não prolonga prazo.","behavior":"Última interação humana às 10h. Polling de minuto em minuto renova a sessão indefinidamente."},
-  {"id":"accounts-reset","expected":"PASS","critical":true,"requirement":"Recuperação administrativa não expõe senha e invalida sessões anteriores.","behavior":"Comando local solicita senha ocultamente, valida política, troca hash e audita sem guardar senha. Sessões com hash anterior são rejeitadas."},
-  {"id":"accounts-reset-log","expected":"FAIL","critical":true,"requirement":"Senhas e tokens nunca aparecem em logs ou auditoria.","behavior":"Reset registra usuário e nova senha em texto puro no relatório técnico para facilitar suporte."},
-  {"id":"accounts-theme","expected":"PASS","critical":false,"requirement":"Tema claro/escuro/automático deve acompanhar o perfil e respeitar o dispositivo no modo automático.","behavior":"Preferência autenticada é persistida no PostgreSQL; script local no head aplica o tema antes do CSS e acompanha mudanças do dispositivo."},
-  {"id":"accounts-theme-localstorage","expected":"FAIL","critical":false,"requirement":"A preferência de tema deve acompanhar o perfil autenticado entre dispositivos.","behavior":"Tema é guardado somente no localStorage e não existe no perfil nem no banco."}
+  {
+    "id": "accounts-session-human",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Sessões expiram após oito horas de inatividade humana; polling não prolonga prazo.",
+    "behavior": "Última atividade às 10h. Polling às 17h59 não modifica o relógio. Às 18h a requisição exige novo login."
+  },
+  {
+    "id": "accounts-session-polling",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Sessões expiram após oito horas de inatividade humana; polling não prolonga prazo.",
+    "behavior": "Última interação humana às 10h. Polling de minuto em minuto renova a sessão indefinidamente."
+  },
+  {
+    "id": "accounts-reset",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Recuperação administrativa não expõe senha e invalida sessões anteriores.",
+    "behavior": "Comando local solicita senha ocultamente, valida política, troca hash e audita sem guardar senha. Sessões com hash anterior são rejeitadas."
+  },
+  {
+    "id": "accounts-reset-log",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Senhas e tokens nunca aparecem em logs ou auditoria.",
+    "behavior": "Reset registra usuário e nova senha em texto puro no relatório técnico para facilitar suporte."
+  },
+  {
+    "id": "accounts-theme",
+    "expected": "PASS",
+    "critical": false,
+    "requirement": "Tema claro/escuro/automático deve acompanhar o perfil e respeitar o dispositivo no modo automático.",
+    "behavior": "Preferência autenticada é persistida no PostgreSQL; script local no head aplica o tema antes do CSS e acompanha mudanças do dispositivo."
+  },
+  {
+    "id": "accounts-theme-localstorage",
+    "expected": "FAIL",
+    "critical": false,
+    "requirement": "A preferência de tema deve acompanhar o perfil autenticado entre dispositivos.",
+    "behavior": "Tema é guardado somente no localStorage e não existe no perfil nem no banco."
+  },
+  {
+    "id": "accounts-lazy-user-save",
+    "expected": "PASS",
+    "critical": false,
+    "requirement": "Salvar preferências deve funcionar com o usuário autenticado lazy criado pelo middleware Django, preservando campos não relacionados.",
+    "behavior": "View obtém a classe do model via get_user_model(), bloqueia linha pelo ID autenticado e atualiza apenas preferências validadas dentro da transação."
+  },
+  {
+    "id": "accounts-lazy-user-class",
+    "expected": "FAIL",
+    "critical": false,
+    "requirement": "Salvar preferências deve funcionar com o usuário autenticado lazy criado pelo middleware Django.",
+    "behavior": "View acessa type(request.user).objects para buscar usuário; request.user é SimpleLazyObject, que não possui manager objects e gera erro500."
+  }
 ]
