@@ -25,9 +25,9 @@ Confirmadas por Jean em 26/11/2026: executar toda a estratégia acima e também 
 
 - Gate determinístico local, gratuito e inferior a dois segundos, executado por hook de pre-commit. Integração PostgreSQL, concorrência, E2E e build continuam em suas próprias etapas obrigatórias; não precisam caber nesse gate rápido.
 - Cada feature ou correção inclui testes e evals no mesmo commit; correções incluem regressão que reproduza a falha e avaliação que verifique sua generalização.
-- Evals periódicos com critério de aprovação explícito, antes da entrega e à noite. Chamadas LLM passam exclusivamente pelo Claude Code local, salvo autorização explícita para API; registrar modelo, casos, resultado e limiar.
+- Evals periódicos com critério de aprovação explícito, antes da entrega e à noite. Chamadas LLM passam exclusivamente pelo Codex CLI local, salvo autorização explícita para API; registrar modelo, casos, resultado e limiar.
 - Suites organizadas por módulo do monólito, com integração para operações entre domínios. Os evals não substituem testes determinísticos de valores, constraints ou concorrência.
-- Na fundação, implementar o gate/hook e concretizar o harness de evals, seus limiares e execução periódica. Ausência do Claude Code ou de outro requisito de execução deve ser registrada como bloqueio, nunca como PASS.
+- Na fundação, implementar o gate/hook e concretizar o harness de evals, seus limiares e execução periódica. Ausência do Codex CLI ou de outro requisito de execução deve ser registrada como bloqueio, nunca como PASS.
 
 Esta confirmação define obrigações para a implementação; não comprova execução de testes ou evals neste pacote documental.
 

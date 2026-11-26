@@ -1,0 +1,6 @@
+[Unit]
+Description=Salão Marisa local Codex evaluations
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Documentos/GitHub/estoque-salao-marisa
+ExecStart=/usr/bin/uv run python tools/evals/run.py --output /tmp/marisa-evals/nightly.json
