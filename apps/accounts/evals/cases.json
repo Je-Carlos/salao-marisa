@@ -54,5 +54,19 @@
     "critical": false,
     "requirement": "Salvar preferências deve funcionar com o usuário autenticado lazy criado pelo middleware Django.",
     "behavior": "View acessa type(request.user).objects para buscar usuário; request.user é SimpleLazyObject, que não possui manager objects e gera erro500."
+  },
+  {
+    "id": "browser-tests-sync-orm",
+    "expected": "PASS",
+    "critical": false,
+    "requirement": "Testes E2E síncronos devem permitir preparar dados Django sem enfraquecer a configuração da aplicação real.",
+    "behavior": "Hook pytest habilita DJANGO_ALLOW_ASYNC_UNSAFE apenas durante setup, execução e teardown de itens e2e serializados; restaura ambiente inclusive após falha. Lanes browser e não-browser são executadas em processos separados."
+  },
+  {
+    "id": "browser-tests-prod-unsafe",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Correção do harness Playwright não deve desativar as proteções de concorrência ORM em produção.",
+    "behavior": "Configuração base da aplicação define DJANGO_ALLOW_ASYNC_UNSAFE=true para toda execução Django, inclusive produção, apenas para fazer testes Playwright passarem."
   }
 ]

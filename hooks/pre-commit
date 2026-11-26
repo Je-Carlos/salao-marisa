@@ -1,4 +1,4 @@
 #!/bin/sh
 set -eu
-python3 -m unittest discover -s tests/gate -q
+.venv/bin/python -m pytest -m gate --no-cov -q
 git diff --cached --check

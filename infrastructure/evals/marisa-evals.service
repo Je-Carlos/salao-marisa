@@ -7,3 +7,5 @@ WorkingDirectory=%h/Documentos/GitHub/estoque-salao-marisa
 ExecStart=/usr/bin/uv run python tools/evals/run.py --output /tmp/marisa-evals/nightly.json
 ExecStart=/usr/bin/uv run python tools/evals/run.py --cases apps/accounts/evals/cases.json --output /tmp/marisa-evals/accounts-nightly.json
 ExecStart=/usr/bin/uv run python tools/evals/run.py --cases apps/catalog/evals/cases.json --output /tmp/marisa-evals/catalog-nightly.json
+ExecStart=/usr/bin/uv run python tools/evals/run.py --cases tools/evals/implementation.json --output /tmp/marisa-evals/implementation-nightly.json
+ExecStart=/usr/bin/uv run python tools/evals/run.py --cases apps/core/evals/cases.json --output /tmp/marisa-evals/core-nightly.json
