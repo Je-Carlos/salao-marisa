@@ -1,11 +1,12 @@
 # Changelog
 
-## [Não lançado] — candidata até v0.3.0
+## [0.3.0] — 2026-11-26
 
 - Fundação Django/PostgreSQL, Compose, auditoria, idempotência e CI.
 - Autenticação, sessões, recuperação administrativa, interface responsiva e preferências.
 - Categorias, fornecedores e produtos com SKU imutável, saldo zero atômico e pesquisa.
-- Testes locais e CI em validação; sem release ou produção.
+- Testes locais e CI aprovados; aceite humano conjunto das entregas v0.1–v0.3 registrado.
+- Integração na main e tag v0.3.0; sem deploy de produção.
 
 ## Documentação baseline 1.0
 

@@ -26,3 +26,7 @@ O eval auth-expiry descrevia apenas “após oito horas”, ambíguo entre dura�
 ## Estado após desbloqueio do Docker
 
 Docker Desktop ficou acessível após preparação de Jean. PostgreSQL18.7:57PASS; cobertura92,90%; Chromium local7PASS; CI matriz3engines21PASS. Compose local repetido com HTTPS, privilégios, persistência e restore:PASS. Evals31/31 e snapshotscódigo3/3 incluídos. Timer02h ativado. Pendências iniciais Docker e regressões foram resolvidas; histórico acima preservado. Aceitehumano/Safarifísico/produção continuam pendentes.
+
+## Aceite humano
+
+2026-11-26T20:36:48-03:00: Jean aprovou a entrega conjunta até v0.3.0. Integração na main e tag v0.3.0; produção exige autorização separada. Próximo escopo previsto: v0.4.0, ainda não iniciado.

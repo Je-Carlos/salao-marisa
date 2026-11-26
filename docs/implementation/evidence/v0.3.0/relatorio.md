@@ -1,6 +1,6 @@
 # v0.3.0 — Catálogo
 
-Escopo: US-014–018. Candidata implementada na branch feature/v0.3.0-catalogo. Sem tag, merge ou produção. Aceite humano conjunto pendente.
+Escopo: US-014–018. Aceite humano conjunto recebido de Jean em 2026-11-26T20:36:48-03:00: “aprovado”. Entregas v0.1–v0.3 aprovadas para integração na main e identificação conjunta pela tag v0.3.0. Não houve deploy de produção.
 
 ## Evidências conjuntas
 
@@ -21,4 +21,4 @@ Cópia externa, VPN, firewall do host, hardware definitivo e homologação físi
 
 Após alterações: executar ./scripts/migrate.sh com variáveis administrativas carregadas, depois docker compose up -d --build app proxy backup. Não apagar volumes. Instruções completas em infrastructure/README.md.
 
-CI da implementação: https://github.com/Je-Carlos/salao-marisa/actions/runs/45909876750 (PostgreSQL/E2E/build/checkdeploy aprovados; Compose em acompanhamento no momento do registro).
+CI da implementação: https://github.com/Je-Carlos/salao-marisa/actions/runs/45910601766 — PASS completo, incluindo PostgreSQL, cobertura crítica, três navegadores, build, checkdeploy e Compose. Código validado: 9e35d46b365503c415a5cb5cf5139fa0a8c8f4e1.
