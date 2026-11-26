@@ -1,0 +1,5 @@
+# Prompt — contextualização inicial (copiar para o Codex)
+
+Estou iniciando o projeto Salão Marisa no repositório aberto. O planejamento e a especificação foram realizados no ChatGPT; você, Codex, será responsável pela execução de código, testes e deploy quando autorizado. Leia AGENTS.md na raiz, README.md, docs/implementation/README.md e plano-mestre.md, os documentos de baseline docs/01 a 17 e os ADRs relevantes. Identifique a precedência das decisões e as pendências, sem substituir requisitos por suposições.
+
+Nesta etapa faça somente diagnóstico, sem editar código, criar repositório remoto, instalar dependências ou fazer deploy. Informe raiz, branch, commit (ou ausência), status Git, documentação encontrada, arquitetura aprovada, versão alvo v0.1.0, US-001–006, dependências, riscos e perguntas bloqueantes. Verifique disponibilidade de ferramentas e permissões sem expor credenciais. Indique o que falta para iniciar; se o repositório estiver vazio, explique como importar o pacote. Não trate protótipos como aplicação. Não declare testes executados. Encerre com plano de execução da fundação e aguarde a instrução de implementação.

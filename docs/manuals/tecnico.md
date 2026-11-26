@@ -1,0 +1,3 @@
+# Guia técnico — preliminar
+
+Consultar [arquitetura](../07-arquitetura.md), [segurança](../13-seguranca.md), [deploy](../14-deploy.md) e [backup](../15-backup-recuperacao.md). Manter registro de versão, hardware, rede, horário, responsáveis, localização segura das credenciais (não as credenciais), contatos de suporte e evidências de restore. Atualizações manuais com backup prévio. Não publicar DB, não editar saldos/vendas diretamente, não usar down -v. Diagnóstico: saúde dos containers, logs sanitizados, disco, disponibilidade host/LAN, Caddy/TLS, VPN e último backup local/externo. Testar restauração isolada. Comandos e procedimentos finais dependem da fundação e homologação.

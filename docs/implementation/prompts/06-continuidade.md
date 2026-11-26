@@ -1,0 +1,3 @@
+# Prompt — retomar uma sessão do Codex (copiar e preencher)
+
+Retome Salão Marisa na entrega [VERSÃO] com base no registro de continuidade [CAMINHO/REFERÊNCIA] e relatório anterior [REFERÊNCIA]. Leia AGENTS.md, README, plano mestre e roteiro. Confira `git status`, branch, commit e diff; compare com checkpoint e preserve mudanças locais. Não confie somente no histórico de conversa. Confirme última US validada, testes reais, falhas, decisões pendentes e próximo item pronto. Se divergir, informe e reconcilie sem sobrescrever. Continue somente a tarefa autorizada [US/NC] e atualize evidências e checkpoint. Não execute nova versão ou produção sem instrução explícita.

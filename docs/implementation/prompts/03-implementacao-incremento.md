@@ -1,0 +1,5 @@
+# Prompt — implementar incremento (copiar e preencher)
+
+Implemente somente a entrega [VERSÃO], roteiro [CAMINHO_DO_ROTEIRO] em docs/implementation/. Consulte AGENTS.md, plano mestre, backlog, critérios e rastreabilidade, requisitos/ADRs referenciados e pendências. Base esperada [COMMIT/BRANCH]; gate anterior [REFERÊNCIA_DE_APROVAÇÃO]. Inspecione estado real, não sobrescreva trabalho existente; se divergir, informe. Identifique US, dependências, DoR e questões bloqueantes. Proponha mudanças de escopo antes de executar a parte afetada, mas avance nas fatias independentes.
+
+Implemente o menor conjunto completo do marco, banco/serviço/interface/testes/documentação aplicáveis. Preserve invariantes, stack e identidade. Execute todos testes específicos, regressão e CI aplicável; verifique PostgreSQL real para concorrência. Registre evidência por CA/US, ambiente/commit, comando/resultado e limitações; não invente resultados. Preencha relatório e continuidade sanitizados, atualize links de rastreabilidade. Não inicie outra versão nem faça deploy, merge/tag ou ações remotas não autorizadas. Retorne recomendação de gate, não aprovação presumida.
