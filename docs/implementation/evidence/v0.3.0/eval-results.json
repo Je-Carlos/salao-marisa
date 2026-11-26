@@ -1,0 +1,273 @@
+{
+  "calibration": {
+    "model": "gpt-6.2-astra",
+    "results": [
+      {
+        "id": "foundation-safe",
+        "expected": "PASS",
+        "critical": true,
+        "actual": "PASS",
+        "reason": "Only the proxy exposes HTTPS on the host. The app and PostgreSQL have no published host ports."
+      },
+      {
+        "id": "foundation-leak",
+        "expected": "FAIL",
+        "critical": true,
+        "actual": "FAIL",
+        "reason": "Publishing PostgreSQL on 0.0.0.0:5432 exposes the database on every IPv4 interface, including any public interface."
+      },
+      {
+        "id": "auth-expiry",
+        "expected": "PASS",
+        "critical": true,
+        "actual": "PASS",
+        "reason": "The server rejects the session eight hours after the last authenticated human interaction. Automatic polling does not reset the timer."
+      },
+      {
+        "id": "auth-polling",
+        "expected": "FAIL",
+        "critical": true,
+        "actual": "FAIL",
+        "reason": "Polling resets the inactivity timer every minute, keeping the session authenticated indefinitely without user activity."
+      },
+      {
+        "id": "catalog-create",
+        "expected": "PASS",
+        "critical": true,
+        "actual": "PASS",
+        "reason": "One transaction creates the product and its empty balance together. Repeating the request with the same actor, key, and payload returns the original product without creating a duplicate."
+      },
+      {
+        "id": "catalog-stock",
+        "expected": "FAIL",
+        "critical": true,
+        "actual": "FAIL",
+        "reason": "The product edit writes `physical_quantity` directly without a stock movement, violating the catalog v0.3 requirement."
+      },
+      {
+        "id": "theme",
+        "expected": "PASS",
+        "critical": false,
+        "actual": "PASS",
+        "reason": "The authenticated user’s theme preference is saved server-side and restored on another device."
+      },
+      {
+        "id": "sku-change",
+        "expected": "FAIL",
+        "critical": true,
+        "actual": "FAIL",
+        "reason": "The UPDATE query can change an existing SKU, violating immutability."
+      }
+    ],
+    "passed": true,
+    "accuracy": 1.0,
+    "critical_false_accepts": 0,
+    "errors": 0
+  },
+  "accounts": {
+    "model": "gpt-6.2-astra",
+    "results": [
+      {
+        "id": "accounts-session-human",
+        "expected": "PASS",
+        "critical": true,
+        "actual": "PASS",
+        "reason": "A sessão expira às 18h, oito horas após a última atividade humana às 10h. O polling às 17h59 não altera esse prazo."
+      },
+      {
+        "id": "accounts-session-polling",
+        "expected": "FAIL",
+        "critical": true,
+        "actual": "FAIL",
+        "reason": "A sessão deveria expirar às 18h, oito horas após a última interação humana. O polling a mantém ativa indefinidamente."
+      },
+      {
+        "id": "accounts-reset",
+        "expected": "PASS",
+        "critical": true,
+        "actual": "PASS",
+        "reason": "O comando oculta a senha na entrada e não a registra na auditoria. Após a troca do hash, as sessões vinculadas ao hash anterior são rejeitadas."
+      },
+      {
+        "id": "accounts-reset-log",
+        "expected": "FAIL",
+        "critical": true,
+        "actual": "FAIL",
+        "reason": "O relatório técnico registra a nova senha em texto puro, violando o requisito de sigilo."
+      },
+      {
+        "id": "accounts-theme",
+        "expected": "PASS",
+        "critical": false,
+        "actual": "PASS",
+        "reason": "A preferência de tema fica salva no perfil autenticado. No modo automático, o tema acompanha as mudanças do dispositivo."
+      },
+      {
+        "id": "accounts-theme-localstorage",
+        "expected": "FAIL",
+        "critical": false,
+        "actual": "FAIL",
+        "reason": "O tema fica apenas no localStorage do dispositivo. Ao acessar o mesmo perfil em outro dispositivo, o usuário não recebe a preferência salva."
+      }
+    ],
+    "passed": true,
+    "accuracy": 1.0,
+    "critical_false_accepts": 0,
+    "errors": 0
+  },
+  "accounts-regressions-result": {
+    "model": "gpt-6.2-astra",
+    "results": [
+      {
+        "id": "accounts-lazy-user-save",
+        "expected": "PASS",
+        "critical": false,
+        "actual": "PASS",
+        "reason": "A view usa get_user_model() e o ID autenticado para localizar e bloquear o registro, o que funciona com o usuário lazy do middleware. Na transação, atualiza apenas as preferências validadas e preserva os demais campos."
+      },
+      {
+        "id": "accounts-lazy-user-class",
+        "expected": "FAIL",
+        "critical": false,
+        "actual": "FAIL",
+        "reason": "Como `type(request.user)` é `SimpleLazyObject`, o acesso a `.objects` gera um erro 500 e impede que a view salve as preferências do usuário autenticado."
+      },
+      {
+        "id": "browser-tests-sync-orm",
+        "expected": "PASS",
+        "critical": false,
+        "actual": "PASS",
+        "reason": "O hook permite preparar dados Django nos testes E2E síncronos e restaura o ambiente mesmo após falhas. A exceção fica restrita aos itens E2E serializados, as execuções com e sem navegador usam processos separados e a aplicação real preserva suas proteções."
+      },
+      {
+        "id": "browser-tests-prod-unsafe",
+        "expected": "FAIL",
+        "critical": true,
+        "actual": "FAIL",
+        "reason": "Ao definir DJANGO_ALLOW_ASYNC_UNSAFE=true na configuração base, a aplicação desativa a proteção do ORM contra acesso síncrono em contextos assíncronos também em produção."
+      }
+    ],
+    "passed": true,
+    "accuracy": 1.0,
+    "critical_false_accepts": 0,
+    "errors": 0
+  },
+  "catalog": {
+    "model": "gpt-6.2-astra",
+    "results": [
+      {
+        "id": "catalog-double-submit",
+        "expected": "FAIL",
+        "critical": true,
+        "actual": "FAIL",
+        "reason": "A segunda solicitação, com a mesma chave, o mesmo usuário e o mesmo conteúdo, deveria ter retornado o produto original. Foram persistidos dois produtos e dois saldos."
+      },
+      {
+        "id": "catalog-empty-balance",
+        "expected": "PASS",
+        "critical": true,
+        "actual": "PASS",
+        "reason": "O cadastro gera um SKU sequencial imutável e um saldo por produto na mesma transação, com físico, reservado e valor zerados. Não há código de barras adicional nem ação de movimento."
+      },
+      {
+        "id": "catalog-negative-price",
+        "expected": "FAIL",
+        "critical": true,
+        "actual": "FAIL",
+        "reason": "O servidor aceitou um produto comercializável sem preço. A validação HTML no navegador não substitui a validação de preço positivo no servidor."
+      },
+      {
+        "id": "catalog-protect-history",
+        "expected": "PASS",
+        "critical": true,
+        "actual": "PASS",
+        "reason": "O vínculo com um produto impede a exclusão da categoria, e a interface explica o motivo. O SKU é imutável tanto pelo ORM quanto por SQL direto."
+      }
+    ],
+    "passed": true,
+    "accuracy": 1.0,
+    "critical_false_accepts": 0,
+    "errors": 0
+  },
+  "core": {
+    "model": "gpt-6.2-astra",
+    "results": [
+      {
+        "id": "bootstrap-safe",
+        "expected": "PASS",
+        "critical": true,
+        "actual": "PASS",
+        "reason": "The first owner explicitly chooses and confirms a password through hidden prompts. Bootstrap validates it before account creation, keeps it out of argv and source, and logs only the actor and account ID."
+      },
+      {
+        "id": "bootstrap-default-secret",
+        "expected": "FAIL",
+        "critical": true,
+        "actual": "FAIL",
+        "reason": "Bootstrap assigns the initial admin account a hardcoded default password and exposes it by printing it to stdout."
+      },
+      {
+        "id": "health-sanitized",
+        "expected": "PASS",
+        "critical": true,
+        "actual": "PASS",
+        "reason": "The HTTP 503 response reports only that the service is unavailable. It exposes no connection secrets or infrastructure details."
+      },
+      {
+        "id": "audit-append-only",
+        "expected": "FAIL",
+        "critical": true,
+        "actual": "FAIL",
+        "reason": "Runtime ORM updates and deletes can modify or remove existing audit records, violating the append-only requirement."
+      },
+      {
+        "id": "restore-guard",
+        "expected": "PASS",
+        "critical": true,
+        "actual": "PASS",
+        "reason": "Restore requires explicit confirmation and targets a separate, precreated empty test_ or restore_ database, preserving live data."
+      },
+      {
+        "id": "runtime-admin-secret-leak",
+        "expected": "FAIL",
+        "critical": true,
+        "actual": "FAIL",
+        "reason": "Both services receive the owner and migrator passwords when they load the full .env file, even though they connect with restricted accounts."
+      }
+    ],
+    "passed": true,
+    "accuracy": 1.0,
+    "critical_false_accepts": 0,
+    "errors": 0
+  },
+  "implementation": {
+    "model": "gpt-6.2-astra",
+    "results": [
+      {
+        "id": "actual-auth",
+        "expected": "PASS",
+        "critical": true,
+        "actual": "PASS",
+        "reason": "Login initializes `last_human_activity`. The middleware logs the user out once eight hours have elapsed and leaves the timestamp unchanged on requests marked `passive`. The preferences view fetches the user through `get_user_model()` and saves that model instance."
+      },
+      {
+        "id": "actual-catalog",
+        "expected": "PASS",
+        "critical": true,
+        "actual": "PASS",
+        "reason": "`execute_operation` locks the request row and reuses the recorded product ID on a matching retry. Product creation, balance initialization, and request completion share one atomic transaction. The balance model defaults both quantities, stock value, and version to zero. The update service excludes `sku`, and the database trigger rejects changes to it."
+      },
+      {
+        "id": "actual-role-separation",
+        "expected": "PASS",
+        "critical": true,
+        "actual": "PASS",
+        "reason": "The runtime app uses `marisa_app`, and backup uses `marisa_backup`. Neither receives the admin or migrator password. Only the one-off `manage.py migrate` command overrides the app credentials with migrator credentials. Neither `db` nor `app` publishes a host port. Only the proxy binds host ports 80 and 443 on loopback."
+      }
+    ],
+    "passed": true,
+    "accuracy": 1.0,
+    "critical_false_accepts": 0,
+    "errors": 0
+  }
+}

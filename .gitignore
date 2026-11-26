@@ -21,3 +21,7 @@ build/
 *.key
 db.sqlite3
 .DS_Store
+
+staticfiles/
+test-results/
+playwright-report/

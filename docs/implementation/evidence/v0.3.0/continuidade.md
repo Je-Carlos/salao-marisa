@@ -22,3 +22,7 @@ O eval auth-expiry descrevia apenas “após oito horas”, ambíguo entre dura�
 - PASS: calibração Codex gpt-6.2-astra repetida, 8/8 casos, 100%, sem erro nem falso aceite crítico.
 - PASS: Django system check; oito testes sem banco em 0,18s; Ruff check e format de 145 arquivos.
 - BLOCKED: integração PostgreSQL local recusou conexão; sem substituição por SQLite.
+
+## Estado após desbloqueio do Docker
+
+Docker Desktop ficou acessível após preparação de Jean. PostgreSQL18.7:57PASS; cobertura92,90%; Chromium local7PASS; CI matriz3engines21PASS. Compose local repetido com HTTPS, privilégios, persistência e restore:PASS. Evals31/31 e snapshotscódigo3/3 incluídos. Timer02h ativado. Pendências iniciais Docker e regressões foram resolvidas; histórico acima preservado. Aceitehumano/Safarifísico/produção continuam pendentes.
