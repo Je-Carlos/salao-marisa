@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block title %}Aguarde · Salão Marisa{% endblock %}
+{% block body %}<main id="main-content" class="auth-page"><section class="auth-card"><h1>Tente novamente em alguns minutos</h1><p>Por segurança, o acesso foi temporariamente limitado. Aguarde 15 minutos antes de tentar novamente.</p><a href="{% url 'accounts:login' %}" class="btn btn-primary">Voltar para entrar</a></section></main>{% endblock %}

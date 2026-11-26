@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% load static %}
+{% block body %}
+<div class="app-shell">
+<aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="navigation" aria-labelledby="navigation-title">
+  <div class="offcanvas-header"><h2 class="offcanvas-title h5" id="navigation-title">Navegação</h2><button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#navigation" aria-label="Fechar menu"></button></div>
+  <div class="brand"><img src="{% static 'images/marisa.svg' %}" alt="Salão Marisa" width="180" height="100"></div>
+  <div class="brand-caption">GESTÃO DO SALÃO</div>
+  <nav aria-label="Menu principal" class="nav flex-column">
+    <a href="{% url 'accounts:home' %}" aria-label="Início" class="nav-link"><i data-lucide="house" aria-hidden="true"></i><span>Início</span></a>
+    <p class="nav-section">CATÁLOGO</p>
+    <a href="{% url 'catalog:product_list' %}" aria-label="Produtos" class="nav-link"><i data-lucide="package" aria-hidden="true"></i><span>Produtos</span></a>
+    <a href="{% url 'catalog:category_list' %}" aria-label="Categorias" class="nav-link"><i data-lucide="tags" aria-hidden="true"></i><span>Categorias</span></a>
+    <a href="{% url 'catalog:supplier_list' %}" aria-label="Fornecedores" class="nav-link"><i data-lucide="truck" aria-hidden="true"></i><span>Fornecedores</span></a>
+    <p class="nav-section">PREFERÊNCIAS</p>
+    <a href="{% url 'accounts:preferences' %}" aria-label="Aparência" class="nav-link"><i data-lucide="settings" aria-hidden="true"></i><span>Aparência</span></a>
+  </nav>
+  <div class="sidebar-footer"><span>Salão Marisa</span><small>Controle com clareza.</small></div>
+</aside>
+<div class="app-main">
+<header class="app-header">
+ <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#navigation" aria-controls="navigation" aria-label="Abrir menu"><i data-lucide="menu" aria-hidden="true"></i></button>
+ <span class="header-label">Seu salão, organizado.</span>
+ <div class="header-account"><span>{{ request.user.get_short_name|default:request.user.username }}</span><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="btn btn-outline-secondary">Sair</button></form></div>
+</header>
+<main id="main-content" class="page-content" tabindex="-1">
+{% include 'components/messages.html' %}
+{% block content %}{% endblock %}
+</main>
+<footer class="page-footer">SALÃO MARISA <span>Gestão de produtos</span></footer>
+</div></div>
+{% endblock %}

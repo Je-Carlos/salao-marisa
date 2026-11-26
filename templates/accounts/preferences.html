@@ -1,0 +1,5 @@
+{% extends 'layouts/app.html' %}{% block title %}Aparência · Salão Marisa{% endblock %}
+{% block content %}<div class="page-heading"><p class="eyebrow">PREFERÊNCIAS</p><h1>Do seu jeito.</h1><p class="text-body-secondary">Escolha como prefere visualizar o sistema. Sua preferência acompanha seu perfil.</p></div>
+<section class="card preference-card"><div class="card-body p-4"><form method="post">{% csrf_token %}
+{% for field in form %}<div class="mb-4"><label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="text-danger" role="alert">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+<button type="submit" class="btn btn-primary">Salvar preferências</button></form></div></section>{% endblock %}
