@@ -1,0 +1,84 @@
+name: salao-marisa
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+services:
+  db:
+    image: postgres:18.1-bookworm
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?required}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?required}
+      APP_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      MIGRATOR_PASSWORD: ${POSTGRES_MIGRATOR_PASSWORD:?required}
+      BACKUP_PASSWORD: ${POSTGRES_BACKUP_PASSWORD:?required}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./infrastructure/postgres/init.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
+    networks: [backend]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U postgres -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    logging: *logging
+  app:
+    build: .
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [frontend, backend]
+    volumes:
+      - staticfiles:/app/staticfiles
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live/')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging: *logging
+  proxy:
+    image: caddy:2.10.2-alpine
+    ports: ["127.0.0.1:443:443", "127.0.0.1:80:80"]
+    volumes:
+      - ./infrastructure/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+      - staticfiles:/srv/static:ro
+    networks: [frontend]
+    depends_on: [app]
+    restart: unless-stopped
+    logging: *logging
+  backup:
+    image: postgres:18.1-bookworm
+    env_file: .env
+    environment:
+      PGHOST: db
+      PGUSER: marisa_backup
+      PGPASSWORD: ${POSTGRES_BACKUP_PASSWORD:?required}
+      PGDATABASE: ${POSTGRES_DB:?required}
+    volumes:
+      - backups:/backups
+      - ./infrastructure/backup:/scripts:ro
+    entrypoint: ["sh", "-c", "while true; do /scripts/backup.sh; sleep 86400; done"]
+    networks: [backend]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+networks:
+  frontend: {}
+  backend:
+    internal: true
+volumes:
+  pgdata: {}
+  caddydata: {}
+  caddyconfig: {}
+  staticfiles: {}
+  backups: {}

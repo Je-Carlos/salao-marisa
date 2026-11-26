@@ -1,0 +1,61 @@
+name: Quality
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.1-bookworm
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: salao_marisa
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.testing
+      POSTGRES_HOST: localhost
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ci-only-password
+      POSTGRES_DB: salao_marisa
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.13.7'
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run python manage.py check
+      - run: uv run python manage.py makemigrations --check --dry-run
+      - run: uv run python manage.py migrate --noinput
+      - run: uv run pytest -m 'not e2e' --cov --cov-report=term-missing --cov-fail-under=80
+      - run: uv run playwright install --with-deps chromium firefox webkit
+      - run: uv run pytest -m e2e --browser chromium --browser firefox --browser webkit
+      - run: docker build -t salao-marisa:ci .
+      - name: Production configuration check
+        env:
+          DJANGO_SECRET_KEY: ci-only-production-profile-secret-not-a-real-secret-123456789
+          DJANGO_CSRF_TRUSTED_ORIGINS: https://localhost
+          DJANGO_SETTINGS_MODULE: config.settings.production
+        run: uv run python manage.py check --deploy --fail-level WARNING
+      - name: Compose TLS, role, backup and persistence smoke
+        run: |
+          python - <<'PYCODE'
+          import pathlib, secrets
+          values = {"DJANGO_SECRET_KEY": secrets.token_urlsafe(48), "DJANGO_SETTINGS_MODULE": "config.settings.production", "DJANGO_ALLOWED_HOSTS": "localhost,127.0.0.1", "DJANGO_CSRF_TRUSTED_ORIGINS": "https://localhost", "POSTGRES_DB": "salao_marisa", "POSTGRES_USER": "marisa_app"}
+          for key in ("POSTGRES_PASSWORD", "POSTGRES_ADMIN_PASSWORD", "POSTGRES_MIGRATOR_PASSWORD", "POSTGRES_BACKUP_PASSWORD"):
+              values[key] = secrets.token_urlsafe(24)
+          pathlib.Path(".env").write_text("".join(f"{k}={v}\n" for k,v in values.items()))
+          PYCODE
+          set -a
+          . ./.env
+          set +a
+          ./scripts/compose-smoke.sh

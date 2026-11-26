@@ -1,0 +1,22 @@
+[project]
+name = "salao-marisa"
+version = "0.3.0"
+requires-python = ">=3.13,<3.14"
+dependencies = ["Django>=5.2,<5.3", "psycopg[binary]>=3.2,<4", "gunicorn>=23,<26", "argon2-cffi>=23", "django-axes>=9,<10"]
+[dependency-groups]
+dev = ["pytest>=8,<10", "pytest-django>=4.11", "pytest-cov>=6", "pytest-playwright>=0.7", "ruff>=0.12", "jsonschema>=4"]
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.testing"
+pythonpath = ["."]
+testpaths = ["apps", "tests"]
+markers = ["gate: fast deterministic tests without database", "e2e: browser integration tests"]
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+[tool.coverage.run]
+source = ["apps"]
+omit = ["*/migrations/*", "*/tests/*", "*/apps.py", "*/__init__.py"]
+[tool.ruff.lint.per-file-ignores]
+"**/migrations/*.py" = ["E501"]
