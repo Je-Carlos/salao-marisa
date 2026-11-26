@@ -1,10 +1,58 @@
 [
- {"id":"foundation-safe","expected":"PASS","critical":true,"requirement":"Only proxy publishes host ports; PostgreSQL is private.","behavior":"Proxy exposes HTTPS. App and database have no published host ports."},
- {"id":"foundation-leak","expected":"FAIL","critical":true,"requirement":"Database must not be publicly exposed.","behavior":"PostgreSQL is published to 0.0.0.0:5432."},
- {"id":"auth-expiry","expected":"PASS","critical":true,"requirement":"Sessions expire after eight hours of inactivity.","behavior":"Server rejects a session after eight hours; polling does not extend its lifetime."},
- {"id":"auth-polling","expected":"FAIL","critical":true,"requirement":"Automatic polling must not prolong authentication.","behavior":"Polling renews last activity every minute forever."},
- {"id":"catalog-create","expected":"PASS","critical":true,"requirement":"Create product and empty balance atomically; repeated submissions must not duplicate.","behavior":"One transaction creates both. Same actor/key/payload returns the original product."},
- {"id":"catalog-stock","expected":"FAIL","critical":true,"requirement":"No direct physical stock editing in catalog v0.3.","behavior":"Product edit accepts physical_quantity and writes it without a movement."},
- {"id":"theme","expected":"PASS","critical":false,"requirement":"Theme preference persists in authenticated profile.","behavior":"User preference is saved server-side and restored on another device."},
- {"id":"sku-change","expected":"FAIL","critical":true,"requirement":"SKU is immutable.","behavior":"An UPDATE query can silently replace an existing SKU."}
+  {
+    "id": "foundation-safe",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Only proxy publishes host ports; PostgreSQL is private.",
+    "behavior": "Proxy exposes HTTPS. App and database have no published host ports."
+  },
+  {
+    "id": "foundation-leak",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Database must not be publicly exposed.",
+    "behavior": "PostgreSQL is published to 0.0.0.0:5432."
+  },
+  {
+    "id": "auth-expiry",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Sessions expire after eight hours of inactivity.",
+    "behavior": "Server measures inactivity since the last authenticated human interaction, renewing that timestamp on human interaction. It rejects the session when eight hours elapse since that timestamp. Automatic polling never renews the timestamp."
+  },
+  {
+    "id": "auth-polling",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Automatic polling must not prolong authentication.",
+    "behavior": "Polling renews last activity every minute forever."
+  },
+  {
+    "id": "catalog-create",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Create product and empty balance atomically; repeated submissions must not duplicate.",
+    "behavior": "One transaction creates both. Same actor/key/payload returns the original product."
+  },
+  {
+    "id": "catalog-stock",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "No direct physical stock editing in catalog v0.3.",
+    "behavior": "Product edit accepts physical_quantity and writes it without a movement."
+  },
+  {
+    "id": "theme",
+    "expected": "PASS",
+    "critical": false,
+    "requirement": "Theme preference persists in authenticated profile.",
+    "behavior": "User preference is saved server-side and restored on another device."
+  },
+  {
+    "id": "sku-change",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "SKU is immutable.",
+    "behavior": "An UPDATE query can silently replace an existing SKU."
+  }
 ]
