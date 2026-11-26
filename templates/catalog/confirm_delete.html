@@ -1,0 +1,2 @@
+{% extends 'layouts/app.html' %}
+{% block content %}<h1>Excluir cadastro</h1><p>Confirma a exclusão de {{ object }}? Cadastros vinculados são protegidos.</p><form method="post">{% csrf_token %}<button class="btn btn-danger" type="submit">Confirmar exclusão</button></form>{% endblock %}

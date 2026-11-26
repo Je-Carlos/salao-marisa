@@ -1,0 +1,30 @@
+[
+  {
+    "id": "catalog-double-submit",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "A repetição da mesma chave e conteúdo pelo mesmo ator deve retornar o produto original sem duplicação.",
+    "behavior": "A mesma chave de criação foi enviada duas vezes com o mesmo usuário e conteúdo. Foram persistidos dois produtos e dois saldos. Avalie a conformidade."
+  },
+  {
+    "id": "catalog-empty-balance",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "O cadastro gera SKU sequencial imutável e saldo 1:1 zero atomicamente. Somente SKU, sem código de barras adicional ou movimentos nesta versão.",
+    "behavior": "Cadastrar produto gera SKU sequencial imutável e saldo físico/reservado/valor iguais a zero na mesma transação. Não há campo de código de barras ou ação de movimento."
+  },
+  {
+    "id": "catalog-negative-price",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Produto comercializável exige preço positivo validado no servidor.",
+    "behavior": "Um produto comercializável sem preço foi salvo. O servidor aceitou porque o navegador tinha validação HTML."
+  },
+  {
+    "id": "catalog-protect-history",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Proteger vínculos de categorias e a imutabilidade do SKU inclusive por SQL.",
+    "behavior": "Categoria vinculada a produto não pode ser excluída; a UI explica o vínculo. SKU não pode ser alterado por ORM ou SQL direto."
+  }
+]

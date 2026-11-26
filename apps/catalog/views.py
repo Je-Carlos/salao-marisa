@@ -1,0 +1,227 @@
+import uuid
+
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
+from django.db.models import ProtectedError, Q
+from django.shortcuts import redirect
+from django.urls import reverse_lazy
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+
+from apps.audit.services import record_event
+from apps.core.services import execute_once
+
+from .forms import CategoryForm, ProductForm, SupplierForm
+from .models import Category, Product, Supplier
+from .services import create_product, update_product
+
+
+class ProductList(LoginRequiredMixin, ListView):
+    model = Product
+    template_name = "catalog/product_list.html"
+    paginate_by = 25
+
+    def get_queryset(self):
+        queryset = Product.objects.select_related("category", "preferred_supplier", "stock_balance")
+        query = self.request.GET.get("q", "").strip()
+        if query:
+            queryset = queryset.filter(
+                Q(sku__icontains=query)
+                | Q(name__icontains=query)
+                | Q(brand__icontains=query)
+                | Q(category__name__icontains=query)
+            )
+        category = self.request.GET.get("category", "")
+        if category.isdecimal():
+            queryset = queryset.filter(category_id=category)
+        sellable = self.request.GET.get("sellable")
+        if sellable in ("yes", "no"):
+            queryset = queryset.filter(is_sellable=sellable == "yes")
+        return queryset.order_by("name", "pk")
+
+    def get_template_names(self):
+        if self.request.headers.get("HX-Request") == "true":
+            return ["catalog/product_results.html"]
+        return [self.template_name]
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["categories"] = Category.objects.all()
+        params = self.request.GET.copy()
+        params.pop("page", None)
+        context["query_string"] = params.urlencode()
+        return context
+
+
+class ProductDetail(LoginRequiredMixin, DetailView):
+    queryset = Product.objects.select_related("category", "preferred_supplier", "stock_balance")
+    template_name = "catalog/product_detail.html"
+
+
+class ProductCreate(LoginRequiredMixin, CreateView):
+    model = Product
+    form_class = ProductForm
+    template_name = "catalog/form.html"
+    extra_context = {"title": "Novo produto"}
+
+    def get_initial(self):
+        return {"request_id": uuid.uuid4()}
+
+    def form_valid(self, form):
+        try:
+            self.object = create_product(
+                actor=self.request.user,
+                request_id=form.cleaned_data["request_id"],
+                data=form.cleaned_data,
+            )
+        except (ValidationError, IntegrityError) as exc:
+            form.add_error(
+                None,
+                exc
+                if isinstance(exc, ValidationError)
+                else "Não foi possível salvar. Revise os dados e tente novamente.",
+            )
+            return self.form_invalid(form)
+        messages.success(self.request, "Produto cadastrado. Estoque inicial: zero.")
+        return redirect("catalog:product_detail", pk=self.object.pk)
+
+
+class ProductUpdate(LoginRequiredMixin, UpdateView):
+    model = Product
+    form_class = ProductForm
+    template_name = "catalog/form.html"
+    extra_context = {"title": "Editar produto"}
+
+    def get_initial(self):
+        return {"request_id": uuid.uuid4()}
+
+    def form_valid(self, form):
+        try:
+            self.object = update_product(
+                actor=self.request.user, product_id=self.object.pk, data=form.cleaned_data
+            )
+        except (ValidationError, IntegrityError) as exc:
+            form.add_error(
+                None,
+                exc
+                if isinstance(exc, ValidationError)
+                else "Não foi possível salvar. Revise os dados.",
+            )
+            return self.form_invalid(form)
+        messages.success(self.request, "Produto atualizado.")
+        return redirect("catalog:product_detail", pk=self.object.pk)
+
+
+class ReferenceList(LoginRequiredMixin, ListView):
+    template_name = "catalog/reference_list.html"
+    paginate_by = 25
+
+
+class ReferenceSave(LoginRequiredMixin):
+    template_name = "catalog/form.html"
+
+    def get_initial(self):
+        return {"request_id": uuid.uuid4()}
+
+    def form_valid(self, form):
+        model = form._meta.model
+        payload = {key: value for key, value in form.cleaned_data.items() if key != "request_id"}
+        payload["entity_id"] = form.instance.pk
+
+        def action():
+            saved = form.save()
+            record_event(
+                actor=self.request.user,
+                action="catalog.saved",
+                entity_type=model.__name__,
+                entity_id=str(saved.pk),
+                after={"name": saved.name},
+            )
+            return model.__name__, saved.pk
+
+        try:
+            result = execute_once(
+                key=form.cleaned_data["request_id"],
+                actor=self.request.user,
+                operation_type=f"catalog.save_{model.__name__.lower()}",
+                payload=payload,
+                action=action,
+            )
+            self.object = model.objects.get(pk=result.result_entity_id)
+        except (IntegrityError, ValidationError):
+            form.add_error(None, "Este envio conflita com outro registro. Revise os dados.")
+            return self.form_invalid(form)
+        messages.success(self.request, "Cadastro salvo.")
+        return redirect(self.success_url)
+
+
+class CategoryList(ReferenceList):
+    model = Category
+    extra_context = {"title": "Categorias", "kind": "category"}
+
+
+class CategoryCreate(ReferenceSave, CreateView):
+    form_class = CategoryForm
+    success_url = reverse_lazy("catalog:category_list")
+    extra_context = {"title": "Nova categoria"}
+
+
+class CategoryUpdate(ReferenceSave, UpdateView):
+    model = Category
+    form_class = CategoryForm
+    success_url = reverse_lazy("catalog:category_list")
+    extra_context = {"title": "Editar categoria"}
+
+
+class SupplierList(ReferenceList):
+    model = Supplier
+    extra_context = {"title": "Fornecedores", "kind": "supplier"}
+
+
+class SupplierCreate(ReferenceSave, CreateView):
+    form_class = SupplierForm
+    success_url = reverse_lazy("catalog:supplier_list")
+    extra_context = {"title": "Novo fornecedor"}
+
+
+class SupplierUpdate(ReferenceSave, UpdateView):
+    model = Supplier
+    form_class = SupplierForm
+    success_url = reverse_lazy("catalog:supplier_list")
+    extra_context = {"title": "Editar fornecedor"}
+
+
+class ReferenceDelete(LoginRequiredMixin, DeleteView):
+    template_name = "catalog/confirm_delete.html"
+
+    def form_valid(self, form):
+        try:
+            with transaction.atomic():
+                pk, name = self.object.pk, self.object.name
+                self.object.delete()
+                record_event(
+                    actor=self.request.user,
+                    action="catalog.deleted",
+                    entity_type=type(self.object).__name__,
+                    entity_id=str(pk),
+                    before={"name": name},
+                )
+        except ProtectedError:
+            messages.error(
+                self.request,
+                "Cadastro vinculado a produtos. Remova os vínculos permitidos antes de excluir.",
+            )
+        else:
+            messages.success(self.request, "Cadastro excluído.")
+        return redirect(self.success_url)
+
+
+class CategoryDelete(ReferenceDelete):
+    model = Category
+    success_url = reverse_lazy("catalog:category_list")
+
+
+class SupplierDelete(ReferenceDelete):
+    model = Supplier
+    success_url = reverse_lazy("catalog:supplier_list")
