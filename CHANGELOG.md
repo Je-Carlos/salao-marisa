@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.0] — candidata, em desenvolvimento
+
+- Escopo aprovado: compras, saldo inicial, saídas, ajustes, histórico e correções parciais/integral de estoque.
+- Valor de aquisição baseado no total da linha em centavos; compensação pelo custo médio atual e devolução limitada à compra líquida de origem.
+- Suite de evals inventory e inclusão no serviço noturno; catálogo avaliado com saldo inicial opcional.
+- Histórico protegido no PostgreSQL, reconciliação somente leitura e smoke com estoque sintético preservado após recriação e restore.
+- Revisão assinada de correções, reenvio de compra sem data após meia-noite e navegação móvel corrigidos com regressões.
+- Validação, aceite humano, merge e tag pendentes. Sem deploy de produção.
+
 ## [0.3.0] — 2026-11-26
 
 - Fundação Django/PostgreSQL, Compose, auditoria, idempotência e CI.
@@ -19,4 +28,4 @@
 
 - Adicionado handoff de engenharia v1.0: plano mestre, dez roteiros, prompts, modelos de evidência e AGENTS.md revisado. Nenhuma mudança de baseline funcional.
 
-Nenhuma versão executável publicada. v0.1.0 será registrada somente após validação da fundação.
+O registro inicial acima descreve o pacote documental; o estado atual das versões está nas seções de release.

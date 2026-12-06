@@ -39,3 +39,20 @@ class ProductForm(StyledForm):
     class Meta:
         model = Product
         fields = list(PRODUCT_FIELDS)
+
+
+class ProductCreateForm(ProductForm):
+    initial_quantity = forms.IntegerField(
+        label="Quantidade inicial", required=False, min_value=0, max_value=2147483647
+    )
+    initial_unit_cost = forms.DecimalField(
+        label="Custo unitário inicial", required=False, min_value=0, max_digits=18, decimal_places=6
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("initial_quantity") and cleaned.get("initial_unit_cost") is None:
+            self.add_error(
+                "initial_unit_cost", "Informe o custo inicial, inclusive zero quando gratuito."
+            )
+        return cleaned

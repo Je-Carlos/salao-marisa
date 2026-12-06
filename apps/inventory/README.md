@@ -1,5 +1,58 @@
-# Inventory: fronteira mínima v0.3.0
+# Estoque v0.4.0
 
-`initialize_balance(product=...)` cria saldo 1:1 zerado na transação do catálogo. Quantidades físicas, reservas e valor não têm interface de mutação nesta versão. CHECKs protegem quantidades não negativas, reserva limitada ao físico e valor zero quando não há unidades.
+Limite de escrita: `services.py`. Views e catálogo usam essas funções, não atualizam
+`StockBalance` diretamente. Todas as operações de escrita recebem `actor` e
+`request_id` (UUID), registram auditoria e compartilham uma transação com a
+idempotência. Mesmo UUID/ator/conteúdo retorna o resultado original; conteúdo
+divergente é rejeitado.
 
-Movimentos, compras, reservas e custeio pertencem às versões posteriores.
+| Serviço | Entrada adicional | Resultado |
+| --- | --- | --- |
+| `register_purchase` | `data`: `items[{product_id, quantity, unit_cost}]`, fornecedor/data/documento/observações opcionais | `Purchase` |
+| `register_initial_balance` | `product_id`, `quantity`, `unit_cost` | `StockMovement` |
+| `register_stock_out` | `product_id`, `quantity`, `movement_type`, `reason`, `purchase_item_id` opcional | `StockMovement` |
+| `adjust_stock` | `product_id`, `reason`, `quantity_delta` ou `value_delta`, custo sem saldo e origem opcionais | `StockMovement` |
+| `preview_correction` | `movement_id`, quantidade/valor/custo opcionais | prévia sem escrita, com `expected_version` |
+| `correct_movement` | `movement_id`, `expected_version`, `reason`, mesmos parâmetros revisados | `StockMovement` |
+
+`initialize_balance` é usado exclusivamente na criação transacional do produto.
+Ator e permissão de acesso são responsabilidade do chamador; a interface exige
+autenticação e CSRF. Nenhuma chamada externa ocorre com locks abertos.
+
+## Regras
+
+- Quantidades inteiras; físico >= reservado >= 0. Saídas usam apenas o disponível.
+- Dinheiro usa `Decimal`, nunca `float`. Total de aquisição por linha em centavos,
+  `ROUND_HALF_UP`; valor incorporado e custos internos com seis casas.
+- Custo médio deriva de valor/físico; sem unidades é indisponível. A última unidade
+  absorve todo resíduo, deixando físico e valor zerados.
+- Saldo inicial só sem histórico, mesmo após correção integral.
+- Documentos de compra, itens e movimentos são imutáveis por triggers PostgreSQL.
+- Estorno exato é integral do último movimento elegível. Compensações físicas usam
+  a média atual, limitadas pela quantidade restante, não pelo valor antigo da linha.
+  Correção exclusiva de valor respeita o valor restante original.
+- Devolução ao fornecedor exige item de compra e respeita compra líquida e saldo
+  livre. Correção de devolução recompõe o teto.
+- A interface vincula a revisão de correção ao ator, origem, dados e versão com
+  assinatura de 30 minutos. Revisão expirada ou estoque alterado exige revisar
+  novamente. O serviço mantém idempotência independentemente dessa validade.
+- Na compra sem data informada, a data é fixada na primeira execução, não no hash
+  do reenvio. Alteração posterior do dia não duplica nem invalida a compra.
+- Ordem de locks: idempotência, documentos/itens existentes, origens, produtos,
+  saldos; IDs crescentes dentro de cada grupo.
+
+## Reconciliação e validação
+
+Com PostgreSQL de desenvolvimento configurado, `uv run python manage.py
+reconcile_stock` compara físico, valor e versão com a cadeia de movimentos em uma
+transação somente leitura. Emite JSON e retorna erro diante de divergências.
+Não corrige dados. A soma de reservas reais permanece `NOT_RUN v0.5.0`.
+
+```sh
+uv run pytest apps/inventory -m "not e2e"
+uv run pytest apps/inventory -m e2e --browser chromium --browser firefox --browser webkit
+uv run python tools/evals/run.py --cases apps/inventory/evals/cases.json --output /tmp/opencode/inventory-evals.json
+```
+
+Evidências e aceite: `docs/implementation/evidence/v0.4.0/`. Vendas, reservas reais,
+inventário completo e retorno de venda não pertencem a este incremento.

@@ -2,6 +2,8 @@
 
 IDs preservados. Mapeamento inicial elaborado nesta consolidação; completar nomes de testes, PRs e caminhos reais durante cada história. Não é evidência de teste executado.
 
+Execução da candidata v0.4.0 (US-019, US-021–028): [matriz local](implementation/evidence/v0.4.0/matriz-local.md), [relatório](implementation/evidence/v0.4.0/relatorio.md) e [auditoria](implementation/evidence/v0.4.0/auditoria.md). Esses registros distinguem aceite local de CA integral futuro e não representam aprovação humana.
+
 | História | Critérios CA | Aceitação local |
 | --- | --- | --- |
 | US-001 |  | Repositório privado, main e documentação inicial; sem segredos. |

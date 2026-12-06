@@ -1,0 +1,2 @@
+{{ form.non_field_errors }}
+{% for field in form %}{% if field.is_hidden %}{{ field }}{{ field.errors }}{% else %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}</div>{% endif %}{% endfor %}

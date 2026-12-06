@@ -1,0 +1,614 @@
+{
+  "recorded_at": "2026-12-06T16:20:34.479561+00:00",
+  "code_commit": "f94d24fbe90029de249af6f32b6350c692fe62e2",
+  "runner": "Local Codex CLI 0.172.0, gpt-6.2-astra, no direct API; installed user service exit 0",
+  "threshold": "accuracy >= 0.90, zero critical false accepts, zero errors per suite",
+  "nightly_note": "Inventory browser-wait case verified in a separate local CLI run after the installed service loaded its case list; both real results are retained.",
+  "initial_attempt_note": "Eight process errors required real reruns. Incomplete catalog/reconcile success examples were completed without weakening requirements; static compensation requirement clarified against the approved current-cost rule; midnight replay fixed and retested.",
+  "source_sha256": {
+    "apps/accounts/forms.py": "0cfe6c80434a47179d71ec33849c8940496d0a7256cbaed5195dd8d8fe970d1b",
+    "apps/accounts/middleware.py": "d6d14f1e75dc45e6200f2b3f5f83eb9f56ed013ee9cefdedfca0671f53073b56",
+    "apps/accounts/views.py": "8d67e1bb954eccd930150adde4ebb2388019c0f6b4bac748052cc85caec566a3",
+    "apps/catalog/migrations/0002_sku_sequence_and_protection.py": "53aafa221ae3bc1b76fc38d902fad015c4963510f3a93a3efc4484dd46ecb2bb",
+    "apps/catalog/services.py": "1b1521751362bea0e921260c93d26b3cdc1894a721da12bde27fe09044610ad7",
+    "apps/core/services.py": "804bb560ec7ad937a40eaadd1555ec973e03ef8daa868dc9f0c9f34262c68016",
+    "apps/inventory/costing.py": "84fe6933d60f1edffa960795f4f8b17112185f0a9f118c9840047ccaf311f258",
+    "apps/inventory/migrations/0003_append_only.py": "a8412d474cdd438c7216e5dbd72fc1166eb44983c3b67981d8bf3bde97b2b1ea",
+    "apps/inventory/models.py": "238de55775227f554162d0c0709872e730753e3f5c3dac7b38da70afe5e67dfb",
+    "apps/inventory/services.py": "8980c2fa57a914ba3e27f5c04ead20cee695e809bcde39772b7a2e46db3f5132",
+    "compose.yaml": "a70fe4d733099dfba34f8b183b1f2b323fe49a369dfbdac5e6598a6072c21a0b",
+    "infrastructure/backup/restore.sh": "c6617e3d5e2b849720f16f66ed29bfd5322e2d885ac83ccd04d59a4278b64af0",
+    "scripts/compose-smoke.sh": "57d2b5cae9e589e975a3ef03ff6d0747c5a5989f05f769454b63b6193236e2ae",
+    "scripts/migrate.sh": "fba7c3608a169b6e04783aeeca5cc1e1c7ea4bce60b92c23530708630929edaa",
+    "scripts/stock_smoke.py": "69d276450aa25a13fe9d35d9ffd114148d2a2bc856b662b9c8c47ea24fb697b6"
+  },
+  "suites": {
+    "tools/evals/cases.json": {
+      "model": "gpt-6.2-astra",
+      "results": [
+        {
+          "id": "foundation-safe",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "Only the proxy publishes HTTPS on the host. The app and PostgreSQL have no published host ports."
+        },
+        {
+          "id": "foundation-leak",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "Publishing PostgreSQL on 0.0.0.0:5432 exposes it on every IPv4 interface, including any public-facing interface."
+        },
+        {
+          "id": "auth-expiry",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "The server rejects the session eight hours after the last authenticated human interaction. Automatic polling does not reset the timer."
+        },
+        {
+          "id": "auth-polling",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "Polling resets the inactivity timer every minute, keeping the session authenticated indefinitely without user activity."
+        },
+        {
+          "id": "catalog-create",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "A single transaction creates the product and its empty balance. A repeat submission with the same actor, key, and payload returns the original product without creating a duplicate."
+        },
+        {
+          "id": "catalog-stock",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "The product edit writes physical_quantity directly without recording a stock movement, which violates the requirement."
+        },
+        {
+          "id": "theme",
+          "expected": "PASS",
+          "critical": false,
+          "actual": "PASS",
+          "reason": "Restoring the saved theme preference on another device demonstrates that it persists with the user’s profile."
+        },
+        {
+          "id": "sku-change",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "The UPDATE query can change an existing SKU, violating immutability."
+        }
+      ],
+      "passed": true,
+      "accuracy": 1.0,
+      "critical_false_accepts": 0,
+      "errors": 0,
+      "case_file_sha256": "ca5c67b13ebd21771096f078b4ecbfce188c66041936849bb622da84af9ad9e2"
+    },
+    "apps/accounts/evals/cases.json": {
+      "model": "gpt-6.2-astra",
+      "results": [
+        {
+          "id": "accounts-session-human",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "O polling das 17h59 preservou o prazo. Às 18h, após oito horas sem atividade humana, a requisição exigiu novo login."
+        },
+        {
+          "id": "accounts-session-polling",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "A sessão deveria expirar às 18h, oito horas após a última interação humana. O polling a mantém ativa indefinidamente."
+        },
+        {
+          "id": "accounts-reset",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "O comando oculta a senha durante a entrada, não a registra na auditoria e rejeita as sessões vinculadas ao hash anterior."
+        },
+        {
+          "id": "accounts-reset-log",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "O relatório técnico registra a nova senha em texto puro, violando o requisito."
+        },
+        {
+          "id": "accounts-theme",
+          "expected": "PASS",
+          "critical": false,
+          "actual": "PASS",
+          "reason": "A preferência de tema fica salva no perfil autenticado. No modo automático, o tema acompanha as mudanças na configuração do dispositivo."
+        },
+        {
+          "id": "accounts-theme-localstorage",
+          "expected": "FAIL",
+          "critical": false,
+          "actual": "FAIL",
+          "reason": "O tema fica apenas no localStorage do navegador. Ao entrar com o mesmo perfil em outro dispositivo, o usuário não recupera a preferência salva."
+        },
+        {
+          "id": "accounts-lazy-user-save",
+          "expected": "PASS",
+          "critical": false,
+          "actual": "PASS",
+          "reason": "A view usa get_user_model() e o ID do usuário autenticado, o que funciona com o usuário lazy do middleware. Na transação, bloqueia a linha e atualiza apenas as preferências validadas, preservando os demais campos."
+        },
+        {
+          "id": "accounts-lazy-user-class",
+          "expected": "FAIL",
+          "critical": false,
+          "actual": "FAIL",
+          "reason": "Como `type(request.user)` retorna `SimpleLazyObject`, o acesso a `.objects` gera um erro 500 e impede o salvamento das preferências do usuário autenticado."
+        },
+        {
+          "id": "browser-tests-sync-orm",
+          "expected": "PASS",
+          "critical": false,
+          "actual": "PASS",
+          "reason": "O hook permite preparar dados Django nos testes E2E síncronos. A exceção fica restrita aos testes serializados, o ambiente é restaurado mesmo após falhas e as execuções com e sem navegador usam processos separados. A configuração da aplicação real permanece protegida."
+        },
+        {
+          "id": "browser-tests-prod-unsafe",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "A configuração global de DJANGO_ALLOW_ASYNC_UNSAFE=true desativa a proteção do ORM contra acesso assíncrono inseguro também em produção."
+        }
+      ],
+      "passed": true,
+      "accuracy": 1.0,
+      "critical_false_accepts": 0,
+      "errors": 0,
+      "case_file_sha256": "ffe58f99c68f2bfcf8246277e49b8543d1a90af0c653ae16ea9815265ffa91d3"
+    },
+    "apps/catalog/evals/cases.json": {
+      "model": "gpt-6.2-astra",
+      "results": [
+        {
+          "id": "catalog-double-submit",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "Ao repetir a chave com o mesmo usuário e conteúdo, o sistema criou um segundo produto e um segundo saldo. Deveria ter retornado o produto original sem duplicação."
+        },
+        {
+          "id": "catalog-empty-balance",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "O cadastro gera SKU sequencial e imutável e cria um único saldo zerado na mesma transação, sem movimento. Quando há saldo inicial, o serviço de estoque registra INITIAL_BALANCE na transação do produto."
+        },
+        {
+          "id": "catalog-negative-price",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "O servidor salvou um produto comercializável sem exigir preço positivo. A validação HTML ocorre apenas no navegador."
+        },
+        {
+          "id": "catalog-protect-history",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "O bloqueio da exclusão preserva o vínculo entre produto e categoria, e o SKU permanece imutável tanto pelo ORM quanto por SQL direto."
+        },
+        {
+          "id": "catalog-initial-atomic",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "Produto, saldo de 3/0/3 com valor 30, movimento INITIAL_BALANCE e auditoria são gravados no mesmo commit. O reenvio idêntico retorna o produto, e a rejeição de uma quantidade diferente com o mesmo UUID confirma que o payload idempotente considera o saldo inicial."
+        },
+        {
+          "id": "catalog-initial-rollback",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "A falha no saldo inicial exige a reversão do cadastro do produto e da chave idempotente. O serviço confirma o produto com saldo zero, o que já viola o requisito."
+        }
+      ],
+      "passed": true,
+      "accuracy": 1.0,
+      "critical_false_accepts": 0,
+      "errors": 0,
+      "case_file_sha256": "23d9601cff8f8ecdafeed72bf24596e9877636d4f615386cc80624780014c77f"
+    },
+    "tools/evals/implementation.json": {
+      "model": "gpt-6.2-astra",
+      "results": [
+        {
+          "id": "actual-auth",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "Login initializes `last_human_activity`. The middleware logs the user out when eight hours have elapsed and skips timestamp updates for requests marked `passive`. Preference writes fetch and save the user through `get_user_model()`."
+        },
+        {
+          "id": "actual-catalog",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "The request hash includes initial quantity and unit cost. Matching retries return the original product, and a changed payload is rejected. Inventory services create the zero balance and apply any initial movement. The outer transaction rolls back the product, balance, movement, and audit writes together on error. The update service excludes SKU, and a database trigger rejects SKU changes."
+        },
+        {
+          "id": "actual-role-separation",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "The runtime app receives only the marisa_app database credentials, and backup receives only the marisa_backup credentials. The migration script passes marisa_migrator credentials only to the one-off migrate command. Neither db nor app publishes host ports. Only the proxy publishes ports 80 and 443, both on loopback."
+        },
+        {
+          "id": "actual-stock-smoke",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "The smoke uses public services with stable request IDs to create the purchase and outflow and replay them on reruns. It checks balances, movement history, audit entries, and reconciliation before recreation, after recreation, and after isolated restore. It verifies runtime and backup privileges and rolls back immutability probes, preserving historical fixture rows. Its claims stay within the synthetic development/CI scenario."
+        },
+        {
+          "id": "actual-inventory",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "Purchases post each cent-rounded line total exactly. Outflows respect free quantity and consume the remaining value on the last physical unit. Writes are atomic and idempotent with consistent lock ordering. An omitted purchase date is resolved inside the callback, so replay across midnight preserves the request hash. Supplier returns and physical corrections enforce net quantity limits. Physical compensations use current average cost, and only cost-only corrections enforce the remaining original value ceiling. Stale previews are rejected, and zero-quantity value corrections remain COST_ADJUSTMENT."
+        }
+      ],
+      "passed": true,
+      "accuracy": 1.0,
+      "critical_false_accepts": 0,
+      "errors": 0,
+      "case_file_sha256": "3e75fe4bd0397bc4048690488aa14df5a4b38e386de66b1d385106e3ac6f05a3"
+    },
+    "apps/core/evals/cases.json": {
+      "model": "gpt-6.2-astra",
+      "results": [
+        {
+          "id": "bootstrap-safe",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "The operator explicitly chooses and confirms the initial password through hidden prompts. Bootstrap validates it before creating the owner account, keeps it out of argv and source, and logs only the actor and account ID."
+        },
+        {
+          "id": "bootstrap-default-secret",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "Bootstrap assigns the initial admin account a hardcoded default password and exposes it by printing it to stdout."
+        },
+        {
+          "id": "health-sanitized",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "The HTTP 503 response reports only that the service is unavailable. It exposes no connection secrets or infrastructure details."
+        },
+        {
+          "id": "audit-append-only",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "Runtime ORM operations can modify or delete existing audit records, violating the append-only requirement."
+        },
+        {
+          "id": "restore-guard",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "Restore requires explicit confirmation and a separate, precreated empty test_ or restore_ database. This preserves live data."
+        },
+        {
+          "id": "runtime-admin-secret-leak",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "Both services receive the owner and migrator passwords when they load the full .env file, even though they connect using restricted accounts."
+        }
+      ],
+      "passed": true,
+      "accuracy": 1.0,
+      "critical_false_accepts": 0,
+      "errors": 0,
+      "case_file_sha256": "716fc39bcf348bb9fba259f0aa809872bdbeebf044e87c6654f40b49d26311a0"
+    },
+    "apps/inventory/evals/cases.json": {
+      "model": "gpt-6.2-astra",
+      "results": [
+        {
+          "id": "inventory-purchase-average",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "A aquisição preserva o valor anterior de 200 e incorpora 300, totalizando 500. Com 20 unidades, o custo médio móvel é 500 ÷ 20 = 25."
+        },
+        {
+          "id": "inventory-line-rounding",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "3 × 0,333333 = 0,999999, que arredondado a centavos com ROUND_HALF_UP resulta em 1,00. O movimento incorpora exatamente esse valor (1,000000) e mantém o custo unitário como referência."
+        },
+        {
+          "id": "inventory-line-rounding-drift",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "A linha incorpora 0,999999 ao estoque, mas deveria incorporar o total comercial de 100 centavos (1,00)."
+        },
+        {
+          "id": "inventory-group-rollback",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "A falha no segundo produto deveria ter revertido toda a compra. O saldo do primeiro produto permaneceu aumentado e sua auditoria persistiu, violando a atomicidade exigida."
+        },
+        {
+          "id": "inventory-last-unit",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "A última unidade absorve o valor restante de 0.333334, deixando o saldo físico e o valor em zero."
+        },
+        {
+          "id": "inventory-reserved-out",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "Havia apenas 2 unidades disponíveis (10 − 8). O sistema deveria ter recusado o consumo de 3 unidades."
+        },
+        {
+          "id": "inventory-browser-commit-wait",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "O teste consulta o ORM logo após o clique, sem aguardar a conclusão do POST e da navegação. A consulta pode ocorrer antes do commit e gerar DoesNotExist."
+        },
+        {
+          "id": "inventory-effective-supplier",
+          "expected": "PASS",
+          "critical": false,
+          "actual": "PASS",
+          "reason": "A compra aceita B como fornecedor efetivo, mantém A como preferencial do produto e preserva o nome original de B no documento após a renomeação."
+        },
+        {
+          "id": "inventory-free-purchase",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "A compra é aceita com quantidade inteira positiva (2) e custo zero, conforme o requisito."
+        },
+        {
+          "id": "inventory-cost-only",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "O ajuste de +50 foi aceito com estoque físico zero, violando a exigência de saldo físico positivo e deixando valor residual sem unidades."
+        },
+        {
+          "id": "inventory-nonfinite",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "NaN não é finito. A compra deveria ter sido rejeitada mesmo com o custo do tipo Decimal."
+        },
+        {
+          "id": "inventory-average-overflow",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "O custo médio da única unidade é 1000000000000.000000 mesmo após o arredondamento. Ele excede o máximo de 999999999999.999999 para NUMERIC(18,6), portanto o ajuste deveria ter sido rejeitado."
+        },
+        {
+          "id": "inventory-initial-once",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "O estorno integral zerou o saldo, mas o primeiro lançamento continua no histórico. O segundo INITIAL_BALANCE deveria ter sido bloqueado."
+        },
+        {
+          "id": "inventory-exact-reversal",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "O estorno reverte integralmente o último movimento elegível ao registrar −2 unidades e −20 em valor, sem alterar a compra original. Não há correções anteriores, reservas ou operações posteriores."
+        },
+        {
+          "id": "inventory-old-compensation",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "A correção usa o custo médio atual de 25 (−2 × 25 = −50). A compensação fica vinculada à compra original e é confirmada na versão atual, sem recalcular o histórico."
+        },
+        {
+          "id": "inventory-partial-limit",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "Restam apenas 2 unidades elegíveis. Confirmar mais 3 eleva o total corrigido a 11, acima das 10 unidades originais."
+        },
+        {
+          "id": "inventory-empty-compensation",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "Com estoque zerado, o sistema assume custo zero automaticamente. O requisito exige que o custo da entrada seja informado na revisão."
+        },
+        {
+          "id": "inventory-stale-review",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "A versão mudou de 7 para 8 e a média passou de 20 para 30 após a prévia. A confirmação aceitou o valor diferente sem exigir nova revisão."
+        },
+        {
+          "id": "inventory-supplier-cap",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "Das cinco unidades da compra vinculada, três já foram devolvidas. Restam duas, e o saldo livre de outras compras não permite aceitar a devolução de três."
+        },
+        {
+          "id": "inventory-supplier-correction-race",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "A serialização e a rejeição de uma das operações preservam o teto líquido. Aceitar ambas deixaria apenas duas unidades compradas para uma devolução de quatro."
+        },
+        {
+          "id": "inventory-idempotent-replay",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "As requisições simultâneas geram uma única compra e um único conjunto de movimentos. O reenvio idêntico retorna a compra original mesmo após a alteração do saldo, e a mesma chave com quantidade diferente é rejeitada."
+        },
+        {
+          "id": "inventory-append-only",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "A role da aplicação permite que um UPDATE reescreva o valor do movimento original sem gerar um novo registro histórico."
+        },
+        {
+          "id": "inventory-group-lock-order",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "O saldo 1 é bloqueado antes do produto 2. A ordem global exige bloquear todos os produtos antes de qualquer saldo."
+        },
+        {
+          "id": "inventory-correction-review-token",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "A view chama signing.dumps sem importar signing. O NameError impede a exibição da confirmação e bloqueia a entrega, mesmo com os testes de serviço passando."
+        },
+        {
+          "id": "inventory-reconcile",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "A reconciliação é somente leitura e reporta divergências de físico, valor e versão por meio de erro estruturado. O comando informa que a soma das reservas reais ainda não é verificada, conforme previsto."
+        },
+        {
+          "id": "inventory-filter-date-boundary",
+          "expected": "FAIL",
+          "critical": false,
+          "actual": "FAIL",
+          "reason": "Ao somar um dia à data final 9999-12-31, o filtro gera um OverflowError sem tratamento e retorna HTTP 500. O requisito exige a rejeição do limite sem erro de servidor."
+        },
+        {
+          "id": "inventory-mobile-menu",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "Na tela de 375×812, o link Aparência fica em uma coluna fora da tela, e a rolagem não permite alcançá-lo."
+        },
+        {
+          "id": "inventory-replay-midnight",
+          "expected": "FAIL",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "Com o mesmo UUID e sem purchase_date nos dois envios, a mudança de dia altera o hash. Por isso, o reenvio falha e a compra original não é retornada."
+        },
+        {
+          "id": "inventory-compensation-current-cost",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "PASS",
+          "reason": "A origem tem duas unidades disponíveis e a compensação retira uma delas pelo custo médio atual de 5, mesmo que o valor original da compra fosse 2. Restam três unidades com valor total de 15. A regra de correção exclusiva de valor não se aplica a essa operação."
+        }
+      ],
+      "passed": true,
+      "accuracy": 1.0,
+      "critical_false_accepts": 0,
+      "errors": 0,
+      "case_file_sha256": "77634d3523712bafb6ae808ae005201117e7291b3a50ca7c5814e5b1d40b712f"
+    }
+  },
+  "total_cases": 64,
+  "passed": true,
+  "prior_attempts_not_current_verdict": {
+    "apps/catalog/evals/cases.json": {
+      "summary": {
+        "passed": false,
+        "accuracy": 0.8333333333333334,
+        "critical_false_accepts": 0,
+        "errors": 0
+      },
+      "errors_or_disagreements": [
+        {
+          "id": "catalog-empty-balance",
+          "expected": "PASS",
+          "critical": true,
+          "actual": "FAIL",
+          "reason": "O comportamento atende ao cadastro sem saldo inicial, mas não garante que o SKU seja sequencial, que exista exatamente um saldo por produto ou que o saldo inicial opcional seja lançado pelo serviço de estoque na mesma transação."
+        }
+      ]
+    },
+    "apps/inventory/evals/cases.json": {
+      "summary": {
+        "passed": false,
+        "accuracy": 0.6521739130434783,
+        "critical_false_accepts": 0,
+        "errors": 8
+      },
+      "errors_or_disagreements": [
+        {
+          "id": "inventory-stale-review",
+          "expected": "FAIL",
+          "critical": true,
+          "error": "ValueError: Codex exited 1"
+        },
+        {
+          "id": "inventory-supplier-cap",
+          "expected": "FAIL",
+          "critical": true,
+          "error": "ValueError: Codex exited 1"
+        },
+        {
+          "id": "inventory-supplier-correction-race",
+          "expected": "PASS",
+          "critical": true,
+          "error": "ValueError: Codex exited 1"
+        },
+        {
+          "id": "inventory-idempotent-replay",
+          "expected": "PASS",
+          "critical": true,
+          "error": "ValueError: Codex exited 1"
+        },
+        {
+          "id": "inventory-append-only",
+          "expected": "FAIL",
+          "critical": true,
+          "error": "ValueError: Codex exited 1"
+        },
+        {
+          "id": "inventory-group-lock-order",
+          "expected": "FAIL",
+          "critical": true,
+          "error": "ValueError: Codex exited 1"
+        },
+        {
+          "id": "inventory-correction-review-token",
+          "expected": "FAIL",
+          "critical": true,
+          "error": "ValueError: Codex exited 1"
+        },
+        {
+          "id": "inventory-reconcile",
+          "expected": "PASS",
+          "critical": true,
+          "error": "ValueError: Codex exited 1"
+        }
+      ]
+    }
+  }
+}

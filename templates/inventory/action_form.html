@@ -1,0 +1,4 @@
+{% extends 'layouts/app.html' %}{% block content %}
+<h1>{{ title }}</h1><p>Quantidades inteiras. Saídas utilizam somente o saldo disponível. Valores de custo têm até seis casas decimais.</p>
+<form method="post" class="card p-4" data-prevent-double-submit>{% csrf_token %}{% include 'inventory/fields.html' %}<button class="btn btn-primary" type="submit">Confirmar movimentação</button></form>
+{% endblock %}

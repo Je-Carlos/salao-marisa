@@ -471,3 +471,15 @@ Custom User e settings iniciais antes de relações. Criar catálogo/saldos, ope
 ## Ajustes a fechar antes da implementação
 
 Ver [pendências](17-pendencias-e-revisoes.md): reconciliação financeira de trocas sucessivas, precisão de compras e estornos, exclusão de produtos, revisão de locks e privilégios. Não há migrations executadas neste pacote.
+
+## Incremento físico v0.4.0
+
+A baseline acima descreve também módulos futuros. No incremento v0.4 são acrescentadas somente compras, itens e movimentos, sem relações antecipadas com vendas, cancelamentos ou inventários. A fonte física são os models e migrations de inventory; os resultados dos testes ficam na evidência da versão.
+
+- `purchases.operation_id` é FK única para a requisição idempotente. O documento e seus itens são imutáveis, assim como os movimentos, por triggers PostgreSQL.
+- `stock_movements.correction_mode` identifica `EXACT`/`COMPENSATION` nas correções. `reversal_of_id` liga correção à origem e `origin_movement_id` liga ajuste justificado ao movimento que o motivou, sem reabrir o limite corrigível.
+- Variação de quantidade zero continua exclusiva de `COST_ADJUSTMENT`, inclusive quando corrige valor anterior; `REVERSAL` exige quantidade não zero. Regras entre linhas são revalidadas nos serviços sob locks, não expressas como CHECKs com consultas a outras tabelas.
+- O total comercial de cada linha (`NUMERIC(18,2)`) é incorporado exatamente como `value_delta` de seis casas. `unit_cost` informado é referência; não recalcular o valor apropriado multiplicando sua referência arredondada.
+- Além dos limites dos campos, os serviços validam que o custo médio resultante caiba em `NUMERIC(18,6)`, pois o valor total comporta mais dígitos inteiros que o campo unitário.
+- Cada movimento físico/de valor incrementa a versão do saldo; reservas futuras não devem incrementar essa versão. A reconciliação atual verifica físico, valor, cadeia e versão, e somente invariantes de R. Soma de reservas reais permanece NOT_RUN até v0.5.
+- Compensações físicas respeitam quantidade líquida restante, mas seu valor usa a média atual e pode superar o valor antigo da linha. Somente correções exclusivas de valor usam o teto de valor restante da origem.

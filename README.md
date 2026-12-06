@@ -4,6 +4,8 @@ Aplicação web self-hosted para gestão de estoque e comercialização de produ
 
 **Estado:** v0.3.0 aprovada por Jean, integrada na main e identificada pela tag v0.3.0; sem deploy de produção. Inclui Django, migrations PostgreSQL, containers, autenticação, interface e catálogo. Evidências e bloqueios estão em `docs/implementation/evidence/v0.3.0/`. Protótipos continuam demonstrativos.
 
+**Candidata v0.4.0:** gestão de estoque na branch `feature/v0.4.0-estoque`, sem aceite humano, merge ou tag. Compras, saldo inicial opcional, saídas, ajustes e correções usam serviços transacionais com histórico imutável. Contrato em [inventory](apps/inventory/README.md), evidências em `docs/implementation/evidence/v0.4.0/`. Não confundir candidata com release aprovada.
+
 ## Executar em desenvolvimento
 
 Requisitos: Docker Engine com acesso autorizado e Docker Compose v2. Copie `.env.example` para `.env`, gere senhas distintas e carregue as variáveis sem expô-las. Siga [infraestrutura](infrastructure/README.md) para build, migrations, usuário inicial, HTTPS e backups.
@@ -19,7 +21,7 @@ uv run playwright install chromium firefox webkit
 uv run pytest -m e2e --browser chromium --browser firefox --browser webkit
 ```
 
-Não usar comercialmente: movimentações, vendas, reservas, relatórios e homologação operacional pertencem aos próximos incrementos. Nada de saldo inicial direto no catálogo.
+Não usar comercialmente: vendas, reservas reais, relatórios e homologação operacional ainda pertencem aos próximos incrementos. Na candidata v0.4.0, saldo inicial opcional no catálogo passa pelo serviço de estoque e gera histórico; o padrão continua zero.
 
 ## Navegação
 
