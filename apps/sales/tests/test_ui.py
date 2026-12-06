@@ -170,6 +170,36 @@ def test_finalize_rejects_wrong_payment_sum(sales_client):
     assert StockBalance.objects.get(pk=product.pk).reserved_quantity == 2
 
 
+def test_finalize_accepts_combined_payments(sales_client):
+    client, actor, product = sales_client
+    client.post(reverse("sales:create"), form_data(product, 2))
+    sale = Sale.objects.get()
+    url = reverse("sales:finalize", args=[sale.pk])
+    token = client.get(url).context["preview"]["review_token"]
+    response = client.post(
+        url,
+        {
+            "request_id": str(uuid.uuid4()),
+            "expected_version": str(sale.version),
+            "review_token": token,
+            "payments-TOTAL_FORMS": "2",
+            "payments-INITIAL_FORMS": "0",
+            "payments-0-payment_method": "CASH",
+            "payments-0-amount": "20.00",
+            "payments-1-payment_method": "PIX",
+            "payments-1-amount": "40.00",
+        },
+    )
+    assert response.status_code == 302
+    sale.refresh_from_db()
+    assert sale.status == Sale.Status.COMPLETED
+    assert list(sale.payments.values_list("payment_method", "amount")) == [
+        ("CASH", Decimal("20.00")),
+        ("PIX", Decimal("40.00")),
+    ]
+    assert sale.payment_events.count() == 2
+
+
 def test_below_cost_requires_fresh_review(sales_client):
     client, actor, product = sales_client
     client.post(reverse("sales:create"), form_data(product, 1, unit_price="10"))

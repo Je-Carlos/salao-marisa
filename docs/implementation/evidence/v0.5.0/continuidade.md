@@ -18,7 +18,7 @@ custo vinculada a ator/valores/versão). Detalhes no roteiro da versão.
 
 ## Validação
 
-- PostgreSQL 18.7: 237 testes não-E2E PASS; cobertura total 92,42%;
+- PostgreSQL 18.7: 238 testes não-E2E PASS; cobertura total 92,42%;
   sales/services 91%, inventory/services 92%, core 97%, audit/catalog 100%.
 - Gate: 40 PASS em 1,019 s. Ruff, Django, checkdeploy e migrations sem drift: PASS.
 - Chromium/Firefox: 86 E2E PASS. CI Ubuntu `3d77c72`: PASS em 8m57s, incluindo WebKit e smoke.

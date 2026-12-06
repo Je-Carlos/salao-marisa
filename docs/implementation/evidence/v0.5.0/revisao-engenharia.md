@@ -32,7 +32,7 @@ Revisão com o modelo atual, sem Codex. Não substitui revisão humana.
 
 ## Testes
 
-- 237 testes não-E2E PASS; cobertura total 92,42%; `sales/services.py` 91%,
+- 238 testes não-E2E PASS; cobertura total 92,42%; `sales/services.py` 91%,
   `inventory/services.py` 92%, `core` 97%, `audit/catalog` 100%.
 - Concorrência em PostgreSQL real: última unidade, duas correções, compra agrupada,
   devolução/correção, reenvio idempotente.
