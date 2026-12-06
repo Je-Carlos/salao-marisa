@@ -1,6 +1,8 @@
 # Changelog
 
-## [0.5.0] — candidata, em desenvolvimento
+## [0.5.0] — 2026-12-06
+
+- Aprovada por Jean em 06/12/2026, integrada na main pelo merge `ab17a06`; tag pendente de autorização separada, sem deploy de produção.
 
 - Vendas com rascunhos persistentes, reservas sem expiração, edição, descarte e histórico.
 - Descontos individual/geral com rateio exato, seis modalidades de pagamento e conclusão atômica com baixa e custo histórico.

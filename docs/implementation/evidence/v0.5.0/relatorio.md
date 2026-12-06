@@ -1,8 +1,8 @@
-# Entrega candidata v0.5.0
+# Entrega v0.5.0
 
 Data: 06/12/2026, America/Sao_Paulo. Executor: OpenCode com Codex CLI local nos evals.
-Base: tag `v0.4.0` (`010603a`). Branch: `feature/v0.5.0-vendas`.
-Aceite humano, merge, tag, produção e v0.6.0 não autorizados.
+Base: tag `v0.4.0` (`010603a`). Branch: `feature/v0.5.0-vendas`, mesclada na main em
+`ab17a06` por autorização de Jean. Tag, produção e v0.6.0 dependem de autorização separada.
 
 ## Resultado
 
@@ -82,4 +82,5 @@ Não apagar volumes. Produção exige autorização separada.
 
 **Recomendação:** APTO PARA REVISÃO HUMANA, com ressalva: o harness de evals via
 Codex não executou; a validação foi feita pelo modelo atual (revisão + QA + testes).
-**Decisão de Jean:** pendente.
+**Decisão de Jean:** merge autorizado em 06/12/2026; integrado na main em `ab17a06`.
+Tag, produção e v0.6.0 dependem de nova autorização.

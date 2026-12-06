@@ -12,9 +12,10 @@ Referências: [relatório](relatorio.md), [matriz](matriz-local.md), [auditoria]
 - [x] Testes de concorrência em PostgreSQL real, snapshots e alerta abaixo do custo.
 - [x] Ruff, Django/checkdeploy, drift, gate e cobertura.
 - [x] E2E local Chromium/Firefox; WebKit depende da CI.
-- [x] Validação pelo modelo atual (revisão + QA + 238 testes); harness Codex BLOCKED por limite, sem pontuação inventada.
+- [x] Validação pelo modelo atual (revisão + QA + 241 testes); harness Codex BLOCKED por limite, sem pontuação inventada.
 - [x] CI completa aprovada em `eefdd7c`, incluindo WebKit e smoke Compose.
-- [ ] Jean aprovou o gate e autorizou merge/tag.
+- [x] Jean autorizou o merge; integrado na main em `ab17a06`.
+- [ ] Tag de release autorizada separadamente.
 
 Pendências futuras não são PASS: cancelamentos/trocas, relatórios, Safari físico,
 VPN, backup externo, homologação e produção.

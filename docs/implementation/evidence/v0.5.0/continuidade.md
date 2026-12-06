@@ -27,6 +27,6 @@ custo vinculada a ator/valores/versão). Detalhes no roteiro da versão.
 
 ## Próxima ação
 
-Fechar evals, publicar a branch, acompanhar CI e apresentar a candidata para aceite.
-Sem merge/tag/produção ou v0.6.0. Reinício de desenvolvimento, se autorizado:
+Merge autorizado por Jean e integrado na main em `ab17a06`; tag, produção e v0.6.0
+seguem pendentes. Reinício de desenvolvimento, se autorizado:
 `./scripts/migrate.sh` e `docker compose up -d --build app proxy backup`.
