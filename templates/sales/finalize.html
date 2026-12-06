@@ -9,7 +9,9 @@
 <form method="post" class="card p-4" data-prevent-double-submit>{% csrf_token %}
 <input type="hidden" name="request_id" value="{{ request_id }}"><input type="hidden" name="expected_version" value="{{ expected_version }}"><input type="hidden" name="review_token" value="{{ preview.review_token }}">
 {{ formset.management_form }}{{ formset.non_form_errors }}
-{% for line in formset %}<fieldset class="border rounded p-3 mb-3"><legend class="h6">Pagamento {{ forloop.counter }}</legend>{% include 'inventory/fields.html' with form=line %}</fieldset>{% endfor %}
+<div id="payment-lines">{% for line in formset %}<fieldset class="border rounded p-3 mb-3"><legend class="h6">Pagamento {{ forloop.counter }}</legend>{% include 'inventory/fields.html' with form=line %}</fieldset>{% endfor %}</div>
+<template id="payment-empty-line"><fieldset class="border rounded p-3 mb-3"><legend class="h6">Novo pagamento</legend>{% include 'inventory/fields.html' with form=formset.empty_form %}</fieldset></template>
+<button type="button" class="btn btn-outline-secondary mb-3" id="add-sale-payment">Adicionar pagamento</button>
 <p>A soma dos pagamentos deve ser exatamente R$ {{ sale.net_total|floatformat:2 }}. Sem fiado, parcelas ou troco.</p>
 <button class="btn btn-primary" type="submit">{% if preview.below_cost %}Confirmar venda abaixo do custo{% else %}Finalizar venda{% endif %}</button>
 <a class="btn btn-outline-secondary" href="{% url 'sales:edit' sale.pk %}">Voltar ao rascunho</a>

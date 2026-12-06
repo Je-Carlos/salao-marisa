@@ -12,7 +12,7 @@ Referências: [relatório](relatorio.md), [matriz](matriz-local.md), [auditoria]
 - [x] Testes de concorrência em PostgreSQL real, snapshots e alerta abaixo do custo.
 - [x] Ruff, Django/checkdeploy, drift, gate e cobertura.
 - [x] E2E local Chromium/Firefox; WebKit depende da CI.
-- [ ] Evals finais: **BLOCKED** pelo limite de uso do Codex CLI; repetir após reset.
+- [x] Validação pelo modelo atual (revisão + QA + 238 testes); harness Codex BLOCKED por limite, sem pontuação inventada.
 - [x] CI completa aprovada em `3d77c72`, incluindo WebKit e smoke Compose.
 - [ ] Jean aprovou o gate e autorizou merge/tag.
 

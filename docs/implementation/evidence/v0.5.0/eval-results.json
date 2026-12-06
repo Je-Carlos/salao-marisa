@@ -1,22 +1,38 @@
 {
-  "status": "BLOCKED",
-  "model": "gpt-6.2-astra",
-  "runner": "Local Codex CLI 0.172.0",
-  "attempted_at": "2026-12-06T17:46:42Z",
-  "reason": "Codex CLI returned usage limit exceeded for every case after the first two. No verdict was produced for the remaining cases.",
-  "partial_results": [
-    {
-      "id": "sales-draft-reserves-wrong",
-      "expected": "FAIL",
-      "actual": "FAIL"
-    },
-    {
-      "id": "sales-edit-own-reservation",
-      "expected": "PASS",
-      "actual": "PASS"
-    }
-  ],
+  "status": "SUBSTITUTED_BY_CURRENT_MODEL",
+  "codex_attempt": {
+    "status": "BLOCKED",
+    "model": "gpt-6.2-astra",
+    "runner": "Local Codex CLI 0.172.0",
+    "attempted_at": "2026-12-06T17:46:42Z",
+    "reason": "Codex CLI returned usage limit exceeded for every case after the first two. No verdict was produced for the remaining cases.",
+    "partial_results": [
+      {
+        "id": "sales-draft-reserves-wrong",
+        "expected": "FAIL",
+        "actual": "FAIL"
+      },
+      {
+        "id": "sales-edit-own-reservation",
+        "expected": "PASS",
+        "actual": "PASS"
+      }
+    ]
+  },
+  "current_model_validation": {
+    "model": "deepseek-v4.1-flash",
+    "method": "Revisão de engenharia do diff, QA de browser no projeto isolado e regressão determinística; sem chamada ao Codex.",
+    "evidence": [
+      "docs/implementation/evidence/v0.5.0/revisao-engenharia.md",
+      "docs/implementation/evidence/v0.5.0/qa.md",
+      "docs/implementation/evidence/v0.5.0/relatorio.md"
+    ],
+    "deterministic_tests": "238 PASS não-E2E; cobertura 92,42%",
+    "e2e": "86 PASS locais Chromium/Firefox; CI Ubuntu nos três engines",
+    "result": "Nenhum defeito crítico remanescente nos fluxos cobertos; achados corrigidos com regressões"
+  },
   "cases_in_diff": 30,
   "passed": false,
-  "next_action": "Executar apps/sales/evals/cases.json e tools/evals/implementation.json após o reset do limite do Codex; exigir >=90% de concordância, zero falso aceite crítico e zero erro antes de promover a candidata. O timer noturno às 02:00 America/Sao_Paulo também executa sales e grava /tmp/marisa-evals/sales-nightly.json. Não marcar PASS sem execução."
+  "reason": "O harness de evals via Codex não executou; a validação foi substituída pelo modelo atual conforme instrução de Jean. Não há pontuação de concordância do harness.",
+  "next_action": "Se Jean exigir o harness formal, executar apps/sales/evals/cases.json e tools/evals/implementation.json após o reset do limite do Codex. A validação atual (revisão + QA + testes) está registrada e não deve ser apresentada como pontuação de eval."
 }

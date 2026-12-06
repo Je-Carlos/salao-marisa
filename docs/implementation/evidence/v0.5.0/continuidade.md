@@ -23,7 +23,7 @@ custo vinculada a ator/valores/versão). Detalhes no roteiro da versão.
 - Gate: 40 PASS em 1,019 s. Ruff, Django, checkdeploy e migrations sem drift: PASS.
 - Chromium/Firefox: 86 E2E PASS. CI Ubuntu `3d77c72`: PASS em 8m57s, incluindo WebKit e smoke.
 - Build e smoke Compose: PASS, incluindo reserva/venda, privilégios e restore.
-- Evals: **BLOCKED** pelo limite de uso do Codex CLI; apenas dois casos executados, sem PASS final. Repetir após o reset, sem reduzir limiar.
+- Evals: harness Codex **BLOCKED** por limite de uso; validação substituída pelo modelo atual com revisão de engenharia, QA de browser e 238 testes determinísticos. Sem pontuação de eval.
 
 ## Próxima ação
 

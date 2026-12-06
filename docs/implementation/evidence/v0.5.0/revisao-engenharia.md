@@ -28,6 +28,7 @@ Revisão com o modelo atual, sem Codex. Não substitui revisão humana.
 | Ação de status de produto aceitava valor arbitrário como inativar | Valida `true`/`false` | `test_product_status_rejects_unknown_action` |
 | Soma de custo da venda podia exceder `NUMERIC(24,6)` | `decimal_value` no total de custo | Testes de custo/overflow |
 | Select de desconto tinha rótulo duplicado | Opção vazia "---------" | QA browser + teste de rótulos |
+| Finalização renderizava só duas linhas de pagamento, sem forma de adicionar combinação maior | Botão "Adicionar pagamento" e template dinâmico; teste com CASH+PIX | `test_finalize_accepts_combined_payments` |
 | E2E de edição lia o ORM antes do POST em URL igual | Espera navegação e mensagem | CI `3d77c72` |
 
 ## Testes
