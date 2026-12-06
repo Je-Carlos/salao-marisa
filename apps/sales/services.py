@@ -1,7 +1,7 @@
 """Explicit sales write boundary. Stock is only changed through inventory services."""
 
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_UP, Decimal
 
 from django.core import signing
 from django.core.exceptions import ValidationError
@@ -20,6 +20,7 @@ from apps.inventory.costing import (
 )
 from apps.inventory.services import (
     consume_sale_reservations,
+    consume_sale_stock,
     lock_sale_reservations,
     lock_stock,
     outgoing_costs,
@@ -575,6 +576,7 @@ def _decompose_cancellation(sale, items, *, allow_kept):
         returned_cost, kept_cost, lost_cost = _allocate_amount(
             item.cost_total, [returned, kept, lost], MICRO
         )
+        kept_net = _allocate_amount(item.net_total, [returned, kept, lost], CENT)[1]
         rows.append(
             {
                 "sale_item": item,
@@ -584,6 +586,7 @@ def _decompose_cancellation(sale, items, *, allow_kept):
                 "returned_cost": returned_cost,
                 "kept_cost": kept_cost,
                 "lost_cost": lost_cost,
+                "kept_net": kept_net,
             }
         )
     if seen != set(sale_items):
@@ -749,3 +752,387 @@ def cancel_sale(
         return sale
 
     return _run(actor, request_id, "cancel", payload, action)
+
+
+def _validate_new_items(new_items):
+    seen = set()
+    clean = []
+    for row in new_items or []:
+        product_id = row.get("product_id")
+        if not isinstance(product_id, int) or product_id in seen:
+            raise ValidationError("Produto novo inválido ou repetido na troca.")
+        seen.add(product_id)
+        quantity = quantity_value(row.get("quantity"))
+        unit_price = decimal_value(row.get("unit_price"), places=2)
+        if unit_price <= 0:
+            raise ValidationError("O preço do item novo deve ser positivo.")
+        clean.append(
+            {"product_id": product_id, "quantity": quantity, "unit_price": unit_price}
+        )
+    return clean
+
+
+def _replacement_payload(
+    sale_id,
+    expected_version,
+    reason,
+    items,
+    new_items,
+    complement_payments,
+    refund_justification,
+    sale_date,
+):
+    return {
+        "sale_id": sale_id,
+        "expected_version": expected_version,
+        "reason": reason,
+        "refund_justification": refund_justification,
+        "sale_date": str(sale_date) if sale_date else "",
+        "items": [
+            {
+                "sale_item_id": row.get("sale_item_id"),
+                "returned_quantity": row.get("returned_quantity", 0),
+                "lost_quantity": row.get("lost_quantity", 0),
+            }
+            for row in items or []
+        ],
+        "new_items": [
+            {
+                "product_id": row.get("product_id"),
+                "quantity": row.get("quantity"),
+                "unit_price": str(row.get("unit_price")),
+            }
+            for row in new_items or []
+        ],
+        "complement_payments": [
+            {
+                "payment_method": payment.get("payment_method"),
+                "amount": str(payment.get("amount")),
+                "notes": payment.get("notes", ""),
+            }
+            for payment in complement_payments or []
+        ],
+    }
+
+
+def _compose_replacement(rows, new_items, products):
+    composition = {}
+    for row in rows:
+        product_id = row["sale_item"].product_id
+        composition[product_id] = {
+            "kept_quantity": row["kept_quantity"],
+            "kept_net": row["kept_net"],
+            "kept_cost": row["kept_cost"],
+            "original_item": row["sale_item"],
+            "new_quantity": 0,
+            "new_net": Decimal("0.00"),
+            "new_unit_price": Decimal("0.00"),
+        }
+    for row in new_items:
+        product = products[row["product_id"]]
+        if not product.is_active or not product.is_sellable:
+            raise ValidationError(f"{product.name} não está ativo e comercializável.")
+        entry = composition.setdefault(
+            row["product_id"],
+            {
+                "kept_quantity": 0,
+                "kept_net": Decimal("0.00"),
+                "kept_cost": Decimal("0.000000"),
+                "original_item": None,
+                "new_quantity": 0,
+                "new_net": Decimal("0.00"),
+                "new_unit_price": Decimal("0.00"),
+            },
+        )
+        entry["new_quantity"] += row["quantity"]
+        entry["new_net"] += row["unit_price"] * row["quantity"]
+        entry["new_unit_price"] = row["unit_price"]
+    composed = []
+    for product_id in sorted(composition):
+        entry = composition[product_id]
+        quantity = entry["kept_quantity"] + entry["new_quantity"]
+        if quantity == 0:
+            continue
+        desired_net = entry["kept_net"] + entry["new_net"]
+        original = entry["original_item"]
+        unit_price = (
+            entry["new_unit_price"] if entry["new_quantity"] else original.unit_price
+        )
+        gross = rounded(unit_price * quantity, CENT)
+        if gross < desired_net:
+            unit_price = (desired_net / quantity).quantize(CENT, rounding=ROUND_UP)
+            gross = rounded(unit_price * quantity, CENT)
+        composed.append(
+            {
+                **entry,
+                "product": products[product_id],
+                "quantity": quantity,
+                "unit_price": unit_price,
+                "gross_total": gross,
+                "discount_total": gross - desired_net,
+                "net_total": desired_net,
+            }
+        )
+    return composed
+
+
+def _write_reused_payments(original, replacement):
+    reuse_target = min(original.net_total, replacement.net_total)
+    remaining = reuse_target
+    reused = {}
+    for payment in original.payments.order_by("pk"):
+        if remaining <= 0:
+            break
+        amount = min(payment.amount, remaining)
+        SalePayment.objects.create(
+            sale=replacement,
+            payment_method=payment.payment_method,
+            amount=amount,
+            notes=f"Reaproveitado da venda {original.sale_number}",
+            origin_payment=payment,
+        )
+        reused[payment.pk] = amount
+        remaining -= amount
+    return reuse_target, reused
+
+
+def create_replacement(
+    *,
+    actor,
+    request_id,
+    sale_id,
+    expected_version,
+    reason,
+    items,
+    new_items,
+    complement_payments=None,
+    refund_justification="",
+    sale_date=None,
+):
+    payload = _replacement_payload(
+        sale_id,
+        expected_version,
+        reason,
+        items,
+        new_items,
+        complement_payments,
+        refund_justification,
+        sale_date,
+    )
+
+    def action():
+        original = Sale.objects.select_for_update().get(pk=sale_id)
+        if original.status == Sale.Status.CANCELLED:
+            raise ValidationError("Venda já cancelada.")
+        if original.status != Sale.Status.COMPLETED:
+            raise ValidationError("Somente vendas concluídas podem gerar troca.")
+        if original.version != expected_version:
+            raise ValidationError("Venda alterada por outra sessão. Recarregue e revise.")
+        if Sale.objects.filter(replacement_of=original).exists():
+            raise ValidationError("Esta venda já possui substituta vinculada.")
+        justification = _required_text(reason, "Informe o motivo do cancelamento.")
+        rows = _decompose_cancellation(original, items, allow_kept=True)
+        clean_new = _validate_new_items(new_items)
+        product_ids = {row["sale_item"].product_id for row in rows} | {
+            row["product_id"] for row in clean_new
+        }
+        try:
+            products = _lock_products(product_ids)
+        except Product.DoesNotExist:
+            raise ValidationError("Produto novo inexistente.") from None
+        composed = _compose_replacement(rows, clean_new, products)
+        replacement_total = decimal_value(
+            sum((entry["net_total"] for entry in composed), Decimal("0.00")),
+            places=2,
+            maximum=MAX_COMMERCIAL,
+        )
+        if replacement_total <= 0:
+            raise ValidationError("Troca sem itens não gera venda substituta.")
+        trade_date = sale_date or timezone.localdate()
+        if isinstance(trade_date, str):
+            try:
+                trade_date = date.fromisoformat(trade_date)
+            except ValueError:
+                raise ValidationError("Data da troca inválida.") from None
+        if trade_date > timezone.localdate():
+            raise ValidationError("A data da troca não pode ser futura.")
+
+        replacement = Sale(
+            sale_number=_next_number(),
+            status=Sale.Status.DRAFT,
+            customer_name=original.customer_name,
+            sale_date=trade_date,
+            notes=f"Troca da venda {original.sale_number}",
+            created_by=actor,
+            version=1,
+            replacement_of=original,
+        )
+        replacement.full_clean()
+        replacement.save()
+
+        created_items = []
+        for entry in composed:
+            product = entry["product"]
+            discount = entry["discount_total"]
+            item = SaleItem.objects.create(
+                sale=replacement,
+                product=product,
+                quantity=entry["quantity"],
+                product_name_snapshot=product.name,
+                sku_snapshot=product.sku,
+                category=product.category,
+                category_name_snapshot=product.category.name,
+                catalog_unit_price=product.sale_price or Decimal("0.00"),
+                unit_price=entry["unit_price"],
+                gross_total=entry["gross_total"],
+                discount_type=Sale.DiscountType.FIXED if discount else Sale.DiscountType.NONE,
+                discount_input=discount,
+                discount_total=discount,
+                allocated_discount=Decimal("0.00"),
+                net_total=entry["net_total"],
+            )
+            created_items.append((item, entry))
+        replacement.gross_total = sum(
+            (entry["gross_total"] for entry in composed), Decimal("0.00")
+        )
+        replacement.item_discount_total = sum(
+            (entry["discount_total"] for entry in composed), Decimal("0.00")
+        )
+        replacement.general_discount_type = Sale.DiscountType.NONE
+        replacement.general_discount_input = Decimal("0")
+        replacement.general_discount_total = Decimal("0.00")
+        replacement.net_total = replacement_total
+
+        if replacement.gross_total - replacement.item_discount_total != replacement.net_total:
+            raise ValidationError("Totais inconsistentes na troca.")
+        replacement.full_clean()
+        replacement.save()
+
+        _return_eligible_units(sale=original, rows=rows, actor=actor, request_id=request_id)
+        new_pairs = [
+            (item, entry) for item, entry in created_items if entry["new_quantity"]
+        ]
+        new_costs = consume_sale_stock(
+            sale=replacement,
+            items=[
+                {
+                    "sale_item": item,
+                    "product_id": item.product_id,
+                    "quantity": entry["new_quantity"],
+                }
+                for item, entry in new_pairs
+            ],
+            actor=actor,
+            request_id=request_id,
+        )
+        new_cost_by_item = {
+            item.pk: cost for (item, _), cost in zip(new_pairs, new_costs, strict=True)
+        }
+        cost_total = Decimal("0.000000")
+        for item, entry in created_items:
+            total = entry["kept_cost"] + new_cost_by_item.get(item.pk, Decimal("0.000000"))
+            item.cost_total = total
+            item.unit_cost_snapshot = rounded(total / item.quantity)
+            item.save(update_fields=["cost_total", "unit_cost_snapshot"])
+            cost_total += total
+        replacement.cost_total = cost_total
+
+        reuse_target, reused = _write_reused_payments(original, replacement)
+        complement = replacement_total - reuse_target
+        if complement > 0:
+            clean_complement, complement_total = _validate_refunds(
+                complement_payments, complement
+            )
+            if complement_total != complement:
+                raise ValidationError(
+                    f"O complemento ({complement_total}) deve ser igual à diferença "
+                    f"da troca ({complement})."
+                )
+            operation = OperationRequest.objects.get(pk=request_id)
+            for payment in clean_complement:
+                SalePayment.objects.create(sale=replacement, **payment)
+                PaymentEvent.objects.create(
+                    sale=replacement,
+                    event_type=PaymentEvent.Type.RECEIPT,
+                    payment_method=payment["payment_method"],
+                    amount=payment["amount"],
+                    effective_date=trade_date,
+                    operation=operation,
+                    created_by=actor,
+                    notes=payment["notes"],
+                )
+        elif complement_payments:
+            raise ValidationError("Não há complemento a receber nesta troca.")
+
+        refund_total = original.net_total - reuse_target
+        if refund_total > 0:
+            refunds = []
+            for payment in original.payments.order_by("pk"):
+                leftover = payment.amount - reused.get(payment.pk, Decimal("0.00"))
+                if leftover > 0:
+                    refunds.append(
+                        {
+                            "payment_method": payment.payment_method,
+                            "amount": leftover,
+                            "notes": refund_justification,
+                        }
+                    )
+            _write_refund_events(
+                sale=original,
+                refunds=refunds,
+                actor=actor,
+                request_id=request_id,
+                notes=refund_justification or "Diferença da troca",
+            )
+        elif refund_justification:
+            original.refund_justification = refund_justification
+
+        _write_cancellation_details(original, rows)
+        original.status = Sale.Status.CANCELLED
+        original.cancelled_at = timezone.now()
+        original.cancelled_by = actor
+        original.cancellation_reason = justification
+        original.refund_justification = (refund_justification or "").strip()
+        original.version += 1
+        original.full_clean()
+        original.save()
+
+        replacement.status = Sale.Status.COMPLETED
+        replacement.completed_by = actor
+        replacement.completed_at = timezone.now()
+        replacement.version += 1
+        replacement.full_clean()
+        replacement.save()
+
+        operation = OperationRequest.objects.get(pk=request_id)
+        record_event(
+            actor=actor,
+            action="sales.cancelled",
+            entity_type="Sale",
+            entity_id=str(original.pk),
+            operation=operation,
+            before={"status": Sale.Status.COMPLETED, "version": expected_version},
+            after={
+                "status": original.status,
+                "version": original.version,
+                "reason": justification,
+                "replacement_id": replacement.pk,
+            },
+        )
+        record_event(
+            actor=actor,
+            action="sales.replacement_created",
+            entity_type="Sale",
+            entity_id=str(replacement.pk),
+            operation=operation,
+            after={
+                "status": replacement.status,
+                "net_total": str(replacement.net_total),
+                "complement": str(complement),
+                "refund": str(refund_total),
+                "original_id": original.pk,
+            },
+        )
+        return replacement
+
+    return _run(actor, request_id, "replacement", payload, action)
