@@ -15,7 +15,7 @@ Referências: [relatório](relatorio.md), [matriz](matriz-local.md), [auditoria]
 - [x] Validação pelo modelo atual (revisão + QA + 241 testes); harness Codex BLOCKED por limite, sem pontuação inventada.
 - [x] CI completa aprovada em `eefdd7c`, incluindo WebKit e smoke Compose.
 - [x] Jean autorizou o merge; integrado na main em `ab17a06`.
-- [ ] Tag de release autorizada separadamente.
+- [x] Tag anotada `v0.5.0` criada e publicada.
 
 Pendências futuras não são PASS: cancelamentos/trocas, relatórios, Safari físico,
 VPN, backup externo, homologação e produção.

@@ -27,6 +27,6 @@ custo vinculada a ator/valores/versão). Detalhes no roteiro da versão.
 
 ## Próxima ação
 
-Merge autorizado por Jean e integrado na main em `ab17a06`; tag, produção e v0.6.0
+Merge autorizado por Jean e integrado na main em `ab17a06`; tag `v0.5.0` criada e publicada. Produção e v0.6.0
 seguem pendentes. Reinício de desenvolvimento, se autorizado:
 `./scripts/migrate.sh` e `docker compose up -d --build app proxy backup`.
