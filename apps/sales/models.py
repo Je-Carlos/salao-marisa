@@ -53,6 +53,23 @@ class Sale(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     completed_at = models.DateTimeField(null=True, blank=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancelled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="cancelled_sales",
+    )
+    cancellation_reason = models.TextField(blank=True)
+    refund_justification = models.TextField(blank=True)
+    replacement_of = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="replacements",
+    )
 
     class Meta:
         db_table = "sales"
@@ -84,14 +101,30 @@ class Sale(models.Model):
                         net_total__gt=0,
                         completed_at__isnull=False,
                         completed_by__isnull=False,
+                        cancelled_at__isnull=True,
+                        cancelled_by__isnull=True,
                     )
                     | models.Q(
-                        status__in=["DRAFT", "DISCARDED", "CANCELLED"],
+                        status="CANCELLED",
+                        completed_at__isnull=False,
+                        completed_by__isnull=False,
+                        cancelled_at__isnull=False,
+                        cancelled_by__isnull=False,
+                    )
+                    | models.Q(
+                        status__in=["DRAFT", "DISCARDED"],
                         completed_at__isnull=True,
                         completed_by__isnull=True,
+                        cancelled_at__isnull=True,
+                        cancelled_by__isnull=True,
                     )
                 ),
                 name="sale_status_consistent",
+            ),
+            models.UniqueConstraint(
+                fields=["replacement_of"],
+                condition=models.Q(replacement_of__isnull=False),
+                name="sale_single_replacement",
             ),
         ]
 
@@ -175,6 +208,13 @@ class SalePayment(models.Model):
     payment_method = models.CharField(max_length=25, choices=Method.choices)
     amount = models.DecimalField(max_digits=18, decimal_places=2)
     notes = models.TextField(blank=True)
+    origin_payment = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="reused_payments",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -182,6 +222,43 @@ class SalePayment(models.Model):
         ordering = ["pk"]
         constraints = [
             models.CheckConstraint(condition=models.Q(amount__gt=0), name="sale_payment_positive")
+        ]
+
+
+class SaleCancellationItem(models.Model):
+    sale = models.ForeignKey(Sale, related_name="cancellation_items", on_delete=models.PROTECT)
+    sale_item = models.OneToOneField(
+        SaleItem, related_name="cancellation", on_delete=models.PROTECT
+    )
+    returned_quantity = models.PositiveIntegerField(default=0)
+    kept_quantity = models.PositiveIntegerField(default=0)
+    lost_quantity = models.PositiveIntegerField(default=0)
+    returned_cost = models.DecimalField(max_digits=24, decimal_places=6, default=0)
+    kept_cost = models.DecimalField(max_digits=24, decimal_places=6, default=0)
+    lost_cost = models.DecimalField(max_digits=24, decimal_places=6, default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "sale_cancellation_items"
+        ordering = ["pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(
+                    returned_quantity__gte=0,
+                    kept_quantity__gte=0,
+                    lost_quantity__gte=0,
+                    returned_cost__gte=0,
+                    kept_cost__gte=0,
+                    lost_cost__gte=0,
+                ),
+                name="cancellation_item_nonnegative",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(returned_quantity__gt=0)
+                | models.Q(kept_quantity__gt=0)
+                | models.Q(lost_quantity__gt=0),
+                name="cancellation_item_has_quantity",
+            ),
         ]
 
 
