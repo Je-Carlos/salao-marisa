@@ -11,6 +11,12 @@
     <a href="{% url 'catalog:product_list' %}" aria-label="Produtos" class="nav-link"><i data-lucide="package" aria-hidden="true"></i><span>Produtos</span></a>
     <a href="{% url 'catalog:category_list' %}" aria-label="Categorias" class="nav-link"><i data-lucide="tags" aria-hidden="true"></i><span>Categorias</span></a>
     <a href="{% url 'catalog:supplier_list' %}" aria-label="Fornecedores" class="nav-link"><i data-lucide="truck" aria-hidden="true"></i><span>Fornecedores</span></a>
+    <p class="nav-section">ESTOQUE</p>
+    <a href="{% url 'inventory:position' %}" aria-label="Posição de estoque" class="nav-link"><i data-lucide="warehouse" aria-hidden="true"></i><span>Posição de estoque</span></a>
+    <a href="{% url 'inventory:purchase_list' %}" aria-label="Compras" class="nav-link"><i data-lucide="shopping-bag" aria-hidden="true"></i><span>Compras</span></a>
+    <a href="{% url 'inventory:stock_out' %}" aria-label="Saídas" class="nav-link"><i data-lucide="package-minus" aria-hidden="true"></i><span>Saídas</span></a>
+    <a href="{% url 'inventory:adjust' %}" aria-label="Ajustes" class="nav-link"><i data-lucide="sliders-horizontal" aria-hidden="true"></i><span>Ajustes</span></a>
+    <a href="{% url 'inventory:movement_list' %}" aria-label="Movimentações" class="nav-link"><i data-lucide="history" aria-hidden="true"></i><span>Movimentações</span></a>
     <p class="nav-section">PREFERÊNCIAS</p>
     <a href="{% url 'accounts:preferences' %}" aria-label="Aparência" class="nav-link"><i data-lucide="settings" aria-hidden="true"></i><span>Aparência</span></a>
   </nav>

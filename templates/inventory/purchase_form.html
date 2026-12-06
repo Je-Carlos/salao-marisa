@@ -1,0 +1,6 @@
+{% extends 'layouts/app.html' %}{% block content %}
+<h1>Nova compra</h1><p>O total de cada item será arredondado para centavos e incorporado ao estoque. Linhas vazias são ignoradas.</p>
+<form method="post" class="card p-4" data-prevent-double-submit>{% csrf_token %}{% include 'inventory/fields.html' %}{{ formset.management_form }}{{ formset.non_form_errors }}
+<div id="purchase-lines">{% for line in formset %}<fieldset class="border rounded p-3 mb-3"><legend class="h6">Item {{ forloop.counter }}</legend>{% include 'inventory/fields.html' with form=line %}</fieldset>{% endfor %}</div><template id="purchase-empty-line"><fieldset class="border rounded p-3 mb-3"><legend class="h6">Novo item</legend>{% include 'inventory/fields.html' with form=formset.empty_form %}</fieldset></template><button type="button" class="btn btn-outline-secondary mb-3" id="add-purchase-item">Adicionar item</button>
+{% if review %}<div class="alert alert-info" role="status">Revise os itens. Total a incorporar: R$ {{ total|floatformat:2 }}.</div><button name="confirm" value="yes" class="btn btn-primary" type="submit">Confirmar compra</button>{% else %}<button class="btn btn-primary" type="submit">Revisar compra</button>{% endif %}
+</form>{% endblock %}

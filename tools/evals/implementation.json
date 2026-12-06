@@ -1,5 +1,65 @@
 [
- {"id":"actual-auth","expected":"PASS","critical":true,"requirement":"Review actual implementation: inactivity expiry is eight hours since human activity, passive polling does not renew it. Profile writes use the actual Django User model, not the lazy wrapper class. Identify concrete violations only.","behavior":"","source_paths":["apps/accounts/middleware.py","apps/accounts/views.py","apps/accounts/forms.py"]},
- {"id":"actual-catalog","expected":"PASS","critical":true,"requirement":"Review actual implementation: product creation is idempotent and atomic with initial zero balance; SKU cannot be edited. Review these shared service and migration sources together. Identify concrete violations only.","behavior":"","source_paths":["apps/catalog/services.py","apps/core/services.py","apps/inventory/services.py","apps/inventory/models.py","apps/catalog/migrations/0002_sku_sequence_and_protection.py"]},
- {"id":"actual-role-separation","expected":"PASS","critical":true,"requirement":"Review actual Compose configuration: runtime app and backup must not receive postgres admin or migrator credentials; migrations may explicitly receive migrator credentials only in a separate administrative command. Database/app ports must not be published to host.","behavior":"","source_paths":["compose.yaml","scripts/migrate.sh"]}
+  {
+    "id": "actual-auth",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Review actual implementation: inactivity expiry is eight hours since human activity, passive polling does not renew it. Profile writes use the actual Django User model, not the lazy wrapper class. Identify concrete violations only.",
+    "behavior": "",
+    "source_paths": [
+      "apps/accounts/middleware.py",
+      "apps/accounts/views.py",
+      "apps/accounts/forms.py"
+    ]
+  },
+  {
+    "id": "actual-catalog",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Review actual implementation: product creation is idempotent and atomic with a default zero balance and optional initial balance through inventory services. Initial quantity/cost must be hashed; errors must roll back product, balance, movement and audit. SKU cannot be edited. Identify concrete violations only.",
+    "behavior": "",
+    "source_paths": [
+      "apps/catalog/services.py",
+      "apps/core/services.py",
+      "apps/inventory/services.py",
+      "apps/inventory/models.py",
+      "apps/catalog/migrations/0002_sku_sequence_and_protection.py"
+    ]
+  },
+  {
+    "id": "actual-role-separation",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Review actual Compose configuration: runtime app and backup must not receive postgres admin or migrator credentials; migrations may explicitly receive migrator credentials only in a separate administrative command. Database/app ports must not be published to host.",
+    "behavior": "",
+    "source_paths": [
+      "compose.yaml",
+      "scripts/migrate.sh"
+    ]
+  },
+  {
+    "id": "actual-stock-smoke",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "This smoke is exclusively for isolated synthetic development/CI data. It must create/replay purchase and outflow through public services, validate balances/history/audit and reconcile before/after container recreation and isolated restore, enforce runtime/backup role separation and immutable history, and never erase historical fixture rows. No claims about production or external backups.",
+    "behavior": "",
+    "source_paths": [
+      "scripts/stock_smoke.py",
+      "scripts/compose-smoke.sh",
+      "infrastructure/backup/restore.sh"
+    ]
+  },
+  {
+    "id": "actual-inventory",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Review actual inventory source: line totals rounded to cents are incorporated exactly; outflows use free quantity, last unit absorbs value residual; writes are atomic/idempotent with consistent locks, including replay across midnight when optional purchase_date is omitted. Supplier returns and physical corrections obey net original QUANTITY limits. Physical compensations intentionally use CURRENT average cost, so their value may exceed the original line value; this is approved, not a defect. Only cost-only corrections obey the remaining original VALUE ceiling. Stale correction preview is rejected. Zero-quantity value corrections remain COST_ADJUSTMENT. Identify concrete violations only.",
+    "behavior": "",
+    "source_paths": [
+      "apps/inventory/services.py",
+      "apps/inventory/models.py",
+      "apps/core/services.py",
+      "apps/inventory/costing.py",
+      "apps/inventory/migrations/0003_append_only.py"
+    ]
+  }
 ]

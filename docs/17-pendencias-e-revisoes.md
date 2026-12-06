@@ -16,8 +16,8 @@ As decisões aprovadas foram preservadas. Os pontos abaixo são explicitamente a
 | Protótipo | HTML demonstração, não app; Safari físico e acessibilidade pendentes | Homologação |
 | Pesquisa manual | Q01 definiu cadastro/pesquisa manual de código de barras; Q02 aprovou SKU sem campo explícito de código de barras separado. Não criar scanner; confirmar se código adicional manual é necessário | Antes de US-016 |
 | Exclusão de produto | Saldo 1:1 protegido não deve impedir exclusão legítima; remover saldo dependente atomicamente. Rascunho descartado mantém FK: definir tratamento quando sem movimentos mas com histórico de rascunho | US-020 |
-| Precisão | NUMERIC(18,6) custo unitário, NUMERIC(24,6) total interno; definir se total de compra arredondado 2 casas é fonte de custo e reconciliar com movimentos de 6, evitar overflow por limites de quantidade/valor; rejeitar NaN/Inf | Antes de US-023 |
-| Estornos | Último movimento exato quando possível; compensação após outros movimentos exige algoritmo, limites de retorno ao fornecedor e vínculo a compra original | US-027 |
+| Precisão | Decisão fechada em 01/12/2026: total da linha em centavos é fonte do valor incorporado; unitário informado é referência. Validar limites de quantidade, valor e média; rejeitar NaN/Inf. Evidência de implementação pendente | US-023 |
+| Estornos | Decisão fechada em 01/12/2026: exato integral do último elegível; compensações integrais/parciais ao custo atual e vinculadas, entrada sem saldo exige custo. Devolução limitada à compra líquida de origem e livre. Evidência pendente | US-027 |
 | Ajuste exclusivo de custo | Restringir zero unidades e valor não zero, F=0 implica V=0; justificar e auditar | US-025 |
 | Idempotência e locks | Ordem global consistente em todos os fluxos; testar criação concorrente da chave, deadlocks, revisão de produto sob lock | US-006/028 |
 | Inventário | Versão capturada no momento da contagem, detecção de alteração durante contagem e tratamento explícito de reservas | US-046 |
@@ -39,3 +39,7 @@ RN-040 antiga (sem reserva) explicitamente superada por DN-090 e ADR-012; CA de 
 - Codex CLI local substitui todas as referências operacionais a Claude; sem chamadas diretas a APIs de LLM.
 - Jean prepara Docker local; falta de acesso real bloqueia os gates de infraestrutura.
 - Defaults: tema automático, paginação 25, rate limit cinco falhas por usuário/IP em 15 minutos.
+
+## Decisões de execução de 01/12/2026
+
+Jean aprovou o plano e pediu sua implementação na branch v0.4.0. As quatro escolhas de negócio foram: total de linha em centavos como valor incorporado; compensação ao custo médio atual; devolução limitada à compra de origem; correções integrais ou parciais. Detalhes, limites e regressões estão no roteiro v0.4.0. Não há autorização de merge, tag ou produção nem de avanço à v0.5.

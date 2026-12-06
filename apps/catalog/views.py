@@ -12,7 +12,7 @@ from django.views.generic import CreateView, DeleteView, DetailView, ListView, U
 from apps.audit.services import record_event
 from apps.core.services import execute_once
 
-from .forms import CategoryForm, ProductForm, SupplierForm
+from .forms import CategoryForm, ProductCreateForm, ProductForm, SupplierForm
 from .models import Category, Product, Supplier
 from .services import create_product, update_product
 
@@ -58,10 +58,17 @@ class ProductDetail(LoginRequiredMixin, DetailView):
     queryset = Product.objects.select_related("category", "preferred_supplier", "stock_balance")
     template_name = "catalog/product_detail.html"
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["movements"] = self.object.stock_movements.select_related("product").order_by(
+            "-stock_version"
+        )[:25]
+        return context
+
 
 class ProductCreate(LoginRequiredMixin, CreateView):
     model = Product
-    form_class = ProductForm
+    form_class = ProductCreateForm
     template_name = "catalog/form.html"
     extra_context = {"title": "Novo produto"}
 
@@ -74,6 +81,12 @@ class ProductCreate(LoginRequiredMixin, CreateView):
                 actor=self.request.user,
                 request_id=form.cleaned_data["request_id"],
                 data=form.cleaned_data,
+                initial_balance={
+                    "quantity": form.cleaned_data["initial_quantity"],
+                    "unit_cost": form.cleaned_data["initial_unit_cost"],
+                }
+                if form.cleaned_data.get("initial_quantity")
+                else None,
             )
         except (ValidationError, IntegrityError) as exc:
             form.add_error(
@@ -83,7 +96,12 @@ class ProductCreate(LoginRequiredMixin, CreateView):
                 else "Não foi possível salvar. Revise os dados e tente novamente.",
             )
             return self.form_invalid(form)
-        messages.success(self.request, "Produto cadastrado. Estoque inicial: zero.")
+        messages.success(
+            self.request,
+            "Produto cadastrado com saldo inicial informado."
+            if form.cleaned_data.get("initial_quantity")
+            else "Produto cadastrado. Estoque inicial: zero.",
+        )
         return redirect("catalog:product_detail", pk=self.object.pk)
 
 

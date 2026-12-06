@@ -10,8 +10,8 @@
     "id": "catalog-empty-balance",
     "expected": "PASS",
     "critical": true,
-    "requirement": "O cadastro gera SKU sequencial imutável e saldo 1:1 zero atomicamente. Somente SKU, sem código de barras adicional ou movimentos nesta versão.",
-    "behavior": "Cadastrar produto gera SKU sequencial imutável e saldo físico/reservado/valor iguais a zero na mesma transação. Não há campo de código de barras ou ação de movimento."
+    "requirement": "Cadastro padrão sem saldo inicial gera SKU sequencial imutável e saldo 1:1 zerado atomicamente, sem movimento. Saldo inicial opcional usa serviço de estoque na mesma transação.",
+    "behavior": "Cadastrar produto sem informar saldo inicial gera SKU sequencial PRD-000001 imutável e exatamente um saldo 1:1 com físico/reservado/valor zerados sem movimento, na mesma transação. Se o saldo inicial opcional é informado, o serviço de estoque grava o INITIAL_BALANCE na mesma transação do produto e auditoria. Somente SKU, sem código de barras adicional."
   },
   {
     "id": "catalog-negative-price",
@@ -26,5 +26,19 @@
     "critical": true,
     "requirement": "Proteger vínculos de categorias e a imutabilidade do SKU inclusive por SQL.",
     "behavior": "Categoria vinculada a produto não pode ser excluída; a UI explica o vínculo. SKU não pode ser alterado por ORM ou SQL direto."
+  },
+  {
+    "id": "catalog-initial-atomic",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Cadastro com saldo inicial confirma produto, saldo, INITIAL_BALANCE e auditoria atomicamente e inclui o saldo inicial no payload idempotente.",
+    "behavior": "Cadastro com três unidades a custo dez grava um produto, saldo três/zero/três com valor trinta, movimento INITIAL_BALANCE e auditoria no mesmo commit. Reenvio igual retorna o produto; alterar quantidade mantendo UUID é rejeitado."
+  },
+  {
+    "id": "catalog-initial-rollback",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Falha no saldo inicial deve reverter também o cadastro do produto e a chave idempotente.",
+    "behavior": "O serviço de saldo inicial falha, mas o produto e o saldo zerado são confirmados e a interface informa sucesso parcial."
   }
 ]

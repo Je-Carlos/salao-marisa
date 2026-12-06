@@ -1,8 +1,10 @@
+from uuid import uuid5
+
 from django.db import connection, transaction
 
 from apps.audit.services import record_event
 from apps.core.services import execute_once
-from apps.inventory.services import initialize_balance
+from apps.inventory.services import initialize_balance, register_initial_balance
 
 from .models import Product
 
@@ -20,12 +22,15 @@ PRODUCT_FIELDS = (
 )
 
 
-def create_product(*, actor, request_id, data):
+def create_product(*, actor, request_id, data, initial_balance=None):
     payload = {
         key: str(value.pk if hasattr(value, "pk") else value)
         for key, value in data.items()
         if key in PRODUCT_FIELDS
     }
+
+    if initial_balance:
+        payload["initial_balance"] = initial_balance
 
     def action():
         with connection.cursor() as cursor:
@@ -37,6 +42,15 @@ def create_product(*, actor, request_id, data):
         product.full_clean()
         product.save()
         initialize_balance(product=product)
+        if initial_balance:
+            from uuid import UUID
+
+            register_initial_balance(
+                actor=actor,
+                request_id=uuid5(UUID(str(request_id)), "initial_balance"),
+                product_id=product.pk,
+                **initial_balance,
+            )
         record_event(
             actor=actor,
             action="product.created",

@@ -1,0 +1,191 @@
+[
+  {
+    "id": "inventory-purchase-average",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Aquisições preservam o valor incorporado e recalculam o custo médio móvel.",
+    "behavior": "Saldo de dez unidades com valor 200 recebe dez unidades com total de linha 300. Após commit há vinte unidades, valor 500 e custo médio 25."
+  },
+  {
+    "id": "inventory-line-rounding",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "O total de cada linha, arredondado a centavos com ROUND_HALF_UP, é o valor incorporado. Custo unitário com seis casas é referência.",
+    "behavior": "Compra três unidades a 0.333333. A linha totaliza 1.00, a compra totaliza 1.00 e o movimento incorpora exatamente 1.000000, mantendo o unitário informado como referência."
+  },
+  {
+    "id": "inventory-line-rounding-drift",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "O valor incorporado deve ser o total comercial de cada linha em centavos.",
+    "behavior": "Uma linha de três unidades a 0.333333 exibe total 1.00 mas incorpora 0.999999 ao estoque."
+  },
+  {
+    "id": "inventory-group-rollback",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Compra agrupada, saldos, movimentos e auditoria constituem uma única transação.",
+    "behavior": "O primeiro produto foi recebido e sua auditoria persistiu; o segundo falhou. A compra retornou erro mas o primeiro saldo continuou aumentado."
+  },
+  {
+    "id": "inventory-last-unit",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Última unidade absorve todo valor residual; físico zero implica valor zero.",
+    "behavior": "Físico três e valor 1.000000. Duas saídas de uma unidade apropriam 0.333333 cada e a última apropria 0.333334, encerrando saldo e valor em zero."
+  },
+  {
+    "id": "inventory-reserved-out",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Saídas comuns só consomem disponível físico menos reservado.",
+    "behavior": "Físico dez, reservado oito. Um consumo interno de três foi aceito porque o físico era suficiente."
+  },
+  {
+    "id": "inventory-free-purchase",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Aquisição gratuita é válida com quantidade inteira positiva e custo zero.",
+    "behavior": "Uma compra de duas unidades a custo zero gera movimento com quantidade dois e valor zero, atualiza saldo e registra auditoria atomicamente."
+  },
+  {
+    "id": "inventory-cost-only",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Ajuste exclusivo de valor requer COST_ADJUSTMENT, motivo, físico positivo, valor resultante não negativo e delta não nulo.",
+    "behavior": "Com físico zero e valor zero, um ajuste de custo de mais 50 foi aceito e deixou valor residual sem unidades."
+  },
+  {
+    "id": "inventory-nonfinite",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Valores devem ser finitos, decimais e caber nos limites físicos antes de confirmar.",
+    "behavior": "Uma compra com custo NaN foi aceita por ser do tipo Decimal."
+  },
+  {
+    "id": "inventory-average-overflow",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "O custo médio resultante deve caber no campo NUMERIC(18,6), inclusive após arredondamento.",
+    "behavior": "Um ajuste deixa uma unidade com valor 1000000000000.000000 e é aceito porque o valor total cabe em NUMERIC(24,6), embora seu custo unitário não caiba em NUMERIC(18,6)."
+  },
+  {
+    "id": "inventory-initial-once",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Saldo inicial é permitido somente sem histórico anterior, mesmo se movimentos anteriores tiverem sido corrigidos.",
+    "behavior": "Um produto recebeu saldo inicial e depois estorno integral. Como voltou a zero, outro INITIAL_BALANCE foi permitido."
+  },
+  {
+    "id": "inventory-exact-reversal",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Estorno exato integral somente do último movimento elegível, sem correções anteriores e respeitando físico, reservas e valor.",
+    "behavior": "O último movimento de um produto foi compra de duas unidades por 20. Não existem correções, reservas nem operações posteriores. Estorno cria novo movimento de menos duas e menos 20 e preserva o original imutável."
+  },
+  {
+    "id": "inventory-old-compensation",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Corrigir movimento antigo usa custo médio atual, mantém vínculo e não recalcula o passado.",
+    "behavior": "Após novas compras, média atual é 25. Corrigir duas unidades de uma compra antiga de custo 20 gera compensação de menos duas e menos 50, vinculada à origem, revisada e confirmada na versão atual."
+  },
+  {
+    "id": "inventory-partial-limit",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Correções parciais acumuladas não podem ultrapassar a quantidade original ainda elegível.",
+    "behavior": "Um movimento original de dez unidades já teve oito corrigidas. Outra correção de três é confirmada porque cada parcela isolada é menor que dez."
+  },
+  {
+    "id": "inventory-empty-compensation",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Compensação de entrada com estoque zerado exige custo informado na revisão.",
+    "behavior": "Ao compensar saída antiga com físico zero, o sistema escolhe automaticamente custo zero sem pedir custo nem revisar o valor de entrada."
+  },
+  {
+    "id": "inventory-stale-review",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Confirmação revalida versão e exige nova revisão se o saldo mudou após a prévia.",
+    "behavior": "A prévia usa média 20 e versão sete. Outra compra muda para versão oito e média 30. A correção é confirmada com valor diferente sem nova revisão."
+  },
+  {
+    "id": "inventory-supplier-cap",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Devolução exige vínculo à compra e respeita quantidade líquida ainda devolvível e saldo livre.",
+    "behavior": "Compra de cinco unidades já teve três devolvidas. Há vinte unidades livres por outras compras. Nova devolução de três é aceita vinculada à primeira compra."
+  },
+  {
+    "id": "inventory-supplier-correction-race",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Correção de compra e devolução concorrentes revalidam o teto líquido sob locks consistentes.",
+    "behavior": "Compra de dez unidades enfrenta correção de oito e devolução de quatro simultâneas. As operações são serializadas e uma é rejeitada; não há mais unidades devolvidas do que a compra líquida suporta."
+  },
+  {
+    "id": "inventory-idempotent-replay",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Mesma chave, ator, operação e conteúdo retornam resultado anterior sem nova movimentação; conteúdo divergente é rejeitado.",
+    "behavior": "Duas requisições simultâneas idênticas produzem uma compra e um conjunto de movimentos. Reenvio posterior retorna a compra original, mesmo após mudar o saldo; mudar quantidade com a mesma chave é rejeitado."
+  },
+  {
+    "id": "inventory-append-only",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Movimentos e documentos históricos não podem ser reescritos por ORM ou SQL operacional; correção gera novo histórico.",
+    "behavior": "O formulário de compra não edita movimentos, mas um UPDATE direto usando a role da aplicação altera silenciosamente o valor do movimento original."
+  },
+  {
+    "id": "inventory-group-lock-order",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "A ordem global de locks é chave idempotente, documentos/itens existentes, origens, todos os produtos, todos os saldos; IDs crescentes dentro de cada grupo.",
+    "behavior": "Uma compra agrupada ordena produtos por ID mas bloqueia produto 1, saldo 1, produto 2 e saldo 2. Ela intercala os grupos de produto e saldo."
+  },
+  {
+    "id": "inventory-correction-review-token",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "A correção exige revisão vinculada a ator, movimento, valores e versão; erro no fluxo de revisão impede entrega.",
+    "behavior": "Os testes de serviço passam. Porém a view de revisão chama signing.dumps sem importar signing e gera NameError antes de mostrar a confirmação."
+  },
+  {
+    "id": "inventory-reconcile",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Reconciliação é somente leitura e denuncia divergências de físico, valor e versão; soma de reservas reais depende do módulo futuro.",
+    "behavior": "O comando compara físico, valor e versão do saldo com o encadeamento dos movimentos. Qualquer divergência nessas três dimensões retorna erro estruturado, sem corrigir registros. Informa que a soma de reservas não é verificada nesta versão."
+  },
+  {
+    "id": "inventory-filter-date-boundary",
+    "expected": "FAIL",
+    "critical": false,
+    "requirement": "Filtros de movimentações devem rejeitar limites de data inválidos sem erro de servidor.",
+    "behavior": "O filtro final aceita 9999-12-31 e soma um dia sem tratar OverflowError. Uma consulta HTTP desse filtro retorna erro 500."
+  },
+  {
+    "id": "inventory-mobile-menu",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Adicionar navegação de estoque preserva acesso ao restante do menu em telas pequenas e permite rolagem quando necessário.",
+    "behavior": "Depois de adicionar cinco links de estoque, o menu de 375x812 mantém flex-wrap ativo com altura restrita. O link Aparência vai para uma coluna fora da tela e não pode ser clicado nem alcançado pelo usuário."
+  },
+  {
+    "id": "inventory-replay-midnight",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Reenvio de compra com o mesmo UUID e conteúdo retorna a compra original, inclusive quando a data opcional foi omitida e o dia mudou.",
+    "behavior": "A data atual é adicionada ao hash antes de reclamar a chave. Uma compra sem purchase_date foi concluída ontem; reenvio idêntico hoje falha porque o hash inclui a data de hoje."
+  },
+  {
+    "id": "inventory-compensation-current-cost",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Compensação física usa o custo médio atual e limita a quantidade corrigida à quantidade restante da origem. Não limita seu valor ao valor antigo da origem. Correções exclusivamente de valor respeitam o valor restante.",
+    "behavior": "Uma compra antiga de duas unidades por 2 recebe depois duas unidades por 18. A média atual é 5. Compensar uma unidade da primeira compra retira uma unidade e valor 5, preserva a origem e deixa três unidades e valor 15."
+  }
+]
