@@ -15,7 +15,8 @@ Referências: [relatório](relatorio.md), [matriz](matriz-local.md), [auditoria]
 - [x] Evals e serviço noturno com registro final sanitizado: 64 casos, 100%, zero erros/falsos aceites críticos.
 - [x] NCs reproduzidas/corrigidas com testes e evals; [rotina codificada](auditoria.md).
 - [x] Evidências e rastreabilidade distinguem aceite local de CA integral futuro.
-- [ ] Jean aprovou o gate e autorizou merge/tag.
+- [x] Jean aprovou a entrega e autorizou merge; integrada na main em `63b7293`.
+- [ ] Tag de release autorizada separadamente.
 
 Pendência futura explícita não é PASS: reservas reais, CA-003/042 integrais,
 Safari físico, revisão manual de acessibilidade e requisitos de produção.

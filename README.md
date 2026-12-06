@@ -2,9 +2,7 @@
 
 Aplicação web self-hosted para gestão de estoque e comercialização de produtos de um salão de beleza. Baseline funcional 1.0, arquitetura e modelagem aprovadas; identidade visual revisada e planejamento aprovado em 24/11/2026 (America/Sao_Paulo).
 
-**Estado:** v0.3.0 aprovada por Jean, integrada na main e identificada pela tag v0.3.0; sem deploy de produção. Inclui Django, migrations PostgreSQL, containers, autenticação, interface e catálogo. Evidências e bloqueios estão em `docs/implementation/evidence/v0.3.0/`. Protótipos continuam demonstrativos.
-
-**Candidata v0.4.0:** gestão de estoque na branch `feature/v0.4.0-estoque`, sem aceite humano, merge ou tag. Compras, saldo inicial opcional, saídas, ajustes e correções usam serviços transacionais com histórico imutável. Contrato em [inventory](apps/inventory/README.md), evidências em `docs/implementation/evidence/v0.4.0/`. Não confundir candidata com release aprovada.
+**Estado:** v0.4.0 aprovada por Jean em 06/12/2026, integrada na main pelo merge `63b7293`; tag pendente de autorização separada; sem deploy de produção. Inclui gestão de estoque, compras, saldo inicial opcional, saídas, ajustes e correções auditáveis. Contrato em [inventory](apps/inventory/README.md); evidências em `docs/implementation/evidence/v0.4.0/`. A v0.3.0 permanece identificada pela tag v0.3.0.
 
 ## Executar em desenvolvimento
 

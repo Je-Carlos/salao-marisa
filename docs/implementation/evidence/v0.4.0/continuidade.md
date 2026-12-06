@@ -29,7 +29,8 @@ Evidências completas: `relatorio.md`, `matriz-local.md`, `auditoria.md`, `check
 Evals: 64 casos com 100% de concordância, zero erro/falso aceite crítico; serviço
 noturno instalado executado com sucesso, timer ativo. Primeira CI expôs corrida
 E2E WebKit; espera explícita de URL adicionada, sem sleeps/retries.
-CI `f94d24f` aprovada integralmente nos três engines; candidata pronta para aceite humano.
+CI `f94d24f` aprovada integralmente nos três engines. Merge autorizado por Jean e
+integrado na main em `63b7293`; tag, produção e v0.5.0 seguem não autorizados.
 
 Reservas reais, vendas, trocas, inventários completos e relatórios permanecem futuros. Soma de reservas reais NOT_RUN até v0.5. Safari físico na homologação.
 
