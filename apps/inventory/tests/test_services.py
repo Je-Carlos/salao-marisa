@@ -10,7 +10,7 @@ from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.db import DatabaseError, transaction
 
-from apps.catalog.models import Category
+from apps.catalog.models import Category, Supplier
 from apps.catalog.services import create_product
 from apps.inventory.models import Purchase, StockBalance, StockMovement
 from apps.inventory.services import (
@@ -132,6 +132,27 @@ def test_purchase_without_date_replays_after_midnight(actor, product):
     assert original.purchase_date == date(2026, 12, 1)
     assert Purchase.objects.count() == 1
     assert StockBalance.objects.get(pk=product.pk).stock_version == 1
+
+
+def test_purchase_effective_supplier_can_differ_from_preferred_and_is_snapshotted(actor, product):
+    preferred = Supplier.objects.create(name="Preferencial")
+    effective = Supplier.objects.create(name="Efetivo")
+    product.preferred_supplier = preferred
+    product.save(update_fields=["preferred_supplier"])
+    purchase = register_purchase(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        data={
+            "supplier_id": effective.pk,
+            "items": [{"product_id": product.pk, "quantity": 1, "unit_cost": Decimal("2")}],
+        },
+    )
+    effective.name = "Efetivo renomeado"
+    effective.save(update_fields=["name"])
+    purchase.refresh_from_db()
+    assert purchase.supplier_id == effective.pk
+    assert purchase.supplier_name_snapshot == "Efetivo"
+    assert product.preferred_supplier_id == preferred.pk
 
 
 def test_physical_compensation_uses_current_cost_not_original_value_ceiling(actor, product):

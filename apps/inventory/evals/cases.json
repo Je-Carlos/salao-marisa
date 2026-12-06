@@ -42,6 +42,13 @@
     "behavior": "Físico dez, reservado oito. Um consumo interno de três foi aceito porque o físico era suficiente."
   },
   {
+    "id": "inventory-effective-supplier",
+    "expected": "PASS",
+    "critical": false,
+    "requirement": "O fornecedor preferencial do produto não restringe o fornecedor efetivo da compra. O documento preserva o nome histórico do fornecedor efetivo.",
+    "behavior": "Produto tem fornecedor preferencial A. Compra vinculada a B é aceita. Após B ser renomeado, a compra mantém snapshot do nome B original, e o preferencial do produto continua A."
+  },
+  {
     "id": "inventory-free-purchase",
     "expected": "PASS",
     "critical": true,
