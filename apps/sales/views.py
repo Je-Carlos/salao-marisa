@@ -15,6 +15,24 @@ from .forms import Payments, SaleForm, SaleItems, sale_data
 from .models import Sale
 
 
+def _sale_context(*, form, formset, title, sale=None):
+    from apps.catalog.models import Product
+
+    prices = {
+        str(product.pk): str(product.sale_price)
+        for product in Product.objects.filter(
+            is_active=True, is_sellable=True, sale_price__isnull=False
+        )
+    }
+    return {
+        "form": form,
+        "formset": formset,
+        "sale": sale,
+        "title": title,
+        "product_prices": prices,
+    }
+
+
 class SaleCreate(LoginRequiredMixin, View):
     def get(self, request):
         form = SaleForm(
@@ -27,13 +45,13 @@ class SaleCreate(LoginRequiredMixin, View):
         return render(
             request,
             "sales/form.html",
-            {"form": form, "formset": SaleItems(prefix="items"), "title": "Nova venda"},
+            _sale_context(form=form, formset=SaleItems(prefix="items"), title="Nova venda"),
         )
 
     def post(self, request):
         form = SaleForm(request.POST)
         formset = SaleItems(request.POST, prefix="items")
-        context = {"form": form, "formset": formset, "title": "Nova venda"}
+        context = _sale_context(form=form, formset=formset, title="Nova venda")
         if form.is_valid() and formset.is_valid():
             try:
                 sale = services.create_draft(
@@ -80,24 +98,24 @@ class SaleEdit(LoginRequiredMixin, View):
         return render(
             request,
             "sales/form.html",
-            {
-                "form": form,
-                "formset": SaleItems(initial=initial_items, prefix="items"),
-                "sale": sale,
-                "title": f"Editar rascunho {sale.sale_number}",
-            },
+            _sale_context(
+                form=form,
+                formset=SaleItems(initial=initial_items, prefix="items"),
+                sale=sale,
+                title=f"Editar rascunho {sale.sale_number}",
+            ),
         )
 
     def post(self, request, pk):
         sale = get_object_or_404(Sale, pk=pk, status=Sale.Status.DRAFT)
         form = SaleForm(request.POST)
         formset = SaleItems(request.POST, prefix="items")
-        context = {
-            "form": form,
-            "formset": formset,
-            "sale": sale,
-            "title": f"Editar rascunho {sale.sale_number}",
-        }
+        context = _sale_context(
+            form=form,
+            formset=formset,
+            sale=sale,
+            title=f"Editar rascunho {sale.sale_number}",
+        )
         if form.is_valid() and formset.is_valid():
             try:
                 sale = services.update_draft(

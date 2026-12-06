@@ -1,6 +1,34 @@
 (() => {
   const icons = () => { if (window.lucide) window.lucide.createIcons(); };
   icons();
+  const pricesNode = document.getElementById('product-prices');
+  const productPrices = pricesNode ? JSON.parse(pricesNode.textContent) : {};
+  const money = value => value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const updateSaleLine = row => {
+    const quantity = Number(row.querySelector('.sale-item-quantity')?.value || 0);
+    const price = Number(row.querySelector('.sale-item-price')?.value || 0);
+    const output = row.querySelector('[data-sale-line-total]');
+    if (output) output.textContent = `R$ ${money(quantity * price)}`;
+  };
+  const bindSaleLine = row => {
+    const product = row.querySelector('.sale-item-product');
+    const price = row.querySelector('.sale-item-price');
+    product?.addEventListener('change', () => {
+      if (price && (!price.value || price.dataset.autofilled === 'true')) {
+        price.value = productPrices[product.value] || '';
+        price.dataset.autofilled = 'true';
+      }
+      updateSaleLine(row);
+    });
+    price?.addEventListener('input', () => {
+      price.dataset.autofilled = 'false';
+    });
+    row.querySelectorAll('.sale-item-quantity, .sale-item-price').forEach(input => {
+      input.addEventListener('input', () => updateSaleLine(row));
+    });
+    updateSaleLine(row);
+  };
+  document.querySelectorAll('[data-sale-item]').forEach(bindSaleLine);
   document.getElementById('add-purchase-item')?.addEventListener('click', () => {
     const total = document.getElementById('id_items-TOTAL_FORMS');
     if (Number(total.value) >= 100) return;
@@ -12,7 +40,11 @@
     const total = document.getElementById('id_items-TOTAL_FORMS');
     if (Number(total.value) >= 100) return;
     const html = document.getElementById('sale-empty-line').innerHTML.replaceAll('__prefix__', total.value);
-    document.getElementById('sale-lines').insertAdjacentHTML('beforeend', html);
+    const lines = document.getElementById('sale-lines');
+    lines.insertAdjacentHTML('beforeend', html);
+    const added = lines.lastElementChild;
+    added.querySelector('legend').textContent = `Item ${Number(total.value) + 1}`;
+    bindSaleLine(added);
     total.value = String(Number(total.value) + 1);
   });
   document.getElementById('add-sale-payment')?.addEventListener('click', () => {

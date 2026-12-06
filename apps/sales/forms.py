@@ -45,34 +45,52 @@ class SaleForm(forms.Form):
 
 class SaleItemForm(forms.Form):
     product = forms.ModelChoiceField(label="Produto", queryset=Product.objects.all())
-    quantity = forms.IntegerField(label="Quantidade", min_value=1, max_value=2147483647)
+    quantity = forms.IntegerField(
+        label="Quantidade",
+        min_value=1,
+        max_value=2147483647,
+        widget=forms.NumberInput(attrs={"min": 1, "step": 1, "inputmode": "numeric"}),
+    )
     unit_price = forms.DecimalField(
-        label="Preço negociado", min_value=0, max_digits=18, decimal_places=2
+        label="Preço unitário",
+        min_value=0,
+        max_digits=18,
+        decimal_places=2,
+        widget=forms.NumberInput(attrs={"step": "0.01", "inputmode": "decimal"}),
     )
     discount_type = forms.ChoiceField(
-        label="Desconto do item",
+        label="Desconto",
         choices=[("", "---------"), *Sale.DiscountType.choices],
         required=False,
     )
     discount_input = forms.DecimalField(
-        label="Valor ou percentual do desconto",
+        label="Valor/percentual do desconto",
         max_digits=18,
         decimal_places=4,
         min_value=0,
         required=False,
+        widget=forms.NumberInput(attrs={"step": "0.01", "inputmode": "decimal"}),
     )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for field in self.fields.values():
+        for name, field in self.fields.items():
             field.widget.attrs.setdefault(
                 "class",
                 "form-select" if isinstance(field.widget, forms.Select) else "form-control",
             )
+            if name == "product":
+                field.widget.attrs["class"] += " sale-item-product"
+            elif name == "unit_price":
+                field.widget.attrs["class"] += " sale-item-price"
+            elif name == "quantity":
+                field.widget.attrs["class"] += " sale-item-quantity"
+            elif name == "discount_input":
+                field.widget.attrs["class"] += " sale-item-discount"
 
 
 SaleItems = formset_factory(
-    SaleItemForm, extra=3, min_num=1, validate_min=True, max_num=100, validate_max=True
+    SaleItemForm, extra=0, min_num=1, validate_min=True, max_num=100, validate_max=True
 )
 
 

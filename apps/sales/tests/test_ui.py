@@ -70,6 +70,14 @@ def test_sales_pages_require_authentication(client):
         assert client.get(reverse(f"sales:{name}")).status_code == 302
 
 
+def test_new_sale_starts_with_one_item_and_product_prices(sales_client):
+    client, actor, product = sales_client
+    response = client.get(reverse("sales:create"))
+    assert response.status_code == 200
+    assert response.context["formset"].total_form_count() == 1
+    assert response.context["product_prices"][str(product.pk)] == "30.00"
+
+
 def test_create_edit_and_discard_draft(sales_client):
     client, actor, product = sales_client
     response = client.post(reverse("sales:create"), form_data(product, 4))

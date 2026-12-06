@@ -66,7 +66,7 @@ def test_draft_reservation_finalize_and_history(
     with page.expect_navigation():
         page.get_by_role("button", name="Salvar rascunho", exact=True).click()
     expect(page).to_have_url(re.compile(r"/vendas/\d+/editar/$"))
-    expect(page.get_by_role("status")).to_contain_text("Rascunho atualizado")
+    expect(page.locator(".alert-success")).to_contain_text("Rascunho atualizado")
     product.stock_balance.refresh_from_db()
     assert product.stock_balance.reserved_quantity == 1
 
