@@ -611,9 +611,7 @@ def _validate_refunds(refunds, net_total):
     return clean, total
 
 
-def _cancellation_payload(
-    sale_id, expected_version, reason, items, refunds, refund_justification
-):
+def _cancellation_payload(sale_id, expected_version, reason, items, refunds, refund_justification):
     return {
         "sale_id": sale_id,
         "expected_version": expected_version,
@@ -766,9 +764,7 @@ def _validate_new_items(new_items):
         unit_price = decimal_value(row.get("unit_price"), places=2)
         if unit_price <= 0:
             raise ValidationError("O preço do item novo deve ser positivo.")
-        clean.append(
-            {"product_id": product_id, "quantity": quantity, "unit_price": unit_price}
-        )
+        clean.append({"product_id": product_id, "quantity": quantity, "unit_price": unit_price})
     return clean
 
 
@@ -855,9 +851,7 @@ def _compose_replacement(rows, new_items, products):
             continue
         desired_net = entry["kept_net"] + entry["new_net"]
         original = entry["original_item"]
-        unit_price = (
-            entry["new_unit_price"] if entry["new_quantity"] else original.unit_price
-        )
+        unit_price = entry["new_unit_price"] if entry["new_quantity"] else original.unit_price
         gross = rounded(unit_price * quantity, CENT)
         if gross < desired_net:
             unit_price = (desired_net / quantity).quantize(CENT, rounding=ROUND_UP)
@@ -992,9 +986,7 @@ def create_replacement(
                 net_total=entry["net_total"],
             )
             created_items.append((item, entry))
-        replacement.gross_total = sum(
-            (entry["gross_total"] for entry in composed), Decimal("0.00")
-        )
+        replacement.gross_total = sum((entry["gross_total"] for entry in composed), Decimal("0.00"))
         replacement.item_discount_total = sum(
             (entry["discount_total"] for entry in composed), Decimal("0.00")
         )
@@ -1009,9 +1001,7 @@ def create_replacement(
         replacement.save()
 
         _return_eligible_units(sale=original, rows=rows, actor=actor, request_id=request_id)
-        new_pairs = [
-            (item, entry) for item, entry in created_items if entry["new_quantity"]
-        ]
+        new_pairs = [(item, entry) for item, entry in created_items if entry["new_quantity"]]
         new_costs = consume_sale_stock(
             sale=replacement,
             items=[
@@ -1040,9 +1030,7 @@ def create_replacement(
         reuse_target, reused = _write_reused_payments(original, replacement)
         complement = replacement_total - reuse_target
         if complement > 0:
-            clean_complement, complement_total = _validate_refunds(
-                complement_payments, complement
-            )
+            clean_complement, complement_total = _validate_refunds(complement_payments, complement)
             if complement_total != complement:
                 raise ValidationError(
                     f"O complemento ({complement_total}) deve ser igual à diferença "

@@ -47,9 +47,7 @@ def catalog(actor):
             actor=actor,
             request_id=uuid.uuid4(),
             data={
-                "items": [
-                    {"product_id": product.pk, "quantity": 10, "unit_cost": Decimal("20")}
-                ]
+                "items": [{"product_id": product.pk, "quantity": 10, "unit_cost": Decimal("20")}]
             },
         )
     return products
@@ -103,9 +101,7 @@ def test_replacement_moves_only_new_units_and_charges_only_difference(actor, cat
         expected_version=original.version,
         reason="Troca por unidade nova",
         items=decomposition(original, returned=1),
-        new_items=[
-            {"product_id": product.pk, "quantity": 1, "unit_price": Decimal("85")}
-        ],
+        new_items=[{"product_id": product.pk, "quantity": 1, "unit_price": Decimal("85")}],
         complement_payments=[{"payment_method": "CASH", "amount": Decimal("20")}],
     )
     original.refresh_from_db()
@@ -117,9 +113,7 @@ def test_replacement_moves_only_new_units_and_charges_only_difference(actor, cat
     assert [payment.amount for payment in payments] == [Decimal("130.00"), Decimal("20.00")]
     assert payments[0].origin_payment_id == original.payments.get().pk
     assert payments[1].origin_payment_id is None
-    receipts = PaymentEvent.objects.filter(
-        sale=replacement, event_type=PaymentEvent.Type.RECEIPT
-    )
+    receipts = PaymentEvent.objects.filter(sale=replacement, event_type=PaymentEvent.Type.RECEIPT)
     assert [event.amount for event in receipts] == [Decimal("20.00")]
     assert not PaymentEvent.objects.filter(
         sale=original, event_type=PaymentEvent.Type.REFUND
@@ -145,9 +139,7 @@ def test_replacement_equal_value_creates_no_new_receipt(actor, catalog):
         expected_version=original.version,
         reason="Troca de produto",
         items=decomposition(original, returned=2),
-        new_items=[
-            {"product_id": second.pk, "quantity": 2, "unit_price": Decimal("30")}
-        ],
+        new_items=[{"product_id": second.pk, "quantity": 2, "unit_price": Decimal("30")}],
     )
     assert replacement.net_total == Decimal("60.00")
     assert not PaymentEvent.objects.filter(
@@ -195,9 +187,7 @@ def test_replacement_preserves_kept_cost_and_uses_current_cost_for_new_units(act
         expected_version=original.version,
         reason="Troca com unidade nova",
         items=decomposition(original, returned=0),
-        new_items=[
-            {"product_id": product.pk, "quantity": 1, "unit_price": Decimal("60")}
-        ],
+        new_items=[{"product_id": product.pk, "quantity": 1, "unit_price": Decimal("60")}],
         complement_payments=[{"payment_method": "PIX", "amount": Decimal("60")}],
     )
     item = replacement.items.get()
@@ -217,9 +207,7 @@ def test_replacement_merges_kept_and_new_units_on_same_line(actor, catalog):
         expected_version=original.version,
         reason="Acrescentou uma unidade",
         items=decomposition(original, returned=0),
-        new_items=[
-            {"product_id": product.pk, "quantity": 1, "unit_price": Decimal("40")}
-        ],
+        new_items=[{"product_id": product.pk, "quantity": 1, "unit_price": Decimal("40")}],
         complement_payments=[{"payment_method": "CASH", "amount": Decimal("40")}],
     )
     item = replacement.items.get()
@@ -241,9 +229,7 @@ def test_replacement_requires_complement_and_positive_total(actor, catalog):
             expected_version=original.version,
             reason="Troca",
             items=decomposition(original, returned=0),
-            new_items=[
-                {"product_id": product.pk, "quantity": 1, "unit_price": Decimal("40")}
-            ],
+            new_items=[{"product_id": product.pk, "quantity": 1, "unit_price": Decimal("40")}],
         )
     with pytest.raises(ValidationError, match="substituta"):
         services.create_replacement(
