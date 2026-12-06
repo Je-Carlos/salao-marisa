@@ -117,6 +117,7 @@ class StockMovement(models.Model):
         INITIAL_BALANCE = "INITIAL_BALANCE", "Saldo inicial"
         PURCHASE = "PURCHASE", "Compra"
         SALE = "SALE", "Venda"
+        SALE_RETURN = "SALE_RETURN", "Retorno de venda"
         INTERNAL_USE = "INTERNAL_USE", "Consumo interno"
         LOSS = "LOSS", "Perda"
         DAMAGE = "DAMAGE", "Avaria"
@@ -203,6 +204,7 @@ class StockMovement(models.Model):
                         "INITIAL_BALANCE",
                         "PURCHASE",
                         "SALE",
+                        "SALE_RETURN",
                         "INTERNAL_USE",
                         "LOSS",
                         "DAMAGE",
@@ -221,7 +223,7 @@ class StockMovement(models.Model):
             models.CheckConstraint(
                 condition=(
                     models.Q(
-                        movement_type__in=["INITIAL_BALANCE", "PURCHASE"],
+                        movement_type__in=["INITIAL_BALANCE", "PURCHASE", "SALE_RETURN"],
                         quantity_delta__gt=0,
                         value_delta__gte=0,
                     )
@@ -264,6 +266,11 @@ class StockMovement(models.Model):
             models.CheckConstraint(
                 condition=~models.Q(movement_type="SALE") | models.Q(sale_item__isnull=False),
                 name="movement_sale_origin",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(movement_type="SALE_RETURN")
+                | models.Q(sale_item__isnull=False),
+                name="movement_sale_return_origin",
             ),
         ]
         indexes = [
