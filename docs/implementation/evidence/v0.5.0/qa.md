@@ -20,6 +20,7 @@ cobertura complementar de temas/resoluções/engines.
 | Edição para 1, reserva atualizada | PASS |
 | Descarte, liberação e rascunho preservado | PASS |
 | Finalização abaixo do custo com alerta e confirmação | PASS; custo 20, total 10, confirmação auditada |
+| Adicionar linha de pagamento combinado | PASS; duas linhas iniciais viram três após o botão |
 | Histórico e detalhe da venda | PASS |
 | Inativação bloqueada com reserva ativa | PASS, mensagem contextual |
 | Inativar/reativar sem reserva | PASS |
