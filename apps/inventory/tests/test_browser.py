@@ -8,7 +8,7 @@ from playwright.sync_api import expect
 
 from apps.catalog.models import Category
 from apps.catalog.services import create_product
-from apps.inventory.models import Purchase, StockBalance, StockMovement
+from apps.inventory.models import InventorySession, Purchase, StockBalance, StockMovement
 
 pytestmark = [pytest.mark.e2e, pytest.mark.django_db(transaction=True)]
 VIEWPORTS = [(375, 812), (390, 844), (430, 932), (768, 1024), (1366, 768), (1920, 1080)]
@@ -104,3 +104,49 @@ def test_grouped_purchase_position_history_out_and_correction(
     page.get_by_role("link", name=str(outgoing.pk), exact=True).click()
     expect(page.get_by_role("link", name=f"Correção {correction.pk}", exact=True)).to_be_visible()
     assert page.locator("body").evaluate("(element) => element.scrollWidth <= window.innerWidth")
+
+
+def test_inventory_count_and_confirm_in_browser(page, live_server, django_user_model):
+    from apps.inventory.services import register_purchase
+
+    actor = django_user_model.objects.create_user(
+        username="browser-inventory-session",
+        password="Browser-Inventory-Session-2026!",
+    )
+    category = Category.objects.create(name="Inventário browser")
+    product = create_product(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        data={
+            "name": "Produto Inventário Browser",
+            "category": category,
+            "sale_price": Decimal("40"),
+            "minimum_stock": 0,
+            "target_stock": 0,
+        },
+    )
+    register_purchase(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        data={"items": [{"product_id": product.pk, "quantity": 10, "unit_cost": Decimal("20")}]},
+    )
+    page.goto(f"{live_server.url}/login/")
+    page.get_by_label("Usuário").fill("browser-inventory-session")
+    page.get_by_label("Senha", exact=True).fill("Browser-Inventory-Session-2026!")
+    page.get_by_role("button", name="Entrar").click()
+    expect(page).to_have_url(f"{live_server.url}/")
+    page.goto(f"{live_server.url}{reverse('inventory:inventory_start')}")
+    page.get_by_label("Escopo").select_option("FULL")
+    page.get_by_role("button", name="Iniciar", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/estoque/inventarios/\d+/$"))
+    page.get_by_label(f"Contagem de {product.name}").fill("8")
+    page.get_by_role("button", name="Salvar", exact=True).click()
+    expect(page.locator(".alert-success")).to_contain_text("Contagem registrada")
+    page.get_by_role("link", name="Revisar e confirmar", exact=True).click()
+    page.get_by_label("Justificativa").fill("Contagem mensal no browser")
+    page.get_by_role("button", name="Confirmar inventário", exact=True).click()
+    expect(page.locator(".alert-success")).to_contain_text("Inventário confirmado")
+    session = InventorySession.objects.get()
+    assert session.status == InventorySession.Status.COMPLETED
+    assert StockBalance.objects.get(product=product).physical_quantity == 8
+    assert StockMovement.objects.filter(movement_type="ADJUSTMENT").count() == 1

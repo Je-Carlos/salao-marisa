@@ -756,7 +756,8 @@ def confirm_inventory(*, actor, request_id, session_id, expected_version, reason
                 value = _quantity_value(balance, delta, None)
             except ValidationError:
                 raise ValidationError(
-                    f"{count.product.name} sem saldo físico exige ajuste de custo antes do inventário."
+                    f"{count.product.name} sem saldo físico exige ajuste de custo "
+                    "antes do inventário."
                 ) from None
             _movement(
                 balance,

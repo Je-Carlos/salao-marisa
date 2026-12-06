@@ -1,0 +1,23 @@
+{% extends 'layouts/app.html' %}{% block content %}
+<h1>Inventário #{{ object.pk }}</h1>
+<p>{{ object.get_scope_display }} · {{ object.get_status_display }} · Criado em {{ object.created_at }} por {{ object.created_by }}{% if object.completed_at %} · Confirmado em {{ object.completed_at }} por {{ object.completed_by }}{% endif %}{% if object.cancelled_at %} · Cancelado em {{ object.cancelled_at }} por {{ object.cancelled_by }}{% endif %}</p>
+{% if object.notes %}<p><strong>Observações:</strong> {{ object.notes }}</p>{% endif %}
+{% if preview %}
+<div class="alert alert-info" role="status">Registre a contagem física de cada produto. Se o saldo mudar depois da contagem, o sistema exige reconferência antes de confirmar.</div>
+<div class="table-responsive"><table class="table"><thead><tr><th>Produto</th><th>Físico atual</th><th>Reservado</th><th>Contado</th><th>Diferença</th><th>Contagem</th></tr></thead><tbody>
+{% for row in preview %}<tr><td>{{ row.product.name }}<small class="d-block text-secondary">{{ row.product.sku }}</small></td><td>{{ row.expected_physical }}</td><td>{{ row.reserved_quantity }}</td><td>{{ row.counted_physical }}{% if row.stale %}<small class="d-block text-danger">Desatualizada</small>{% endif %}{% if row.reserved_conflict %}<small class="d-block text-danger">Menor que o reservado</small>{% endif %}</td><td>{{ row.difference }}</td><td>
+<form method="post" action="{% url 'inventory:inventory_count' object.pk %}" class="d-flex gap-2">{% csrf_token %}
+<input type="hidden" name="request_id" value="{{ row.request_id }}">
+<input type="hidden" name="product_id" value="{{ row.product.pk }}">
+<input class="form-control" type="number" min="0" step="1" name="counted_physical" value="{{ row.counted_physical }}" aria-label="Contagem de {{ row.product.name }}">
+<button class="btn btn-outline-secondary" type="submit">Salvar</button>
+</form></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="d-flex flex-wrap gap-2"><a class="btn btn-primary" href="{% url 'inventory:inventory_confirm' object.pk %}">Revisar e confirmar</a><a class="btn btn-outline-danger" href="{% url 'inventory:inventory_cancel' object.pk %}">Cancelar inventário</a></div>
+{% else %}
+<div class="table-responsive"><table class="table"><thead><tr><th>Produto</th><th>Esperado na contagem</th><th>Contado</th><th>Versão capturada</th><th>Contado por</th></tr></thead><tbody>
+{% for count in object.counts.all %}<tr><td>{{ count.product.name }}</td><td>{{ count.expected_physical }}</td><td>{{ count.counted_physical }}</td><td>{{ count.captured_version }}</td><td>{{ count.counted_by }} em {{ count.counted_at }}</td></tr>{% empty %}<tr><td colspan="5">Nenhuma contagem.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+<p><a class="btn btn-outline-secondary" href="{% url 'inventory:inventory_list' %}">Voltar aos inventários</a></p>
+{% endblock %}

@@ -15,4 +15,26 @@ urlpatterns = [
     path("estoque/movimentacoes/<int:pk>/", views.MovementDetail.as_view(), name="movement_detail"),
     path("estoque/movimentacoes/<int:pk>/corrigir/", views.Correction.as_view(), name="correction"),
     path("estoque/reposicao/", views.Replenishment.as_view(), name="replenishment"),
+    path("estoque/inventarios/", views.InventoryList.as_view(), name="inventory_list"),
+    path("estoque/inventarios/novo/", views.InventoryStart.as_view(), name="inventory_start"),
+    path(
+        "estoque/inventarios/<int:pk>/",
+        views.InventoryDetail.as_view(),
+        name="inventory_detail",
+    ),
+    path(
+        "estoque/inventarios/<int:pk>/contar/",
+        views.InventoryCount.as_view(),
+        name="inventory_count",
+    ),
+    path(
+        "estoque/inventarios/<int:pk>/confirmar/",
+        views.InventoryConfirm.as_view(),
+        name="inventory_confirm",
+    ),
+    path(
+        "estoque/inventarios/<int:pk>/cancelar/",
+        views.InventoryCancel.as_view(),
+        name="inventory_cancel",
+    ),
 ]
