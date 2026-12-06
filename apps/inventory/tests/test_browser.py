@@ -1,3 +1,4 @@
+import re
 import uuid
 from decimal import Decimal
 
@@ -43,6 +44,7 @@ def test_grouped_purchase_position_history_out_and_correction(
     page.get_by_label("Usuário").fill("browser-inventory")
     page.get_by_label("Senha", exact=True).fill("Browser-Inventory-2026!")
     page.get_by_role("button", name="Entrar").click()
+    expect(page).to_have_url(f"{live_server.url}/")
     page.goto(f"{live_server.url}{reverse('inventory:purchase_create')}")
     for index, product in enumerate(products):
         page.locator(f"#id_items-{index}-product").select_option(str(product.pk))
@@ -52,6 +54,7 @@ def test_grouped_purchase_position_history_out_and_correction(
     expect(page.get_by_role("status")).to_contain_text("500,00")
     assert not Purchase.objects.exists()
     page.get_by_role("button", name="Confirmar compra", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/estoque/compras/\d+/$"))
     purchase = Purchase.objects.get()
     expect(page.get_by_role("heading", name=f"Compra {purchase.pk}", exact=True)).to_be_visible()
     assert purchase.items.count() == 2
@@ -77,6 +80,7 @@ def test_grouped_purchase_position_history_out_and_correction(
     page.get_by_label("Tipo de saída").select_option("INTERNAL_USE")
     page.get_by_label("Justificativa").fill("Uso no salão")
     page.get_by_role("button", name="Confirmar movimentação", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/estoque/movimentacoes/\d+/$"))
     outgoing = StockMovement.objects.get(product=product, movement_type="INTERNAL_USE")
     expect(page.get_by_role("heading", name=f"Movimento {outgoing.pk}", exact=True)).to_be_visible()
     assert StockBalance.objects.get(product=product).physical_quantity == 8
@@ -86,6 +90,7 @@ def test_grouped_purchase_position_history_out_and_correction(
     expect(page.get_by_role("status")).to_contain_text("EXACT")
     assert not outgoing.corrections.exists()
     page.get_by_role("button", name="Confirmar correção", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/estoque/movimentacoes/\d+/$"))
     correction = StockMovement.objects.get(reversal_of=outgoing)
     expect(
         page.get_by_role("heading", name=f"Movimento {correction.pk}", exact=True)

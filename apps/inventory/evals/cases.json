@@ -42,6 +42,13 @@
     "behavior": "Físico dez, reservado oito. Um consumo interno de três foi aceito porque o físico era suficiente."
   },
   {
+    "id": "inventory-browser-commit-wait",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "E2E deve observar a conclusão real do POST e sua navegação antes de consultar resultado pelo ORM ou iniciar outro fluxo; não usar sleeps nem retries para mascarar races.",
+    "behavior": "Depois de clicar em Confirmar compra, o teste consulta Purchase.objects.get imediatamente. WebKit às vezes retorna da ação de clique antes do commit/navegação, e o teste falha com DoesNotExist mesmo quando o servidor confirma a compra logo depois."
+  },
+  {
     "id": "inventory-effective-supplier",
     "expected": "PASS",
     "critical": false,
