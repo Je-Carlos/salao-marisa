@@ -61,5 +61,21 @@
       "apps/inventory/costing.py",
       "apps/inventory/migrations/0003_append_only.py"
     ]
+  },
+  {
+    "id": "actual-sales",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Review actual sales source: drafts reserve free stock persistently without physical movement; edits account for their own reservation; discard releases and preserves DISCARDED; discounts apply item-first then general with exact largest-remainder cents; finalization revalidates version, active/sellable products, exact payments, consumes only the sale's reservations, writes SALE movements and payment events atomically; below-cost review is signed and bound to values/version; completed sales and children are protected by PostgreSQL triggers; catalog deactivation/deletion respects active reservations and any sale history. Identify concrete violations only.",
+    "behavior": "",
+    "source_paths": [
+      "apps/sales/services.py",
+      "apps/sales/models.py",
+      "apps/sales/migrations/0003_sales_protection.py",
+      "apps/inventory/services.py",
+      "apps/inventory/models.py",
+      "apps/catalog/services.py",
+      "apps/inventory/management/commands/reconcile_stock.py"
+    ]
   }
 ]

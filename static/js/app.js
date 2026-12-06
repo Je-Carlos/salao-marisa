@@ -1,11 +1,74 @@
 (() => {
   const icons = () => { if (window.lucide) window.lucide.createIcons(); };
   icons();
+  const pricesNode = document.getElementById('product-prices');
+  const productPrices = pricesNode ? JSON.parse(pricesNode.textContent) : {};
+  const money = value => value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const updateSaleLine = row => {
+    const quantity = Number(row.querySelector('.sale-item-quantity')?.value || 0);
+    const price = Number(row.querySelector('.sale-item-price')?.value || 0);
+    const output = row.querySelector('[data-sale-line-total]');
+    if (output) output.textContent = `R$ ${money(quantity * price)}`;
+  };
+  const toggleDiscount = (type, input) => {
+    if (!type || !input) return;
+    const enabled = Boolean(type.value) && type.value !== 'NONE';
+    input.disabled = !enabled;
+    input.placeholder = enabled ? '0,00' : 'Selecione o tipo';
+    if (!enabled) input.value = '';
+  };
+  const bindSaleLine = row => {
+    const product = row.querySelector('.sale-item-product');
+    const price = row.querySelector('.sale-item-price');
+    const discountType = row.querySelector('.sale-item-discount-type');
+    const discountInput = row.querySelector('.sale-item-discount');
+    product?.addEventListener('change', () => {
+      if (price && (!price.value || price.dataset.autofilled === 'true')) {
+        price.value = productPrices[product.value] || '';
+        price.dataset.autofilled = 'true';
+      }
+      updateSaleLine(row);
+    });
+    price?.addEventListener('input', () => {
+      price.dataset.autofilled = 'false';
+    });
+    discountType?.addEventListener('change', () => toggleDiscount(discountType, discountInput));
+    row.querySelectorAll('.sale-item-quantity, .sale-item-price').forEach(input => {
+      input.addEventListener('input', () => updateSaleLine(row));
+    });
+    toggleDiscount(discountType, discountInput);
+    updateSaleLine(row);
+  };
+  const generalType = document.querySelector('.general-discount-type');
+  const generalInput = document.querySelector('.general-discount-input');
+  generalType?.addEventListener('change', () => toggleDiscount(generalType, generalInput));
+  toggleDiscount(generalType, generalInput);
+  document.querySelectorAll('[data-sale-item]').forEach(bindSaleLine);
   document.getElementById('add-purchase-item')?.addEventListener('click', () => {
     const total = document.getElementById('id_items-TOTAL_FORMS');
     if (Number(total.value) >= 100) return;
     const html = document.getElementById('purchase-empty-line').innerHTML.replaceAll('__prefix__', total.value);
     document.getElementById('purchase-lines').insertAdjacentHTML('beforeend', html);
+    total.value = String(Number(total.value) + 1);
+  });
+  document.getElementById('add-sale-item')?.addEventListener('click', () => {
+    const total = document.getElementById('id_items-TOTAL_FORMS');
+    if (Number(total.value) >= 100) return;
+    const html = document.getElementById('sale-empty-line').innerHTML.replaceAll('__prefix__', total.value);
+    const lines = document.getElementById('sale-lines');
+    lines.insertAdjacentHTML('beforeend', html);
+    const added = lines.lastElementChild;
+    added.querySelector('legend').textContent = `Item ${Number(total.value) + 1}`;
+    const addedDiscount = added.querySelector('.sale-item-discount-type');
+    if (addedDiscount) addedDiscount.value = '';
+    bindSaleLine(added);
+    total.value = String(Number(total.value) + 1);
+  });
+  document.getElementById('add-sale-payment')?.addEventListener('click', () => {
+    const total = document.getElementById('id_payments-TOTAL_FORMS');
+    if (Number(total.value) >= 10) return;
+    const html = document.getElementById('payment-empty-line').innerHTML.replaceAll('__prefix__', total.value);
+    document.getElementById('payment-lines').insertAdjacentHTML('beforeend', html);
     total.value = String(Number(total.value) + 1);
   });
   document.querySelectorAll('.sidebar a.nav-link').forEach(link => {

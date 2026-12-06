@@ -14,6 +14,10 @@ divergente é rejeitado.
 | `adjust_stock` | `product_id`, `reason`, `quantity_delta` ou `value_delta`, custo sem saldo e origem opcionais | `StockMovement` |
 | `preview_correction` | `movement_id`, quantidade/valor/custo opcionais | prévia sem escrita, com `expected_version` |
 | `correct_movement` | `movement_id`, `expected_version`, `reason`, mesmos parâmetros revisados | `StockMovement` |
+| `outgoing_costs` | `quantities` produto→quantidade e saldos já bloqueados opcionais | valores apropriados sem escrita |
+| `sync_sale_reservations` | `sale`, quantidades por produto | reservas e `R` atualizados |
+| `release_sale_reservations` | `sale` | reservas liberadas |
+| `consume_sale_reservations` | `sale`, itens, ator e `request_id` | baixa física e movimentos `SALE` |
 
 `initialize_balance` é usado exclusivamente na criação transacional do produto.
 Ator e permissão de acesso são responsabilidade do chamador; a interface exige
@@ -46,7 +50,7 @@ autenticação e CSRF. Nenhuma chamada externa ocorre com locks abertos.
 Com PostgreSQL de desenvolvimento configurado, `uv run python manage.py
 reconcile_stock` compara físico, valor e versão com a cadeia de movimentos em uma
 transação somente leitura. Emite JSON e retorna erro diante de divergências.
-Não corrige dados. A soma de reservas reais permanece `NOT_RUN v0.5.0`.
+Não corrige dados. A soma de reservas reais é comparada com o saldo reservado.
 
 ```sh
 uv run pytest apps/inventory -m "not e2e"

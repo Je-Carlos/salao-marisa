@@ -481,5 +481,15 @@ A baseline acima descreve também módulos futuros. No incremento v0.4 são acre
 - Variação de quantidade zero continua exclusiva de `COST_ADJUSTMENT`, inclusive quando corrige valor anterior; `REVERSAL` exige quantidade não zero. Regras entre linhas são revalidadas nos serviços sob locks, não expressas como CHECKs com consultas a outras tabelas.
 - O total comercial de cada linha (`NUMERIC(18,2)`) é incorporado exatamente como `value_delta` de seis casas. `unit_cost` informado é referência; não recalcular o valor apropriado multiplicando sua referência arredondada.
 - Além dos limites dos campos, os serviços validam que o custo médio resultante caiba em `NUMERIC(18,6)`, pois o valor total comporta mais dígitos inteiros que o campo unitário.
-- Cada movimento físico/de valor incrementa a versão do saldo; reservas futuras não devem incrementar essa versão. A reconciliação atual verifica físico, valor, cadeia e versão, e somente invariantes de R. Soma de reservas reais permanece NOT_RUN até v0.5.
+- Cada movimento físico/de valor incrementa a versão do saldo; reservas não incrementam essa versão. A reconciliação verifica físico, valor, cadeia e versão; a soma de reservas reais passou a ser verificada na v0.5.
 - Compensações físicas respeitam quantidade líquida restante, mas seu valor usa a média atual e pode superar o valor antigo da linha. Somente correções exclusivas de valor usam o teto de valor restante da origem.
+
+## Incremento físico v0.5.0
+
+Acrescenta `sales`, `sale_items`, `sale_payments`, `payment_events`, `stock_reservations` e o tipo de movimento `SALE` com vínculo obrigatório ao item de venda. `sale_number` usa a sequência `sale_number_sequence`. A fonte física são models e migrations de `sales`/`inventory`.
+
+- `stock_reservations` é única por venda/produto, quantidade positiva e persistente. Reserva altera apenas `reserved_quantity`; não altera físico, valor ou versão.
+- `sale_items` guarda preço de catálogo, preço negociado, snapshots de nome/SKU/categoria e custo histórico preenchido na conclusão. Descontos individual e rateado são gravados em centavos.
+- `sale_payments` registra a composição comercial; `payment_events` registra recebimento efetivo com data comercial e operação idempotente. A soma dos pagamentos deve igualar o total na conclusão.
+- Triggers PostgreSQL impedem alterar ou excluir venda concluída/descartada e seus itens, pagamentos e eventos. Rascunhos podem ser editados; descarte preserva o documento.
+- A reconciliação verifica também `R` contra a soma das reservas ativas, além de físico, valor, versão e cadeia de movimentos.

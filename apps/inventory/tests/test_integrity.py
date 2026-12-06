@@ -500,7 +500,7 @@ def test_reconciliation_reports_divergence_without_writing(actor, products):
     assert report == {
         "products": 2,
         "issues": [{"product_id": product.pk, "error": "balance"}],
-        "reservation_sum": "NOT_RUN v0.5.0",
+        "reservation_sum": "FAIL",
     }
     assert any("READ ONLY" in query["sql"].upper() for query in queries)
     assert not any(

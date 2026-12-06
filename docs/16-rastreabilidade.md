@@ -4,6 +4,8 @@ IDs preservados. Mapeamento inicial elaborado nesta consolidação; completar no
 
 Execução da candidata v0.4.0 (US-019, US-021–028): [matriz local](implementation/evidence/v0.4.0/matriz-local.md), [relatório](implementation/evidence/v0.4.0/relatorio.md) e [auditoria](implementation/evidence/v0.4.0/auditoria.md). Esses registros distinguem aceite local de CA integral futuro e não representam aprovação humana.
 
+Execução da candidata v0.5.0 (US-020, US-029–039): [matriz local](implementation/evidence/v0.5.0/matriz-local.md), [relatório](implementation/evidence/v0.5.0/relatorio.md) e [auditoria](implementation/evidence/v0.5.0/auditoria.md).
+
 | História | Critérios CA | Aceitação local |
 | --- | --- | --- |
 | US-001 |  | Repositório privado, main e documentação inicial; sem segredos. |

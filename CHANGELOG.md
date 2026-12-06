@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.0] — candidata, em desenvolvimento
+
+- Vendas com rascunhos persistentes, reservas sem expiração, edição, descarte e histórico.
+- Descontos individual/geral com rateio exato, seis modalidades de pagamento e conclusão atômica com baixa e custo histórico.
+- Alerta abaixo do custo com revisão assinada; data comercial anterior; filtros e snapshots.
+- Reposição por disponível, inativação/reativação e exclusão elegível de produto.
+- Reconciliação passa a somar reservas ativas; smoke cobre venda e restauração.
+- Validação, aceite humano, merge e tag pendentes. Sem deploy de produção.
+
 ## [0.4.0] — 2026-12-06
 
 - Aprovada por Jean em 06/12/2026, integrada na main pelo merge `63b7293` e identificada pela tag `v0.4.0`; sem deploy de produção.

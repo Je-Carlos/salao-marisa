@@ -1,0 +1,180 @@
+"""PostgreSQL protections for completed sales and their history."""
+
+import uuid
+from decimal import Decimal
+
+import pytest
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.db import DatabaseError, IntegrityError, connection, transaction
+from django.utils import timezone
+
+from apps.catalog.models import Category
+from apps.catalog.services import create_product
+from apps.inventory.services import register_purchase
+from apps.sales import services
+from apps.sales.models import PaymentEvent, Sale, SaleItem, SalePayment
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def completed(actor, product):
+    sale = services.create_draft(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        data={
+            "sale_date": timezone.localdate(),
+            "items": [
+                {
+                    "product_id": product.pk,
+                    "quantity": 2,
+                    "unit_price": Decimal("30"),
+                    "discount_type": "NONE",
+                    "discount_input": 0,
+                }
+            ],
+        },
+    )
+    preview = services.completion_preview(sale=sale, actor=actor)
+    return services.finalize_sale(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        sale_id=sale.pk,
+        expected_version=sale.version,
+        payments=[{"payment_method": "CASH", "amount": sale.net_total}],
+        review_token=preview["review_token"],
+    )
+
+
+@pytest.fixture
+def actor():
+    return get_user_model().objects.create_user(username="sales-integrity")
+
+
+@pytest.fixture
+def product(actor):
+    category = Category.objects.create(name="Integridade vendas")
+    product = create_product(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        data={
+            "name": "Produto integridade",
+            "category": category,
+            "sale_price": Decimal("30"),
+            "minimum_stock": 0,
+            "target_stock": 0,
+        },
+    )
+    register_purchase(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        data={"items": [{"product_id": product.pk, "quantity": 10, "unit_cost": Decimal("20")}]},
+    )
+    return product
+
+
+@pytest.mark.parametrize("model", [Sale, SaleItem, SalePayment, PaymentEvent])
+@pytest.mark.parametrize("action", ["update", "delete"])
+@pytest.mark.parametrize("access", ["orm", "sql"])
+def test_completed_sale_history_is_immutable(completed, model, action, access):
+    objects = {
+        Sale: completed,
+        SaleItem: completed.items.get(),
+        SalePayment: completed.payments.get(),
+        PaymentEvent: completed.payment_events.get(),
+    }
+    instance = objects[model]
+    with pytest.raises(DatabaseError), transaction.atomic():
+        if access == "orm":
+            queryset = model.objects.filter(pk=instance.pk)
+            if action == "update":
+                queryset.update(id=instance.pk)
+            else:
+                queryset.delete()
+        else:
+            table = connection.ops.quote_name(model._meta.db_table)
+            with connection.cursor() as cursor:
+                if action == "update":
+                    cursor.execute(f"UPDATE {table} SET id = id WHERE id = %s", [instance.pk])
+                else:
+                    cursor.execute(f"DELETE FROM {table} WHERE id = %s", [instance.pk])
+
+
+def test_draft_can_be_edited_but_not_after_completion(actor, product):
+    sale = services.create_draft(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        data={
+            "sale_date": timezone.localdate(),
+            "items": [
+                {
+                    "product_id": product.pk,
+                    "quantity": 1,
+                    "unit_price": Decimal("30"),
+                    "discount_type": "NONE",
+                    "discount_input": 0,
+                }
+            ],
+        },
+    )
+    services.update_draft(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        sale_id=sale.pk,
+        expected_version=sale.version,
+        data={
+            "sale_date": sale.sale_date,
+            "items": [
+                {
+                    "product_id": product.pk,
+                    "quantity": 2,
+                    "unit_price": Decimal("30"),
+                    "discount_type": "NONE",
+                    "discount_input": 0,
+                }
+            ],
+        },
+    )
+    preview = services.completion_preview(sale=Sale.objects.get(pk=sale.pk), actor=actor)
+    completed = services.finalize_sale(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        sale_id=sale.pk,
+        expected_version=preview["version"],
+        payments=[{"payment_method": "PIX", "amount": Decimal("60")}],
+        review_token=preview["review_token"],
+    )
+    with pytest.raises(ValidationError, match="Somente rascunhos"):
+        services.update_draft(
+            actor=actor,
+            request_id=uuid.uuid4(),
+            sale_id=completed.pk,
+            expected_version=completed.version,
+            data={"items": []},
+        )
+
+
+def test_postgres_rejects_invalid_sale_totals_and_payments(actor, product):
+    sale = services.create_draft(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        data={
+            "sale_date": timezone.localdate(),
+            "items": [
+                {
+                    "product_id": product.pk,
+                    "quantity": 1,
+                    "unit_price": Decimal("30"),
+                    "discount_type": "NONE",
+                    "discount_input": 0,
+                }
+            ],
+        },
+    )
+    with pytest.raises(IntegrityError, match="sale_net_equation"), transaction.atomic():
+        Sale.objects.filter(pk=sale.pk).update(net_total=Decimal("999"))
+    with pytest.raises(IntegrityError, match="sale_payment_positive"), transaction.atomic():
+        SalePayment.objects.create(sale=sale, payment_method="CASH", amount=Decimal("0"))
+    with pytest.raises(IntegrityError, match="sale_item_gross_equation"), transaction.atomic():
+        SaleItem.objects.filter(pk=sale.items.get().pk).update(gross_total=Decimal("99"))

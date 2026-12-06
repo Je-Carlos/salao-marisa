@@ -10,3 +10,4 @@ ExecStart=/usr/bin/uv run python tools/evals/run.py --cases apps/catalog/evals/c
 ExecStart=/usr/bin/uv run python tools/evals/run.py --cases tools/evals/implementation.json --output /tmp/marisa-evals/implementation-nightly.json
 ExecStart=/usr/bin/uv run python tools/evals/run.py --cases apps/core/evals/cases.json --output /tmp/marisa-evals/core-nightly.json
 ExecStart=/usr/bin/uv run python tools/evals/run.py --cases apps/inventory/evals/cases.json --output /tmp/marisa-evals/inventory-nightly.json
+ExecStart=/usr/bin/uv run python tools/evals/run.py --cases apps/sales/evals/cases.json --output /tmp/marisa-evals/sales-nightly.json

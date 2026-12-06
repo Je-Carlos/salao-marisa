@@ -39,7 +39,7 @@ jobs:
       - run: uv run pytest -m 'not e2e' --cov --cov-report=term-missing --cov-fail-under=80
       - name: Critical service coverage
         run: |
-          for module in core audit catalog inventory; do
+          for module in core audit catalog inventory sales; do
             uv run coverage report --include="apps/$module/services.py" --fail-under=90
           done
       - run: uv run playwright install --with-deps chromium firefox webkit

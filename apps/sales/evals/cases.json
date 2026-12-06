@@ -1,0 +1,170 @@
+[
+  {
+    "id": "sales-draft-reserves",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Salvar rascunho reserva as quantidades sem baixa física, faturamento, CMV ou movimento; reserva não expira.",
+    "behavior": "Produto com físico 10 recebe rascunho de 4 unidades. Resultado: físico 10, reservado 4, disponível 6, nenhum movimento SALE, nenhum pagamento, venda DRAFT persistida."
+  },
+  {
+    "id": "sales-draft-reserves-wrong",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Rascunho não pode alterar o saldo físico.",
+    "behavior": "Salvar rascunho de 4 unidades baixou o físico de 10 para 6 e criou movimento SALE antes da conclusão."
+  },
+  {
+    "id": "sales-edit-own-reservation",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Editar rascunho considera a reserva própria: disponível para a venda = A + reserva anterior. Atualização é atômica.",
+    "behavior": "Físico 10, rascunho com 4. Editar para 2 libera 2; editar para 10 é permitido porque 8 livres mais 2 próprias; editar para 11 é rejeitado e mantém reserva 10."
+  },
+  {
+    "id": "sales-edit-navigation-wait",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Teste E2E deve aguardar a navegação/POST concluir antes de consultar o ORM, inclusive quando a URL de destino é igual à atual.",
+    "behavior": "O teste de edição espera apenas a URL /vendas/1/editar/, que já era a atual, e consulta o saldo reservado antes do POST terminar. No WebKit lê 2 em vez de 1."
+  },
+  {
+    "id": "sales-edit-overbook",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Edição não pode reservar acima do físico.",
+    "behavior": "Físico 10, reserva própria 2. Ao editar para 11, o sistema aceita porque somou apenas o disponível 8, ignorando a reserva própria, e deixa reservado 11."
+  },
+  {
+    "id": "sales-discard",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Descartar libera todas as reservas e preserva rascunho/itens como DISCARDED.",
+    "behavior": "Rascunho com 4 unidades é descartado. Reservado volta a zero, status DISCARDED, itens históricos continuam existindo e novo descarte é rejeitado."
+  },
+  {
+    "id": "sales-version-conflict",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Edição simultânea detecta versão e não sobrescreve silenciosamente.",
+    "behavior": "Duas sessões carregam versão 1. A primeira salva e incrementa para 2. A segunda envia versão 1 e o sistema salva mesmo assim, sobrescrevendo a primeira."
+  },
+  {
+    "id": "sales-finalize-atomic",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Conclusão consome a reserva própria, baixa físico, registra item, pagamento, evento efetivo, movimento e auditoria em uma transação.",
+    "behavior": "Rascunho de 4 unidades a 30 com custo 20 é concluído. Físico 6, reservado 0, valor 120, movimento SALE de menos 4 e menos 80, item com custo histórico 20/80, pagamento e evento RECEIPT, status COMPLETED."
+  },
+  {
+    "id": "sales-payment-mismatch",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Soma dos pagamentos deve ser exatamente o total; venda concluída não aceita pagamento pendente ou troco.",
+    "behavior": "Venda de total 120 recebe pagamento de 100. O sistema conclui a venda e deixa 20 sem recebimento."
+  },
+  {
+    "id": "sales-zero-total",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Desconto que zera a venda bloqueia conclusão; brinde deve ser saída GIFT.",
+    "behavior": "Rascunho com 100% de desconto fica com total zero e é concluído como venda COMPLETED sem pagamento."
+  },
+  {
+    "id": "sales-below-cost-review",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Alerta abaixo do custo por item e total exige confirmação vinculada aos valores e versão revisados; qualquer mudança exige nova revisão.",
+    "behavior": "Custo 20 e preço 10. Prévia marca abaixo do custo e assina valores/versão. Sem token a conclusão falha. Após alterar o preço, o token antigo falha com aviso de revisão; token novo conclui e registra quem confirmou."
+  },
+  {
+    "id": "sales-below-cost-stale",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Confirmação abaixo do custo não pode ser reaproveitada após mudança de valores.",
+    "behavior": "Token assinado para total 10 é reutilizado após o preço mudar para 11. A venda é concluída sem nova confirmação."
+  },
+  {
+    "id": "sales-discount-allocation",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Desconto individual antes do geral; rateio do geral proporcional com maiores restos, desempate estável, soma exata em centavos.",
+    "behavior": "Três linhas de 10.00 recebem desconto geral de 0.10. Rateio 0.04, 0.03, 0.03; soma exata 0.10; total 29.90; nenhum centavo criado ou perdido."
+  },
+  {
+    "id": "sales-discount-drift",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Rateio não pode perder ou criar centavos.",
+    "behavior": "Desconto geral de 0.10 em três linhas iguais gera 0.03 em cada linha, totalizando 0.09, e a venda fica com 0.01 de diferença."
+  },
+  {
+    "id": "sales-snapshots",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Preço de catálogo, nome, SKU, categoria e custo históricos não mudam com alterações posteriores.",
+    "behavior": "Venda concluída com preço 30 e categoria Vendas. Depois o produto é renomeado, preço vira 45 e categoria muda. O item mantém nome, preço de catálogo 30, categoria histórica e líquido 60."
+  },
+  {
+    "id": "sales-retroactive-date",
+    "expected": "PASS",
+    "critical": false,
+    "requirement": "Data comercial anterior é permitida; data futura é proibida; baixa e custo usam o momento real da conclusão.",
+    "behavior": "Venda com data de cinco dias atrás é aceita e mantém a data informada. Venda com data amanhã é rejeitada. O movimento SALE é criado na conclusão com o custo atual."
+  },
+  {
+    "id": "sales-future-date",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Data comercial futura deve ser rejeitada.",
+    "behavior": "Rascunho com data de amanhã é aceito e concluído normalmente."
+  },
+  {
+    "id": "sales-last-unit-race",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Duas reservas concorrentes pela última unidade: apenas uma vence, sem R > F.",
+    "behavior": "Físico 1. Dois rascunhos de 1 unidade tentam salvar em conexões independentes. Um é aceito, o outro rejeitado; reservado final é 1 e disponível 0."
+  },
+  {
+    "id": "sales-last-unit-double",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Disputa pela última unidade não pode reservar duas vezes.",
+    "behavior": "Físico 1. Dois rascunhos concorrentes de 1 unidade são aceitos, deixando reservado 2 e disponível negativo."
+  },
+  {
+    "id": "sales-reconcile-reservations",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Reconciliação compara R com a soma das reservas ativas, além de físico, valor e versão; é somente leitura e denuncia divergência.",
+    "behavior": "Rascunho reserva 4 e a reconciliação retorna PASS. Alterar diretamente a reserva para 3 sem ajustar o saldo faz o comando retornar erro com 'reservations', sem corrigir registros."
+  },
+  {
+    "id": "sales-inactive-product",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Somente produtos ativos e comercializáveis entram em novas vendas; inativação com reserva ativa é bloqueada.",
+    "behavior": "Produto inativado por SQL direto permanece em um rascunho e a conclusão é aceita, baixando estoque de item não comercializável."
+  },
+  {
+    "id": "sales-delete-history",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Produto com histórico de venda ou movimento não pode ser excluído; somente inativado. Exclusão sem vínculos remove saldo atomicamente.",
+    "behavior": "Produto com venda concluída é excluído e os itens históricos apontam para registro inexistente, quebrando relatórios."
+  },
+  {
+    "id": "sales-idempotent-replay",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Mesma chave, ator e conteúdo retornam resultado original sem duplicar reserva, venda, movimento ou pagamento; conteúdo divergente é rejeitado.",
+    "behavior": "Duas criações idênticas retornam o mesmo rascunho. Conclusão reenviada com a mesma chave retorna a venda original e apenas um movimento SALE. Mudar pagamento com a mesma chave é rejeitado."
+  },
+  {
+    "id": "sales-completed-immutable",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Venda concluída não é editável diretamente; histórico permanece imutável.",
+    "behavior": "Após concluir, uma atualização direta da venda concluída altera o total e um UPDATE em sale_items muda o preço histórico, sem erro."
+  }
+]

@@ -5,5 +5,11 @@ body{margin:0;min-width:0;font-size:.94rem}a{color:var(--gold)}h1,h2,h3{line-hei
 .sidebar{overflow-y:auto}.sidebar .nav{flex-wrap:nowrap;flex-shrink:0}
 @media(min-width:992px){[data-sidebar-collapsed=true] .sidebar{width:90px!important}[data-sidebar-collapsed=true] .brand{padding:0}[data-sidebar-collapsed=true] .brand img{height:48px}[data-sidebar-collapsed=true] .sidebar .nav-link span,[data-sidebar-collapsed=true] .nav-section,[data-sidebar-collapsed=true] .brand-caption,[data-sidebar-collapsed=true] .sidebar-footer{display:none}[data-sidebar-collapsed=true] .sidebar .nav{margin-top:2rem}[data-sidebar-collapsed=true] .sidebar .nav-link{justify-content:center}}
 @media(max-width:991.98px){.sidebar{position:fixed;padding:1rem}.app-header{padding:1rem;height:76px}.page-content{padding:1.5rem}.header-label{display:none}.welcome-mark{width:130px;height:130px}.welcome-panel{padding:1.8rem}.page-footer{padding:1rem 1.5rem}}
+.sidebar{scrollbar-width:thin;scrollbar-color:#4a4a4a #141414}
+.sidebar::-webkit-scrollbar{width:8px}
+.sidebar::-webkit-scrollbar-track{background:#141414}
+.sidebar::-webkit-scrollbar-thumb{background:#4a4a4a;border-radius:4px}
+.sidebar .brand{margin:0 auto;max-width:180px;width:calc(100% - 1.2rem)}
+[data-sidebar-collapsed=true] .sidebar .brand{margin:0 auto}
 @media(max-width:575.98px){h1{font-size:1.9rem}.page-content{padding:1.25rem}.page-heading{margin-bottom:1.5rem}.welcome-panel{padding:1.5rem}.welcome-panel h2{font-size:1.7rem}.welcome-mark{display:none}.header-account>span{max-width:130px;overflow:hidden;text-overflow:ellipsis}.auth-card{padding:1.8rem}.page-footer span{display:none}.action-card{padding:1.25rem}.page-content .d-flex{flex-wrap:wrap}.page-content input,.page-content select{max-width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

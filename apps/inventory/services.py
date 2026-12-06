@@ -22,7 +22,7 @@ from .costing import (
     rounded,
     validate_balance,
 )
-from .models import Purchase, PurchaseItem, StockBalance, StockMovement
+from .models import Purchase, PurchaseItem, StockBalance, StockMovement, StockReservation
 
 OUT_TYPES = {"INTERNAL_USE", "LOSS", "DAMAGE", "GIFT", "SUPPLIER_RETURN", "OTHER_OUT"}
 
@@ -51,6 +51,113 @@ def _run(actor, request_id, kind, payload, callback, model=StockMovement):
 def _balance(product_id):
     Product.objects.select_for_update().get(pk=product_id)
     return StockBalance.objects.select_for_update().get(product_id=product_id)
+
+
+def outgoing_costs(quantities, balances=None):
+    """Value appropriated for each product quantity, without writing."""
+    if balances is None:
+        balances = {
+            balance.product_id: balance
+            for balance in StockBalance.objects.filter(product_id__in=sorted(quantities))
+        }
+    costs = []
+    for product_id, quantity in quantities.items():
+        balance = balances.get(product_id)
+        if balance is None:
+            raise ValidationError("Produto sem saldo cadastrado.")
+        costs.append(outgoing_value(balance.physical_quantity, balance.stock_value, quantity))
+    return costs
+
+
+def lock_stock(product_ids):
+    """Lock all products, then all balances, in ascending id order."""
+    ids = sorted(set(product_ids))
+    for pk in ids:
+        Product.objects.select_for_update().get(pk=pk)
+    balances = {pk: StockBalance.objects.select_for_update().get(product_id=pk) for pk in ids}
+    return balances
+
+
+def lock_sale_reservations(sale):
+    return {
+        reservation.product_id: reservation
+        for reservation in StockReservation.objects.select_for_update()
+        .filter(sale=sale)
+        .order_by("product_id")
+    }
+
+
+def sync_sale_reservations(*, sale, quantities):
+    """Replace a draft's reservations with the desired quantities, atomically."""
+    existing = lock_sale_reservations(sale)
+    product_ids = sorted(set(quantities) | set(existing))
+    if not product_ids:
+        return
+    balances = lock_stock(product_ids)
+    for product_id in product_ids:
+        balance = balances[product_id]
+        reservation = existing.get(product_id)
+        previous = reservation.quantity if reservation else 0
+        desired = quantities.get(product_id, 0)
+        quantity_value(desired, allow_zero=True)
+        if desired > balance.available_quantity + previous:
+            raise ValidationError("Quantidade superior ao saldo disponível para esta venda.")
+        balance.reserved_quantity += desired - previous
+        validate_balance(balance.physical_quantity, balance.reserved_quantity, balance.stock_value)
+        balance.save(update_fields=["reserved_quantity", "updated_at"])
+        if desired and reservation:
+            reservation.quantity = desired
+            reservation.save(update_fields=["quantity", "updated_at"])
+        elif desired:
+            StockReservation.objects.create(sale=sale, product_id=product_id, quantity=desired)
+        elif reservation:
+            reservation.delete()
+
+
+def release_sale_reservations(*, sale):
+    reservations = list(lock_sale_reservations(sale).values())
+    if not reservations:
+        return
+    balances = lock_stock({reservation.product_id for reservation in reservations})
+    for reservation in reservations:
+        balance = balances[reservation.product_id]
+        balance.reserved_quantity -= reservation.quantity
+        validate_balance(balance.physical_quantity, balance.reserved_quantity, balance.stock_value)
+        balance.save(update_fields=["reserved_quantity", "updated_at"])
+        reservation.delete()
+
+
+def consume_sale_reservations(*, sale, items, actor, request_id):
+    """Consume the sale's own reservations and write SALE movements."""
+    product_ids = sorted({item["product_id"] for item in items})
+    reservations = lock_sale_reservations(sale)
+    balances = lock_stock(product_ids)
+    for item in items:
+        reservation = reservations.get(item["product_id"])
+        quantity = item["quantity"]
+        if reservation is None or reservation.quantity < quantity:
+            raise ValidationError("Reserva insuficiente para concluir a venda.")
+        balance = balances[item["product_id"]]
+        balance.reserved_quantity -= quantity
+        validate_balance(balance.physical_quantity, balance.reserved_quantity, balance.stock_value)
+        balance.save(update_fields=["reserved_quantity", "updated_at"])
+        reservation.quantity -= quantity
+        if reservation.quantity:
+            reservation.save(update_fields=["quantity", "updated_at"])
+        else:
+            reservation.delete()
+        _movement(
+            balance,
+            actor,
+            request_id,
+            "SALE",
+            -quantity,
+            -item["value"],
+            sale_item=item["sale_item"],
+            unit_cost=rounded(item["value"] / quantity),
+        )
+    if StockReservation.objects.filter(sale=sale).exists():
+        raise ValidationError("Existem reservas não consumidas nesta venda.")
 
 
 def _movement(
