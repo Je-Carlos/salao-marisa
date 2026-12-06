@@ -29,9 +29,8 @@
 <section class="card p-4 mb-3">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h2 class="h5 mb-0">Itens</h2>
-    <button type="button" class="btn btn-outline-secondary btn-sm" id="add-sale-item">Adicionar outro item</button>
   </div>
-  <p class="text-body-secondary small">O preço é preenchido pelo cadastro. Altere apenas se houver negociação.</p>
+  <p class="text-body-secondary small">O preço é preenchido pelo cadastro. Altere apenas se houver negociação. Linhas vazias são ignoradas.</p>
   {{ formset.management_form }}{{ formset.non_form_errors }}
   <div id="sale-lines">
     {% for line in formset %}
@@ -72,6 +71,7 @@
     {% endfor %}
   </div>
   <template id="sale-empty-line"><fieldset class="border rounded p-3 mb-3" data-sale-item><legend class="h6">Novo item</legend><div class="row g-3 align-items-start"><div class="col-12 col-lg-4"><label class="form-label" for="{{ formset.empty_form.product.id_for_label }}">Produto</label>{{ formset.empty_form.product }}</div><div class="col-6 col-lg-1"><label class="form-label" for="{{ formset.empty_form.quantity.id_for_label }}">Qtd.</label>{{ formset.empty_form.quantity }}</div><div class="col-6 col-lg-2"><label class="form-label" for="{{ formset.empty_form.unit_price.id_for_label }}">Preço un.</label>{{ formset.empty_form.unit_price }}</div><div class="col-6 col-lg-2"><label class="form-label" for="{{ formset.empty_form.discount_type.id_for_label }}">Desconto</label>{{ formset.empty_form.discount_type }}</div><div class="col-6 col-lg-2"><label class="form-label" for="{{ formset.empty_form.discount_input.id_for_label }}">Valor/%</label>{{ formset.empty_form.discount_input }}</div><div class="col-12 col-lg-1"><span class="form-label d-block">Subtotal</span><output class="form-control-plaintext fw-bold" data-sale-line-total>R$ 0,00</output></div></div></fieldset></template>
+  <button type="button" class="btn btn-outline-secondary w-100" id="add-sale-item" aria-controls="sale-lines">Adicionar item</button>
 </section>
 
 <section class="card p-4 mb-3">

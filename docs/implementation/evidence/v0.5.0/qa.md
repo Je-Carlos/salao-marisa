@@ -26,6 +26,10 @@ cobertura complementar de temas/resoluções/engines.
 | Inativar/reativar sem reserva | PASS |
 | Exclusão de produto com histórico | PASS, bloqueada com mensagem |
 | Nova venda: um item inicial, botão para adicionar outro, preço automático e subtotal | PASS; 1 item ao abrir, 2 após adicionar; preço 30,00 preenchido e subtotal R$ 60,00 |
+| Adicionar item sem produto selecionado | PASS; linha em branco criada e ignorada se não preenchida |
+| Botão de adicionar no rascunho | PASS; botão de largura total abaixo dos itens |
+| Menu lateral no tema claro | PASS; placa da logo com moldura preta e scrollbar escura |
+| Desconto sem tipo selecionado | PASS; campo desabilitado e vazio até escolher Valor ou Percentual |
 | Erros de console nas páginas visitadas | 0 |
 
 Evidências: `/tmp/opencode/marisa-v050/qa-reports/run-20261206T182555Z/screenshots/`
@@ -50,6 +54,16 @@ iniciais caiu de quatro para um.
 
 Evidência: `/tmp/opencode/marisa-v050/qa-reports/run-20261206T190832Z/screenshots/new-sale-filled.jpg`.
 Regressão: `test_new_sale_starts_with_one_item_and_product_prices` e E2E de venda.
+
+## Correções dos três bugs relatados
+
+1. **Adicionar item com linha vazia:** o botão passou para o rodapé da lista e o JS usa linha em branco; linhas vazias são ignoradas. O `app.js` e o `app.css` agora têm `?v=0.5.0` para evitar cache antigo no navegador.
+2. **Menu claro com área branca:** a placa da logo foi inserida com margem preta ao redor e o scrollbar do menu foi escurecido; o restante do menu permanece `#141414`.
+3. **Botão ausente no rascunho:** o botão "Adicionar item" agora fica sempre abaixo dos itens, na criação e na edição, com largura total.
+
+Evidência: `final-ui/menu-375.jpg` e `final-ui/edit-375.jpg` no diretório de QA.
+Regressão: teste de item inicial único, presença do botão e E2E de venda.
+
 
 
 ## Limites

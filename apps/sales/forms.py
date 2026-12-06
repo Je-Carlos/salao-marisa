@@ -22,11 +22,12 @@ class SaleForm(forms.Form):
         label="Desconto geral", choices=Sale.DiscountType.choices, required=False
     )
     general_discount_input = forms.DecimalField(
-        label="Valor ou percentual do desconto geral",
+        label="Valor (R$) ou percentual",
         max_digits=18,
         decimal_places=4,
         min_value=0,
         required=False,
+        widget=forms.NumberInput(attrs={"step": "0.01", "inputmode": "decimal"}),
     )
     notes = forms.CharField(
         label="Observações", required=False, widget=forms.Textarea(attrs={"rows": 2})
@@ -34,13 +35,18 @@ class SaleForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for field in self.fields.values():
+        for name, field in self.fields.items():
             if isinstance(field.widget, forms.HiddenInput):
                 continue
             field.widget.attrs.setdefault(
                 "class",
                 "form-select" if isinstance(field.widget, forms.Select) else "form-control",
             )
+            if name == "general_discount_type":
+                field.widget.attrs["class"] += " general-discount-type"
+            elif name == "general_discount_input":
+                field.widget.attrs["class"] += " general-discount-input"
+                field.widget.attrs["placeholder"] = "Selecione o tipo"
 
 
 class SaleItemForm(forms.Form):
@@ -74,6 +80,7 @@ class SaleItemForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.initial.setdefault("discount_type", Sale.DiscountType.NONE)
         for name, field in self.fields.items():
             field.widget.attrs.setdefault(
                 "class",
@@ -85,8 +92,11 @@ class SaleItemForm(forms.Form):
                 field.widget.attrs["class"] += " sale-item-price"
             elif name == "quantity":
                 field.widget.attrs["class"] += " sale-item-quantity"
+            elif name == "discount_type":
+                field.widget.attrs["class"] += " sale-item-discount-type"
             elif name == "discount_input":
                 field.widget.attrs["class"] += " sale-item-discount"
+                field.widget.attrs["placeholder"] = "Selecione o tipo"
 
 
 SaleItems = formset_factory(

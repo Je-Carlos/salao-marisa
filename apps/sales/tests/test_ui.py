@@ -76,6 +76,8 @@ def test_new_sale_starts_with_one_item_and_product_prices(sales_client):
     assert response.status_code == 200
     assert response.context["formset"].total_form_count() == 1
     assert response.context["product_prices"][str(product.pk)] == "30.00"
+    assert b'id="add-sale-item"' in response.content
+    assert b"id_items-1-product" not in response.content
 
 
 def test_create_edit_and_discard_draft(sales_client):

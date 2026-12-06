@@ -23,7 +23,7 @@ mesmo commit; nenhuma duplicação em reenvio; nenhuma venda acima do livre.
 | Ruff | `ruff check .` e `ruff format --check .` | PASS |
 | Django | `check`, `makemigrations --check --dry-run`, produção `check --deploy` | PASS, sem drift |
 | Gate local | `pytest -m gate --no-cov -q` | 40 PASS em 1,019 s |
-| Regressão PostgreSQL 18.7 | `pytest -m "not e2e" --cov --cov-fail-under=80` | 241 PASS; cobertura 92,57% |
+| Regressão PostgreSQL 18.7 | `pytest -m "not e2e" --cov --cov-fail-under=80` | 241 PASS; cobertura 92,61% |
 | Serviços críticos | `coverage report` por `services.py` | core 97%; audit/catalog 100%; inventory 92%; sales 91% |
 | E2E local | Chromium e Firefox | 86 PASS; WebKit depende da CI Ubuntu |
 | Build/Compose | `docker compose build` e `./scripts/compose-smoke.sh` | PASS; venda/reserva preservadas após recriação e restore isolado |
