@@ -13,7 +13,7 @@ Referências: [relatório](relatorio.md), [matriz](matriz-local.md), [auditoria]
 - [x] Ruff, Django/checkdeploy, drift, gate e cobertura.
 - [x] E2E local Chromium/Firefox; WebKit depende da CI.
 - [ ] Evals finais: **BLOCKED** pelo limite de uso do Codex CLI; repetir após reset.
-- [ ] CI Ubuntu completa, incluindo WebKit.
+- [x] CI completa aprovada em `3d77c72`, incluindo WebKit e smoke Compose.
 - [ ] Jean aprovou o gate e autorizou merge/tag.
 
 Pendências futuras não são PASS: cancelamentos/trocas, relatórios, Safari físico,

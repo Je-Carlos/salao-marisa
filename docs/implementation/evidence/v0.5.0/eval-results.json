@@ -18,5 +18,5 @@
   ],
   "cases_in_diff": 30,
   "passed": false,
-  "next_action": "Run apps/sales/evals/cases.json and tools/evals/implementation.json again after the Codex quota resets; require >=90% agreement, zero critical false accepts and zero errors before promoting the candidate. Do not mark PASS without execution."
+  "next_action": "Executar apps/sales/evals/cases.json e tools/evals/implementation.json após o reset do limite do Codex; exigir >=90% de concordância, zero falso aceite crítico e zero erro antes de promover a candidata. O timer noturno às 02:00 America/Sao_Paulo também executa sales e grava /tmp/marisa-evals/sales-nightly.json. Não marcar PASS sem execução."
 }

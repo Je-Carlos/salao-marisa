@@ -13,7 +13,7 @@ serviços, views/formulários/templates, catálogo, reconciliação, testes, eva
 | 050-05 | Média | Reconciliação ainda imprimia reservas como NOT_RUN. Passa a somar reservas ativas e denunciar divergência | `test_reconciliation_includes_reservations`; smoke |
 | 050-06 | Média | Exclusão de produto precisava remover saldo 1:1 sem perder histórico e bloquear qualquer item de venda, inclusive descartado | `test_delete_eligible_product_without_history`, `test_delete_blocked_by_sale_history_and_movements` |
 | 050-07 | Baixa | Venda podia ser concluída após produto ficar inativo por SQL direto. Serviço revalida ativo/comercializável na conclusão | `sales-inactive-product` (eval) e validação no serviço |
-| 050-08 | Média | E2E de edição esperava uma URL igual à atual, lendo o ORM antes do POST no WebKit. Passa a aguardar a navegação e a mensagem de sucesso | CI `47682419308` expôs 2 falhas; reteste local Chromium/Firefox e nova CI |
+| 050-08 | Média | E2E de edição esperava uma URL igual à atual, lendo o ORM antes do POST no WebKit. Passa a aguardar a navegação e a mensagem de sucesso | CI `47682419308` expôs 2 falhas; reteste local e CI final `3d77c72` PASS |
 
 ## Decisões aplicadas
 
