@@ -160,6 +160,62 @@ def consume_sale_reservations(*, sale, items, actor, request_id):
         raise ValidationError("Existem reservas não consumidas nesta venda.")
 
 
+def return_sale_stock(*, sale, items, actor, request_id):
+    """Re-add eligible sale units at their historical cost. Never below zero."""
+    if not items:
+        return []
+    product_ids = sorted({item["product_id"] for item in items})
+    balances = lock_stock(product_ids)
+    movements = []
+    for item in items:
+        sale_item = item["sale_item"]
+        if sale_item.sale_id != sale.pk:
+            raise ValidationError("Item pertence a outra venda.")
+        quantity = quantity_value(item["quantity"])
+        value = decimal_value(item["value"])
+        movement = _movement(
+            balances[item["product_id"]],
+            actor,
+            request_id,
+            "SALE_RETURN",
+            quantity,
+            value,
+            reason=f"Cancelamento da venda {sale.sale_number}",
+            unit_cost=rounded(value / quantity),
+            sale_item=sale_item,
+        )
+        movements.append(movement)
+    return movements
+
+
+def consume_sale_stock(*, sale, items, actor, request_id):
+    """Write SALE movements for units leaving without a reservation (replacement)."""
+    if not items:
+        return []
+    product_ids = sorted({item["product_id"] for item in items})
+    balances = lock_stock(product_ids)
+    costs = []
+    for item in items:
+        sale_item = item["sale_item"]
+        if sale_item.sale_id != sale.pk:
+            raise ValidationError("Item pertence a outra venda.")
+        quantity = quantity_value(item["quantity"])
+        balance = balances[item["product_id"]]
+        value = outgoing_value(balance.physical_quantity, balance.stock_value, quantity)
+        _movement(
+            balance,
+            actor,
+            request_id,
+            "SALE",
+            -quantity,
+            -value,
+            unit_cost=rounded(value / quantity),
+            sale_item=sale_item,
+        )
+        costs.append(value)
+    return costs
+
+
 def _movement(
     balance, actor, request_id, kind, quantity, value, *, reason="", unit_cost=None, **links
 ):

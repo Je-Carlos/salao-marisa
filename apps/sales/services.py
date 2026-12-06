@@ -24,12 +24,14 @@ from apps.inventory.services import (
     lock_stock,
     outgoing_costs,
     release_sale_reservations,
+    return_sale_stock,
     sync_sale_reservations,
 )
 
-from .models import PaymentEvent, Sale, SaleItem, SalePayment
+from .models import PaymentEvent, Sale, SaleCancellationItem, SaleItem, SalePayment
 
 CENT = Decimal("0.01")
+MICRO = Decimal("0.000001")
 REVIEW_SALT = "sales-below-cost"
 REVIEW_MAX_AGE = 1800
 METHODS = set(SalePayment.Method.values)
@@ -521,3 +523,229 @@ def finalize_sale(*, actor, request_id, sale_id, expected_version, payments, rev
         return sale
 
     return _run(actor, request_id, "finalize", payload, action)
+
+
+def _required_text(value, message):
+    if not isinstance(value, str) or not value.strip():
+        raise ValidationError(message)
+    return value.strip()
+
+
+def _allocate_amount(total, weights, quantum):
+    """Largest remainder allocation exact to the quantum, stable by index."""
+    total_units = int((total / quantum).to_integral_value())
+    denominator = sum(weights)
+    if total_units == 0 or denominator == 0:
+        return [Decimal(0).quantize(quantum) for _ in weights]
+    shares = [(total_units * weight) // denominator for weight in weights]
+    remainders = [(total_units * weight) % denominator for weight in weights]
+    order = sorted(range(len(weights)), key=lambda index: (-remainders[index], index))
+    for index in order[: total_units - sum(shares)]:
+        shares[index] += 1
+    return [Decimal(share) * quantum for share in shares]
+
+
+def _decompose_cancellation(sale, items, *, allow_kept):
+    sale_items = {
+        item.pk: item
+        for item in SaleItem.objects.select_for_update().filter(sale=sale).order_by("pk")
+    }
+    if not sale_items:
+        raise ValidationError("A venda não possui itens.")
+    rows, seen = [], set()
+    for payload in items or []:
+        sale_item_id = payload.get("sale_item_id")
+        if (
+            not isinstance(sale_item_id, int)
+            or sale_item_id not in sale_items
+            or sale_item_id in seen
+        ):
+            raise ValidationError("Item de venda inválido ou repetido.")
+        seen.add(sale_item_id)
+        item = sale_items[sale_item_id]
+        returned = quantity_value(payload.get("returned_quantity", 0), allow_zero=True)
+        lost = quantity_value(payload.get("lost_quantity", 0), allow_zero=True)
+        kept = item.quantity - returned - lost
+        if kept < 0:
+            raise ValidationError("Retornado e perdido excedem a quantidade do item.")
+        if kept and not allow_kept:
+            raise ValidationError("Item mantido exige troca vinculada.")
+        if item.cost_total is None:
+            raise ValidationError("Venda sem custo histórico.")
+        returned_cost, kept_cost, lost_cost = _allocate_amount(
+            item.cost_total, [returned, kept, lost], MICRO
+        )
+        rows.append(
+            {
+                "sale_item": item,
+                "returned_quantity": returned,
+                "kept_quantity": kept,
+                "lost_quantity": lost,
+                "returned_cost": returned_cost,
+                "kept_cost": kept_cost,
+                "lost_cost": lost_cost,
+            }
+        )
+    if seen != set(sale_items):
+        raise ValidationError("Decomponha todos os itens da venda.")
+    return rows
+
+
+def _validate_refunds(refunds, net_total):
+    total = Decimal("0.00")
+    clean = []
+    for refund in refunds or []:
+        method = refund.get("payment_method")
+        if method not in METHODS:
+            raise ValidationError("Forma de reembolso inválida.")
+        amount = decimal_value(refund.get("amount"), places=2)
+        if amount <= 0:
+            raise ValidationError("Cada reembolso deve ser positivo.")
+        total += amount
+        clean.append({"payment_method": method, "amount": amount, "notes": refund.get("notes", "")})
+    if total > net_total:
+        raise ValidationError("Reembolso superior ao total da venda.")
+    return clean, total
+
+
+def _cancellation_payload(
+    sale_id, expected_version, reason, items, refunds, refund_justification
+):
+    return {
+        "sale_id": sale_id,
+        "expected_version": expected_version,
+        "reason": reason,
+        "refund_justification": refund_justification,
+        "items": [
+            {
+                "sale_item_id": row.get("sale_item_id"),
+                "returned_quantity": row.get("returned_quantity", 0),
+                "lost_quantity": row.get("lost_quantity", 0),
+            }
+            for row in items or []
+        ],
+        "refunds": [
+            {
+                "payment_method": refund.get("payment_method"),
+                "amount": str(refund.get("amount")),
+                "notes": refund.get("notes", ""),
+            }
+            for refund in refunds or []
+        ],
+    }
+
+
+def _write_cancellation_details(sale, rows):
+    for row in rows:
+        SaleCancellationItem.objects.create(
+            sale=sale,
+            sale_item=row["sale_item"],
+            returned_quantity=row["returned_quantity"],
+            kept_quantity=row["kept_quantity"],
+            lost_quantity=row["lost_quantity"],
+            returned_cost=row["returned_cost"],
+            kept_cost=row["kept_cost"],
+            lost_cost=row["lost_cost"],
+        )
+
+
+def _return_eligible_units(*, sale, rows, actor, request_id):
+    return_sale_stock(
+        sale=sale,
+        items=[
+            {
+                "sale_item": row["sale_item"],
+                "product_id": row["sale_item"].product_id,
+                "quantity": row["returned_quantity"],
+                "value": row["returned_cost"],
+            }
+            for row in rows
+            if row["returned_quantity"]
+        ],
+        actor=actor,
+        request_id=request_id,
+    )
+
+
+def _write_refund_events(*, sale, refunds, actor, request_id, notes):
+    operation = OperationRequest.objects.get(pk=request_id)
+    for refund in refunds:
+        PaymentEvent.objects.create(
+            sale=sale,
+            event_type=PaymentEvent.Type.REFUND,
+            payment_method=refund["payment_method"],
+            amount=refund["amount"],
+            effective_date=timezone.localdate(),
+            operation=operation,
+            created_by=actor,
+            notes=refund["notes"] or notes,
+        )
+
+
+def cancel_sale(
+    *,
+    actor,
+    request_id,
+    sale_id,
+    expected_version,
+    reason,
+    items,
+    refunds=None,
+    refund_justification="",
+):
+    payload = _cancellation_payload(
+        sale_id, expected_version, reason, items, refunds, refund_justification
+    )
+
+    def action():
+        sale = Sale.objects.select_for_update().get(pk=sale_id)
+        if sale.status == Sale.Status.CANCELLED:
+            raise ValidationError("Venda já cancelada.")
+        if sale.status != Sale.Status.COMPLETED:
+            raise ValidationError("Somente vendas concluídas podem ser canceladas.")
+        if sale.version != expected_version:
+            raise ValidationError("Venda alterada por outra sessão. Recarregue e revise.")
+        justification = _required_text(reason, "Informe o motivo do cancelamento.")
+        rows = _decompose_cancellation(sale, items, allow_kept=False)
+        clean_refunds, _ = _validate_refunds(refunds, sale.net_total)
+        refund_note = (refund_justification or "").strip()
+        if not clean_refunds and not refund_note:
+            raise ValidationError("Informe o reembolso efetuado ou justifique a ausência.")
+        _return_eligible_units(sale=sale, rows=rows, actor=actor, request_id=request_id)
+        _write_cancellation_details(sale, rows)
+        _write_refund_events(
+            sale=sale,
+            refunds=clean_refunds,
+            actor=actor,
+            request_id=request_id,
+            notes=refund_note,
+        )
+        sale.status = Sale.Status.CANCELLED
+        sale.cancelled_at = timezone.now()
+        sale.cancelled_by = actor
+        sale.cancellation_reason = justification
+        sale.refund_justification = refund_note
+        sale.version += 1
+        sale.full_clean()
+        sale.save()
+        record_event(
+            actor=actor,
+            action="sales.cancelled",
+            entity_type="Sale",
+            entity_id=str(sale.pk),
+            operation=OperationRequest.objects.get(pk=request_id),
+            before={"status": Sale.Status.COMPLETED, "version": expected_version},
+            after={
+                "status": sale.status,
+                "version": sale.version,
+                "reason": justification,
+                "returned_value": str(sum((row["returned_cost"] for row in rows), Decimal("0"))),
+                "lost_value": str(sum((row["lost_cost"] for row in rows), Decimal("0"))),
+                "refund_total": str(
+                    sum((refund["amount"] for refund in clean_refunds), Decimal("0"))
+                ),
+            },
+        )
+        return sale
+
+    return _run(actor, request_id, "cancel", payload, action)
