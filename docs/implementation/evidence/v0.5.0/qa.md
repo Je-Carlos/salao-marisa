@@ -42,7 +42,7 @@ Nenhum outro defeito reproduzível foi encontrado nos fluxos cobertos.
 ## Limites
 
 - QA de browser usou Chromium headless; Firefox/WebKit, temas e seis resoluções
-  estão cobertos pelo Playwright e pela CI (`3d77c72`).
+  estão cobertos pelo Playwright e pela CI (`f78831b`).
 - Sem Aside; o fallback headless da gstack foi usado.
 - Safari físico, iPhone real, acessibilidade manual e desempenho no hardware final
   continuam NOT_RUN na homologação.
