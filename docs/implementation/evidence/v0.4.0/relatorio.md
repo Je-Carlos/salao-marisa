@@ -3,8 +3,8 @@
 Data: 06/12/2026, America/Sao_Paulo. Executor: OpenCode com Codex CLI local nos evals.
 Base: `693e50c` (v0.3.0). Código: `43e2fab`, complemento de regressão `456121d`.
 Sincronização E2E corrigida em `f94d24f`, após a primeira CI revelar corrida no WebKit.
-Branch: `feature/v0.4.0-estoque`, mesclada na main em `63b7293` por autorização de Jean.
-Tag de release, produção e v0.5.0 continuam pendentes de autorização separada.
+Branch: `feature/v0.4.0-estoque`, mesclada na main em `63b7293` por autorização de Jean
+e identificada pela tag anotada `v0.4.0`. Produção e v0.5.0 continuam pendentes de autorização separada.
 
 ## Resultado
 
@@ -102,4 +102,4 @@ sem publicá-las. Não apagar volumes. Atualização de produção exige autoriz
 
 **Recomendação:** APTO PARA REVISÃO HUMANA. CI `f94d24f` aprovada integralmente.
 **Decisão de Jean:** merge autorizado em 06/12/2026; integrado na main em `63b7293`.
-Tag, produção e v0.5.0 dependem de nova autorização.
+Tag anotada `v0.4.0` criada e publicada. Produção e v0.5.0 dependem de nova autorização.

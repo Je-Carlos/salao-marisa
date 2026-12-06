@@ -16,7 +16,7 @@ Referências: [relatório](relatorio.md), [matriz](matriz-local.md), [auditoria]
 - [x] NCs reproduzidas/corrigidas com testes e evals; [rotina codificada](auditoria.md).
 - [x] Evidências e rastreabilidade distinguem aceite local de CA integral futuro.
 - [x] Jean aprovou a entrega e autorizou merge; integrada na main em `63b7293`.
-- [ ] Tag de release autorizada separadamente.
+- [x] Tag anotada `v0.4.0` criada e publicada.
 
 Pendência futura explícita não é PASS: reservas reais, CA-003/042 integrais,
 Safari físico, revisão manual de acessibilidade e requisitos de produção.

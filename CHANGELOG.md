@@ -2,13 +2,13 @@
 
 ## [0.4.0] — 2026-12-06
 
-- Aprovada por Jean e integrada na main pelo merge `63b7293`; tag pendente de autorização separada, sem deploy de produção.
+- Aprovada por Jean em 06/12/2026, integrada na main pelo merge `63b7293` e identificada pela tag `v0.4.0`; sem deploy de produção.
 - Escopo aprovado: compras, saldo inicial, saídas, ajustes, histórico e correções parciais/integral de estoque.
 - Valor de aquisição baseado no total da linha em centavos; compensação pelo custo médio atual e devolução limitada à compra líquida de origem.
 - Suite de evals inventory e inclusão no serviço noturno; catálogo avaliado com saldo inicial opcional.
 - Histórico protegido no PostgreSQL, reconciliação somente leitura e smoke com estoque sintético preservado após recriação e restore.
 - Revisão assinada de correções, reenvio de compra sem data após meia-noite e navegação móvel corrigidos com regressões.
-- Validação local e CI aprovadas; tag pendente. Sem deploy de produção.
+- Validação local e CI aprovadas; tag `v0.4.0` criada. Sem deploy de produção.
 
 ## [0.3.0] — 2026-11-26
 
