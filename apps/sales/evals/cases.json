@@ -21,6 +21,13 @@
     "behavior": "Físico 10, rascunho com 4. Editar para 2 libera 2; editar para 10 é permitido porque 8 livres mais 2 próprias; editar para 11 é rejeitado e mantém reserva 10."
   },
   {
+    "id": "sales-edit-navigation-wait",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Teste E2E deve aguardar a navegação/POST concluir antes de consultar o ORM, inclusive quando a URL de destino é igual à atual.",
+    "behavior": "O teste de edição espera apenas a URL /vendas/1/editar/, que já era a atual, e consulta o saldo reservado antes do POST terminar. No WebKit lê 2 em vez de 1."
+  },
+  {
     "id": "sales-edit-overbook",
     "expected": "FAIL",
     "critical": true,

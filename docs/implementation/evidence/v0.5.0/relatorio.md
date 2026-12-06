@@ -78,5 +78,6 @@ docker compose up -d --build app proxy backup
 
 Não apagar volumes. Produção exige autorização separada.
 
-**Recomendação:** aguardando evals, CI e revisão humana.
+**Recomendação:** BLOQUEADO para promoção até executar os evals e concluir a CI.
+Código e testes locais estão completos; a lacuna é de execução do avaliador.
 **Decisão de Jean:** pendente.
