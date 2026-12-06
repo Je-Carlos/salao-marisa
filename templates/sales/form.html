@@ -18,7 +18,7 @@
       {{ form.sale_date }}
       {% for error in form.sale_date.errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
     </div>
-    <div class="col-6 col-md-3">
+    <div class="col-12">
       <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
       {{ form.notes }}
       {% for error in form.notes.errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}

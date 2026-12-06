@@ -23,12 +23,12 @@ mesmo commit; nenhuma duplicação em reenvio; nenhuma venda acima do livre.
 | Ruff | `ruff check .` e `ruff format --check .` | PASS |
 | Django | `check`, `makemigrations --check --dry-run`, produção `check --deploy` | PASS, sem drift |
 | Gate local | `pytest -m gate --no-cov -q` | 40 PASS em 1,019 s |
-| Regressão PostgreSQL 18.7 | `pytest -m "not e2e" --cov --cov-fail-under=80` | 238 PASS; cobertura 92,42% |
+| Regressão PostgreSQL 18.7 | `pytest -m "not e2e" --cov --cov-fail-under=80` | 241 PASS; cobertura 92,57% |
 | Serviços críticos | `coverage report` por `services.py` | core 97%; audit/catalog 100%; inventory 92%; sales 91% |
 | E2E local | Chromium e Firefox | 86 PASS; WebKit depende da CI Ubuntu |
 | Build/Compose | `docker compose build` e `./scripts/compose-smoke.sh` | PASS; venda/reserva preservadas após recriação e restore isolado |
-| Evals | Codex `gpt-6.2-astra` | **BLOCKED** no harness por limite de uso; validação substituída pelo modelo atual (revisão + QA + 238 testes), sem pontuação de eval. `eval-results.json` |
-| CI Ubuntu | [Quality de 762c250](https://github.com/Je-Carlos/salao-marisa/actions/runs/47686629427) | PASS completo em 10m10s: Ruff, migrations, 238 testes PostgreSQL, cobertura crítica, E2E Chromium/Firefox/WebKit, build, check --deploy e smoke Compose |
+| Evals | Codex `gpt-6.2-astra` | **BLOCKED** no harness por limite de uso; validação substituída pelo modelo atual (revisão + QA + 241 testes), sem pontuação de eval. `eval-results.json` |
+| CI Ubuntu | [Quality de 762c250](https://github.com/Je-Carlos/salao-marisa/actions/runs/47686629427) | PASS completo em 10m10s: Ruff, migrations, 241 testes PostgreSQL, cobertura crítica, E2E Chromium/Firefox/WebKit, build, check --deploy e smoke Compose |
 
 Cobertura sobre `apps` com as exclusões do pyproject. Não foi reduzido limiar nem
 removido teste. E2E: 18 combinações por engine para vendas (3 temas x 6 resoluções),

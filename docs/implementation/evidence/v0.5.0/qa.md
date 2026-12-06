@@ -25,6 +25,7 @@ cobertura complementar de temas/resoluções/engines.
 | Inativação bloqueada com reserva ativa | PASS, mensagem contextual |
 | Inativar/reativar sem reserva | PASS |
 | Exclusão de produto com histórico | PASS, bloqueada com mensagem |
+| Nova venda: um item inicial, botão para adicionar outro, preço automático e subtotal | PASS; 1 item ao abrir, 2 após adicionar; preço 30,00 preenchido e subtotal R$ 60,00 |
 | Erros de console nas páginas visitadas | 0 |
 
 Evidências: `/tmp/opencode/marisa-v050/qa-reports/run-20261206T182555Z/screenshots/`
@@ -38,6 +39,18 @@ Evidências: `/tmp/opencode/marisa-v050/qa-reports/run-20261206T182555Z/screensh
 | QA-050-01 | Baixa | Select de desconto do item exibia "Sem desconto" duas vezes (opção vazia e enum) | Rótulo da opção vazia alterado para "---------"; reteste no browser confirmou `["---------","Sem desconto","Valor","Percentual"]`; teste de unicidade de rótulos adicionado |
 
 Nenhum outro defeito reproduzível foi encontrado nos fluxos cobertos.
+
+## Melhoria de UI solicitada
+
+A tela de Nova Venda foi reorganizada em três blocos: dados da venda, itens e
+desconto geral. O formulário abre com **um item**, e "Adicionar outro item" cria
+novas linhas. O preço unitário é preenchido pelo cadastro ao escolher o produto
+e o subtotal da linha é calculado em tempo real. A quantidade de formulários
+iniciais caiu de quatro para um.
+
+Evidência: `new-sale-filled.jpg` no diretório de screenshots da execução.
+Regressão: `test_new_sale_starts_with_one_item_and_product_prices` e E2E de venda.
+
 
 ## Limites
 
