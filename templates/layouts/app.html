@@ -17,6 +17,11 @@
     <a href="{% url 'inventory:stock_out' %}" aria-label="Saídas" class="nav-link"><i data-lucide="package-minus" aria-hidden="true"></i><span>Saídas</span></a>
     <a href="{% url 'inventory:adjust' %}" aria-label="Ajustes" class="nav-link"><i data-lucide="sliders-horizontal" aria-hidden="true"></i><span>Ajustes</span></a>
     <a href="{% url 'inventory:movement_list' %}" aria-label="Movimentações" class="nav-link"><i data-lucide="history" aria-hidden="true"></i><span>Movimentações</span></a>
+    <a href="{% url 'inventory:replenishment' %}" aria-label="Reposição" class="nav-link"><i data-lucide="clipboard-list" aria-hidden="true"></i><span>Reposição</span></a>
+    <p class="nav-section">VENDAS</p>
+    <a href="{% url 'sales:create' %}" aria-label="Nova venda" class="nav-link"><i data-lucide="plus-circle" aria-hidden="true"></i><span>Nova venda</span></a>
+    <a href="{% url 'sales:drafts' %}" aria-label="Rascunhos" class="nav-link"><i data-lucide="file-text" aria-hidden="true"></i><span>Rascunhos</span></a>
+    <a href="{% url 'sales:history' %}" aria-label="Histórico de vendas" class="nav-link"><i data-lucide="receipt" aria-hidden="true"></i><span>Histórico de vendas</span></a>
     <p class="nav-section">PREFERÊNCIAS</p>
     <a href="{% url 'accounts:preferences' %}" aria-label="Aparência" class="nav-link"><i data-lucide="settings" aria-hidden="true"></i><span>Aparência</span></a>
   </nav>

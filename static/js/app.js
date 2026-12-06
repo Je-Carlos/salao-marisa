@@ -8,6 +8,13 @@
     document.getElementById('purchase-lines').insertAdjacentHTML('beforeend', html);
     total.value = String(Number(total.value) + 1);
   });
+  document.getElementById('add-sale-item')?.addEventListener('click', () => {
+    const total = document.getElementById('id_items-TOTAL_FORMS');
+    if (Number(total.value) >= 100) return;
+    const html = document.getElementById('sale-empty-line').innerHTML.replaceAll('__prefix__', total.value);
+    document.getElementById('sale-lines').insertAdjacentHTML('beforeend', html);
+    total.value = String(Number(total.value) + 1);
+  });
   document.querySelectorAll('.sidebar a.nav-link').forEach(link => {
     if (link.pathname === window.location.pathname || (link.pathname !== '/' && window.location.pathname.startsWith(link.pathname))) {
       link.setAttribute('aria-current', 'page');

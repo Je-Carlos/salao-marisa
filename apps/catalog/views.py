@@ -5,8 +5,9 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError, Q
-from django.shortcuts import redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
+from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from apps.audit.services import record_event
@@ -14,7 +15,7 @@ from apps.core.services import execute_once
 
 from .forms import CategoryForm, ProductCreateForm, ProductForm, SupplierForm
 from .models import Category, Product, Supplier
-from .services import create_product, update_product
+from .services import create_product, delete_product, set_product_active, update_product
 
 
 class ProductList(LoginRequiredMixin, ListView):
@@ -63,6 +64,7 @@ class ProductDetail(LoginRequiredMixin, DetailView):
         context["movements"] = self.object.stock_movements.select_related("product").order_by(
             "-stock_version"
         )[:25]
+        context["request_id"] = uuid.uuid4()
         return context
 
 
@@ -129,6 +131,47 @@ class ProductUpdate(LoginRequiredMixin, UpdateView):
             return self.form_invalid(form)
         messages.success(self.request, "Produto atualizado.")
         return redirect("catalog:product_detail", pk=self.object.pk)
+
+
+class ProductStatus(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        active = request.POST.get("active") == "true"
+        try:
+            set_product_active(
+                actor=request.user,
+                request_id=request.POST.get("request_id") or uuid.uuid4(),
+                product_id=pk,
+                active=active,
+            )
+        except ValidationError as exc:
+            messages.error(request, exc.messages[0])
+        else:
+            messages.success(request, "Produto reativado." if active else "Produto inativado.")
+        return redirect("catalog:product_detail", pk=pk)
+
+
+class ProductDelete(LoginRequiredMixin, View):
+    template_name = "catalog/confirm_delete.html"
+
+    def get(self, request, pk):
+        return render(
+            request,
+            self.template_name,
+            {"object": get_object_or_404(Product, pk=pk)},
+        )
+
+    def post(self, request, pk):
+        try:
+            delete_product(
+                actor=request.user,
+                request_id=request.POST.get("request_id") or uuid.uuid4(),
+                product_id=pk,
+            )
+        except ValidationError as exc:
+            messages.error(request, exc.messages[0])
+            return redirect("catalog:product_detail", pk=pk)
+        messages.success(request, "Produto excluído.")
+        return redirect("catalog:product_list")
 
 
 class ReferenceList(LoginRequiredMixin, ListView):

@@ -1,0 +1,16 @@
+{% extends 'layouts/app.html' %}{% block content %}
+<h1>Revisar venda {{ sale.sale_number }}</h1>
+<p>Comprador: {{ sale.customer_name|default:'Não informado' }} · Data comercial: {{ sale.sale_date }} · Versão {{ sale.version }}</p>
+{% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+<div class="table-responsive"><table class="table"><thead><tr><th>Produto</th><th>Qtd.</th><th>Preço</th><th>Desconto</th><th>Líquido</th><th>Custo</th></tr></thead><tbody>{% for row in preview.items %}<tr><td>{{ row.item.product_name_snapshot }}</td><td>{{ row.item.quantity }}</td><td>R$ {{ row.item.unit_price|floatformat:2 }}</td><td>R$ {{ row.item.discount_total|floatformat:2 }} + R$ {{ row.item.allocated_discount|floatformat:2 }}</td><td>R$ {{ row.item.net_total|floatformat:2 }}{% if row.below_cost %}<small class="d-block text-danger">Abaixo do custo</small>{% endif %}</td><td>R$ {{ row.cost_total|floatformat:6 }}</td></tr>{% endfor %}</tbody></table></div>
+<dl class="card p-4"><dt>Subtotal</dt><dd>R$ {{ sale.gross_total|floatformat:2 }}</dd><dt>Descontos dos itens</dt><dd>R$ {{ sale.item_discount_total|floatformat:2 }}</dd><dt>Desconto geral</dt><dd>R$ {{ sale.general_discount_total|floatformat:2 }}</dd><dt>Total da venda</dt><dd>R$ {{ sale.net_total|floatformat:2 }}</dd><dt>Custo total</dt><dd>R$ {{ preview.cost_total|floatformat:6 }}</dd></dl>
+{% if preview.below_cost %}<div class="alert alert-warning" role="alert"><p>Há item ou total abaixo do custo. Confirme explicitamente para concluir.</p></div>{% endif %}
+{% if preview.catalog_changed %}<div class="alert alert-info" role="alert">O preço de catálogo mudou desde o rascunho. O preço negociado desta venda será preservado.</div>{% endif %}
+<form method="post" class="card p-4" data-prevent-double-submit>{% csrf_token %}
+<input type="hidden" name="request_id" value="{{ request_id }}"><input type="hidden" name="expected_version" value="{{ expected_version }}"><input type="hidden" name="review_token" value="{{ preview.review_token }}">
+{{ formset.management_form }}{{ formset.non_form_errors }}
+{% for line in formset %}<fieldset class="border rounded p-3 mb-3"><legend class="h6">Pagamento {{ forloop.counter }}</legend>{% include 'inventory/fields.html' with form=line %}</fieldset>{% endfor %}
+<p>A soma dos pagamentos deve ser exatamente R$ {{ sale.net_total|floatformat:2 }}. Sem fiado, parcelas ou troco.</p>
+<button class="btn btn-primary" type="submit">{% if preview.below_cost %}Confirmar venda abaixo do custo{% else %}Finalizar venda{% endif %}</button>
+<a class="btn btn-outline-secondary" href="{% url 'sales:edit' sale.pk %}">Voltar ao rascunho</a>
+</form>{% endblock %}

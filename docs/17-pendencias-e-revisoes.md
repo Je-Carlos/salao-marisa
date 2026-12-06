@@ -43,3 +43,14 @@ RN-040 antiga (sem reserva) explicitamente superada por DN-090 e ADR-012; CA de 
 ## Decisões de execução de 01/12/2026
 
 Jean aprovou o plano e pediu sua implementação na branch v0.4.0. As quatro escolhas de negócio foram: total de linha em centavos como valor incorporado; compensação ao custo médio atual; devolução limitada à compra de origem; correções integrais ou parciais. Detalhes, limites e regressões estão no roteiro v0.4.0. Não há autorização de merge, tag ou produção nem de avanço à v0.5.
+
+## Decisões de execução de 06/12/2026 — v0.5.0
+
+Jean autorizou o planejamento e a execução da v0.5.0 e fechou as quatro pendências do roteiro:
+
+- **1A:** desconto geral rateado por maiores restos, desempate por ID estável, soma exata em centavos.
+- **2A:** inativação ou remoção de comercialização bloqueada enquanto houver reserva ativa; exigir resolução explícita dos rascunhos.
+- **3A:** qualquer venda ou item histórico, inclusive rascunho descartado, bloqueia exclusão do produto; somente inativar.
+- **4A:** confirmação abaixo do custo vinculada a valores, itens, ator e versão, no padrão de token assinado da v0.4.0; qualquer mudança exige nova revisão.
+
+Escopo autorizado: US-020 e US-029–039, branch `feature/v0.5.0-vendas`. Merge, tag, produção e v0.6.0 dependem de autorização separada.

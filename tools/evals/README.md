@@ -6,6 +6,7 @@
 python3 tools/evals/run.py --output /tmp/marisa-evals/calibration.json
 python3 tools/evals/run.py --cases apps/accounts/evals/cases.json --output /tmp/marisa-evals/accounts.json
 python3 tools/evals/run.py --cases apps/catalog/evals/cases.json --output /tmp/marisa-evals/catalog.json
+python3 tools/evals/run.py --cases apps/sales/evals/cases.json --output /tmp/marisa-evals/sales.json
 ```
 
 Os casos sintéticos calibram a avaliação das regras e sua generalização. Não comprovam que a implementação possui o comportamento narrado: essa evidência exige os testes reais, PostgreSQL e navegador. Não substituir resultados de integração por notas de eval.

@@ -14,4 +14,5 @@ urlpatterns = [
     path("estoque/movimentacoes/", views.MovementList.as_view(), name="movement_list"),
     path("estoque/movimentacoes/<int:pk>/", views.MovementDetail.as_view(), name="movement_detail"),
     path("estoque/movimentacoes/<int:pk>/corrigir/", views.Correction.as_view(), name="correction"),
+    path("estoque/reposicao/", views.Replenishment.as_view(), name="replenishment"),
 ]

@@ -1,0 +1,5 @@
+{% extends 'layouts/app.html' %}{% block content %}
+<h1>Descartar rascunho {{ sale.sale_number }}</h1>
+<p>As reservas serão liberadas. O rascunho e seus itens permanecem no histórico como descartados.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="expected_version" value="{{ sale.version }}"><button class="btn btn-danger" type="submit">Confirmar descarte</button> <a class="btn btn-outline-secondary" href="{% url 'sales:edit' sale.pk %}">Cancelar</a></form>
+{% endblock %}

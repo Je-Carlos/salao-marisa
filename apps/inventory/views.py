@@ -62,6 +62,40 @@ class Position(FilteredList):
         )
 
 
+class Replenishment(FilteredList):
+    template_name = "inventory/replenishment.html"
+    paginate_by = 25
+
+    def get_queryset(self):
+        qs = StockBalance.objects.select_related("product", "product__category").annotate(
+            available=F("physical_quantity") - F("reserved_quantity")
+        )
+        qs = qs.filter(
+            product__is_active=True,
+            product__is_sellable=True,
+            available__lte=F("product__minimum_stock"),
+        )
+        query = self.request.GET.get("q", "").strip()
+        if query:
+            qs = qs.filter(
+                Q(product__name__icontains=query)
+                | Q(product__sku__icontains=query)
+                | Q(product__brand__icontains=query)
+            )
+        return qs.order_by("product__name", "product_id")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["rows"] = [
+            {
+                "balance": balance,
+                "suggestion": max(0, balance.product.target_stock - balance.available_quantity),
+            }
+            for balance in context["object_list"]
+        ]
+        return context
+
+
 class PurchaseList(FilteredList):
     template_name = "inventory/purchase_list.html"
     paginate_by = 25

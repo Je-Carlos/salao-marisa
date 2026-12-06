@@ -45,6 +45,30 @@ class StockBalance(models.Model):
         return self.physical_quantity - self.reserved_quantity
 
 
+class StockReservation(models.Model):
+    """Persistent draft reservation. It never changes physical stock or value."""
+
+    sale = models.ForeignKey("sales.Sale", related_name="reservations", on_delete=models.PROTECT)
+    product = models.ForeignKey(
+        "catalog.Product", related_name="stock_reservations", on_delete=models.PROTECT
+    )
+    quantity = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "stock_reservations"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["sale", "product"], name="reservation_sale_product_unique"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0), name="reservation_quantity_positive"
+            ),
+        ]
+        indexes = [models.Index(fields=["product"])]
+
+
 class Purchase(models.Model):
     supplier = models.ForeignKey(
         "catalog.Supplier", null=True, blank=True, on_delete=models.PROTECT
@@ -92,6 +116,7 @@ class StockMovement(models.Model):
     class Type(models.TextChoices):
         INITIAL_BALANCE = "INITIAL_BALANCE", "Saldo inicial"
         PURCHASE = "PURCHASE", "Compra"
+        SALE = "SALE", "Venda"
         INTERNAL_USE = "INTERNAL_USE", "Consumo interno"
         LOSS = "LOSS", "Perda"
         DAMAGE = "DAMAGE", "Avaria"
@@ -116,6 +141,13 @@ class StockMovement(models.Model):
     stock_version = models.PositiveBigIntegerField()
     purchase_item = models.ForeignKey(
         PurchaseItem, null=True, blank=True, related_name="movements", on_delete=models.PROTECT
+    )
+    sale_item = models.ForeignKey(
+        "sales.SaleItem",
+        null=True,
+        blank=True,
+        related_name="movements",
+        on_delete=models.PROTECT,
     )
     reversal_of = models.ForeignKey(
         "self", null=True, blank=True, related_name="corrections", on_delete=models.PROTECT
@@ -170,6 +202,7 @@ class StockMovement(models.Model):
                     movement_type__in=[
                         "INITIAL_BALANCE",
                         "PURCHASE",
+                        "SALE",
                         "INTERNAL_USE",
                         "LOSS",
                         "DAMAGE",
@@ -194,6 +227,7 @@ class StockMovement(models.Model):
                     )
                     | models.Q(
                         movement_type__in=[
+                            "SALE",
                             "INTERNAL_USE",
                             "LOSS",
                             "DAMAGE",
@@ -226,6 +260,10 @@ class StockMovement(models.Model):
                 condition=~models.Q(movement_type="SUPPLIER_RETURN")
                 | models.Q(purchase_item__isnull=False),
                 name="movement_supplier_return_origin",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(movement_type="SALE") | models.Q(sale_item__isnull=False),
+                name="movement_sale_origin",
             ),
         ]
         indexes = [

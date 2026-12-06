@@ -45,6 +45,11 @@ class Command(BaseCommand):
                     version,
                 ):
                     issues.append({"product_id": balance.pk, "error": "balance"})
+                reserved = sum(
+                    reservation.quantity for reservation in balance.product.stock_reservations.all()
+                )
+                if reserved != balance.reserved_quantity:
+                    issues.append({"product_id": balance.pk, "error": "reservations"})
                 try:
                     validate_balance(
                         balance.physical_quantity, balance.reserved_quantity, balance.stock_value
@@ -52,7 +57,13 @@ class Command(BaseCommand):
                 except ValidationError:
                     issues.append({"product_id": balance.pk, "error": "invariants"})
         self.stdout.write(
-            json.dumps({"products": count, "issues": issues, "reservation_sum": "NOT_RUN v0.5.0"})
+            json.dumps(
+                {
+                    "products": count,
+                    "issues": issues,
+                    "reservation_sum": "FAIL" if issues else "PASS",
+                }
+            )
         )
         if issues:
             raise CommandError("Reconciliação encontrou divergências.")

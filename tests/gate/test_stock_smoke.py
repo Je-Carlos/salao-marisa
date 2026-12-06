@@ -18,11 +18,14 @@ pytestmark = pytest.mark.gate
 
 def test_fixed_fixture_keys_and_snapshot_are_replayable():
     assert key("purchase") == key("purchase")
-    assert len({key(name) for name in ("product", "purchase", "out")}) == 3
+    assert len({key(name) for name in ("product", "purchase", "out", "sale", "sale_finalize")}) == 5
     validate_snapshot(expected_snapshot("PRD-000001"), "PRD-000001")
 
 
-@pytest.mark.parametrize("field", ["balance", "purchase", "items", "history", "audit"])
+@pytest.mark.parametrize(
+    "field",
+    ["balance", "purchase", "items", "history", "audit", "sale", "payments", "reservation"],
+)
 def test_snapshot_rejects_missing_or_corrupt_persisted_data(field):
     snapshot = deepcopy(expected_snapshot("PRD-000001"))
     snapshot[field] = []
@@ -44,22 +47,36 @@ def test_snapshot_rejects_changed_audit_payload():
 
 def test_seed_replays_same_public_service_payloads_without_deleting_history():
     actor, category, product = MagicMock(), MagicMock(), MagicMock(pk=17)
+    sale = MagicMock(pk=23, version=1, status="DRAFT")
+    preview = {"review_token": "token"}
     with (
         patch("apps.accounts.models.User.objects.get_or_create", return_value=(actor, False)),
         patch("apps.catalog.models.Category.objects.get_or_create", return_value=(category, False)),
         patch("apps.catalog.services.create_product", return_value=product) as create,
         patch("apps.inventory.services.register_purchase") as purchase,
         patch("apps.inventory.services.register_stock_out") as stock_out,
+        patch("apps.sales.services.create_draft", return_value=sale) as draft,
+        patch("apps.sales.services.completion_preview", return_value=preview) as completion,
+        patch("apps.sales.services.finalize_sale") as finalize,
     ):
         seed_fixture()
         seed_fixture()
-    for service, operation in ((create, "product"), (purchase, "purchase"), (stock_out, "out")):
+    for service, operation in (
+        (create, "product"),
+        (purchase, "purchase"),
+        (stock_out, "out"),
+        (draft, "sale"),
+        (finalize, "sale_finalize"),
+    ):
         assert service.call_count == 2
         assert service.call_args_list[0] == service.call_args_list[1]
         assert service.call_args.kwargs["request_id"] == key(operation)
+    assert completion.call_count == 2
     assert purchase.call_args.kwargs["data"]["purchase_date"] == "2026-12-01"
     assert purchase.call_args.kwargs["data"]["items"][0]["product_id"] == 17
     assert stock_out.call_args.kwargs["product_id"] == 17
+    assert finalize.call_args.kwargs["sale_id"] == 23
+    assert finalize.call_args.kwargs["payments"][0]["amount"] == 30
 
 
 def test_missing_trigger_probe_rolls_back_before_failing():

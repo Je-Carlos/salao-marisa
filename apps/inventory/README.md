@@ -46,7 +46,7 @@ autenticação e CSRF. Nenhuma chamada externa ocorre com locks abertos.
 Com PostgreSQL de desenvolvimento configurado, `uv run python manage.py
 reconcile_stock` compara físico, valor e versão com a cadeia de movimentos em uma
 transação somente leitura. Emite JSON e retorna erro diante de divergências.
-Não corrige dados. A soma de reservas reais permanece `NOT_RUN v0.5.0`.
+Não corrige dados. A soma de reservas reais é comparada com o saldo reservado.
 
 ```sh
 uv run pytest apps/inventory -m "not e2e"

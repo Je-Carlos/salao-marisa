@@ -4,6 +4,8 @@ Aplicação web self-hosted para gestão de estoque e comercialização de produ
 
 **Estado:** v0.4.0 aprovada por Jean em 06/12/2026, integrada na main pelo merge `63b7293` e identificada pela tag `v0.4.0`; sem deploy de produção. Inclui gestão de estoque, compras, saldo inicial opcional, saídas, ajustes e correções auditáveis. Contrato em [inventory](apps/inventory/README.md); evidências em `docs/implementation/evidence/v0.4.0/`.
 
+**Candidata v0.5.0:** vendas e reservas na branch `feature/v0.5.0-vendas`, sem aceite humano, merge ou tag. Inclui rascunhos com reserva persistente, descontos, pagamentos, finalização atômica, alertas de reposição e ciclo de vida de produto. Contrato em [sales](apps/sales/README.md); evidências em `docs/implementation/evidence/v0.5.0/`. Não confundir candidata com release aprovada.
+
 ## Executar em desenvolvimento
 
 Requisitos: Docker Engine com acesso autorizado e Docker Compose v2. Copie `.env.example` para `.env`, gere senhas distintas e carregue as variáveis sem expô-las. Siga [infraestrutura](infrastructure/README.md) para build, migrations, usuário inicial, HTTPS e backups.

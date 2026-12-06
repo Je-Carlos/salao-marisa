@@ -1,0 +1,14 @@
+{% extends 'layouts/app.html' %}{% block content %}
+<h1>{{ title }}</h1>
+<p>Somente produtos ativos e comercializáveis. O preço negociado vale apenas para esta venda. Salvar o rascunho reserva as quantidades sem baixa física.</p>
+<form method="post" class="card p-4" data-prevent-double-submit>{% csrf_token %}
+{% include 'inventory/fields.html' %}
+{{ formset.management_form }}{{ formset.non_form_errors }}
+<div id="sale-lines">{% for line in formset %}<fieldset class="border rounded p-3 mb-3"><legend class="h6">Item {{ forloop.counter }}</legend>{% include 'inventory/fields.html' with form=line %}</fieldset>{% endfor %}</div>
+<template id="sale-empty-line"><fieldset class="border rounded p-3 mb-3"><legend class="h6">Novo item</legend>{% include 'inventory/fields.html' with form=formset.empty_form %}</fieldset></template>
+<button type="button" class="btn btn-outline-secondary mb-3" id="add-sale-item">Adicionar item</button>
+<div class="d-flex flex-wrap gap-2">
+<button class="btn btn-primary" type="submit">Salvar rascunho</button>
+{% if sale %}<a class="btn btn-outline-secondary" href="{% url 'sales:finalize' sale.pk %}">Revisar e finalizar</a><a class="btn btn-outline-danger" href="{% url 'sales:discard' sale.pk %}">Descartar rascunho</a>{% endif %}
+</div>
+</form>{% endblock %}

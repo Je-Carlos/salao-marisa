@@ -1,0 +1,272 @@
+import uuid
+from datetime import datetime
+
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import ValidationError
+from django.db.models import Sum
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views import View
+from django.views.generic import DetailView, ListView
+
+from . import services
+from .forms import Payments, SaleForm, SaleItems, sale_data
+from .models import Sale
+
+
+class SaleCreate(LoginRequiredMixin, View):
+    def get(self, request):
+        form = SaleForm(
+            initial={
+                "request_id": uuid.uuid4(),
+                "sale_date": timezone.localdate(),
+                "general_discount_type": "NONE",
+            }
+        )
+        return render(
+            request,
+            "sales/form.html",
+            {"form": form, "formset": SaleItems(prefix="items"), "title": "Nova venda"},
+        )
+
+    def post(self, request):
+        form = SaleForm(request.POST)
+        formset = SaleItems(request.POST, prefix="items")
+        context = {"form": form, "formset": formset, "title": "Nova venda"}
+        if form.is_valid() and formset.is_valid():
+            try:
+                sale = services.create_draft(
+                    actor=request.user,
+                    request_id=form.cleaned_data["request_id"],
+                    data=sale_data(form, formset),
+                )
+            except ValidationError as exc:
+                form.add_error(None, exc.messages)
+            else:
+                units = sum(item.quantity for item in sale.items.all())
+                messages.success(
+                    request,
+                    f"Rascunho salvo. {units} unidade(s) reservada(s); sem expiração.",
+                )
+                return redirect("sales:edit", pk=sale.pk)
+        return render(request, "sales/form.html", context)
+
+
+class SaleEdit(LoginRequiredMixin, View):
+    def get(self, request, pk):
+        sale = get_object_or_404(Sale, pk=pk, status=Sale.Status.DRAFT)
+        form = SaleForm(
+            initial={
+                "request_id": uuid.uuid4(),
+                "expected_version": sale.version,
+                "customer_name": sale.customer_name,
+                "sale_date": sale.sale_date,
+                "general_discount_type": sale.general_discount_type,
+                "general_discount_input": sale.general_discount_input,
+                "notes": sale.notes,
+            }
+        )
+        initial_items = [
+            {
+                "product": item.product_id,
+                "quantity": item.quantity,
+                "unit_price": item.unit_price,
+                "discount_type": item.discount_type,
+                "discount_input": item.discount_input,
+            }
+            for item in sale.items.order_by("pk")
+        ]
+        return render(
+            request,
+            "sales/form.html",
+            {
+                "form": form,
+                "formset": SaleItems(initial=initial_items, prefix="items"),
+                "sale": sale,
+                "title": f"Editar rascunho {sale.sale_number}",
+            },
+        )
+
+    def post(self, request, pk):
+        sale = get_object_or_404(Sale, pk=pk, status=Sale.Status.DRAFT)
+        form = SaleForm(request.POST)
+        formset = SaleItems(request.POST, prefix="items")
+        context = {
+            "form": form,
+            "formset": formset,
+            "sale": sale,
+            "title": f"Editar rascunho {sale.sale_number}",
+        }
+        if form.is_valid() and formset.is_valid():
+            try:
+                sale = services.update_draft(
+                    actor=request.user,
+                    request_id=form.cleaned_data["request_id"],
+                    sale_id=sale.pk,
+                    expected_version=form.cleaned_data["expected_version"],
+                    data=sale_data(form, formset),
+                )
+            except ValidationError as exc:
+                form.add_error(None, exc.messages)
+            else:
+                units = sum(item.quantity for item in sale.items.all())
+                messages.success(request, f"Rascunho atualizado. {units} unidade(s) reservada(s).")
+                return redirect("sales:edit", pk=sale.pk)
+        return render(request, "sales/form.html", context)
+
+
+class SaleDiscard(LoginRequiredMixin, View):
+    def get(self, request, pk):
+        sale = get_object_or_404(Sale, pk=pk, status=Sale.Status.DRAFT)
+        return render(request, "sales/discard.html", {"sale": sale})
+
+    def post(self, request, pk):
+        sale = get_object_or_404(Sale, pk=pk, status=Sale.Status.DRAFT)
+        try:
+            expected_version = int(request.POST.get("expected_version") or sale.version)
+        except (TypeError, ValueError):
+            expected_version = None
+        try:
+            services.discard_draft(
+                actor=request.user,
+                request_id=uuid.uuid4(),
+                sale_id=sale.pk,
+                expected_version=expected_version,
+            )
+        except ValidationError as exc:
+            messages.error(request, exc.messages[0])
+            return redirect("sales:edit", pk=sale.pk)
+        messages.success(request, "Rascunho descartado; reservas liberadas e histórico preservado.")
+        return redirect("sales:drafts")
+
+
+class SaleFinalize(LoginRequiredMixin, View):
+    def get(self, request, pk):
+        sale = get_object_or_404(Sale, pk=pk, status=Sale.Status.DRAFT)
+        try:
+            preview = services.completion_preview(sale=sale, actor=request.user)
+        except ValidationError as exc:
+            messages.error(request, exc.messages[0])
+            return redirect("sales:edit", pk=sale.pk)
+        payments = Payments(
+            prefix="payments",
+            initial=[{"payment_method": "CASH", "amount": sale.net_total}],
+        )
+        return render(
+            request,
+            "sales/finalize.html",
+            {
+                "sale": sale,
+                "preview": preview,
+                "formset": payments,
+                "expected_version": sale.version,
+                "request_id": uuid.uuid4(),
+            },
+        )
+
+    def post(self, request, pk):
+        sale = get_object_or_404(Sale, pk=pk)
+        if sale.status != Sale.Status.DRAFT:
+            messages.error(request, "Esta venda não está mais em rascunho.")
+            return redirect("sales:detail", pk=sale.pk)
+        formset = Payments(request.POST, prefix="payments")
+        context = {"sale": sale}
+        if not formset.is_valid():
+            context["error"] = "Revise os pagamentos informados."
+        else:
+            payments = [
+                {
+                    "payment_method": row["payment_method"],
+                    "amount": row["amount"],
+                    "notes": row.get("notes", ""),
+                }
+                for row in formset.cleaned_data
+                if row
+            ]
+            try:
+                expected_version = int(request.POST.get("expected_version") or 0)
+            except (TypeError, ValueError):
+                expected_version = 0
+            try:
+                result = services.finalize_sale(
+                    actor=request.user,
+                    request_id=request.POST.get("request_id") or uuid.uuid4(),
+                    sale_id=sale.pk,
+                    expected_version=expected_version,
+                    payments=payments,
+                    review_token=request.POST.get("review_token"),
+                )
+            except ValidationError as exc:
+                context["error"] = exc.messages[0]
+            else:
+                messages.success(request, "Venda concluída e estoque baixado.")
+                return redirect("sales:detail", pk=result.pk)
+        sale.refresh_from_db()
+        if sale.status != Sale.Status.DRAFT:
+            messages.error(request, "Esta venda foi alterada em outra sessão.")
+            return redirect("sales:detail", pk=sale.pk)
+        try:
+            context["preview"] = services.completion_preview(sale=sale, actor=request.user)
+        except ValidationError as exc:
+            messages.error(request, exc.messages[0])
+            return redirect("sales:edit", pk=sale.pk)
+        context["formset"] = formset
+        context["expected_version"] = sale.version
+        context["request_id"] = uuid.uuid4()
+        return render(request, "sales/finalize.html", context)
+
+
+class SaleDraftList(LoginRequiredMixin, ListView):
+    template_name = "sales/draft_list.html"
+    paginate_by = 25
+
+    def get_queryset(self):
+        return (
+            Sale.objects.filter(status=Sale.Status.DRAFT)
+            .annotate(reserved_units=Sum("reservations__quantity"))
+            .order_by("-updated_at", "-pk")
+        )
+
+
+class SaleHistory(LoginRequiredMixin, ListView):
+    template_name = "sales/history.html"
+    paginate_by = 25
+
+    def get_queryset(self):
+        queryset = Sale.objects.exclude(status=Sale.Status.DRAFT).select_related(
+            "created_by", "completed_by"
+        )
+        status = self.request.GET.get("status", Sale.Status.COMPLETED)
+        if status in (Sale.Status.COMPLETED, Sale.Status.DISCARDED):
+            queryset = queryset.filter(status=status)
+        query = self.request.GET.get("q", "").strip()
+        if query:
+            if query.isdecimal():
+                queryset = queryset.filter(sale_number=int(query))
+            else:
+                queryset = queryset.filter(customer_name__icontains=query)
+        for key, lookup in (("from", "sale_date__gte"), ("to", "sale_date__lte")):
+            value = self.request.GET.get(key)
+            if value:
+                try:
+                    queryset = queryset.filter(
+                        **{lookup: datetime.strptime(value, "%Y-%m-%d").date()}
+                    )
+                except ValueError:
+                    return queryset.none()
+        return queryset.order_by("-sale_date", "-pk")
+
+
+class SaleDetail(LoginRequiredMixin, DetailView):
+    queryset = Sale.objects.select_related("created_by", "completed_by")
+    template_name = "sales/detail.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["items"] = self.object.items.select_related("product").order_by("pk")
+        context["payments"] = self.object.payments.order_by("pk")
+        context["reservations"] = self.object.reservations.select_related("product").order_by(
+            "product_id"
+        )
+        return context
