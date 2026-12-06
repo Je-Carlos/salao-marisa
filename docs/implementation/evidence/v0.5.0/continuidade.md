@@ -21,7 +21,7 @@ custo vinculada a ator/valores/versão). Detalhes no roteiro da versão.
 - PostgreSQL 18.7: 241 testes não-E2E PASS; cobertura total 92,57%;
   sales/services 91%, inventory/services 92%, core 97%, audit/catalog 100%.
 - Gate: 40 PASS em 1,019 s. Ruff, Django, checkdeploy e migrations sem drift: PASS.
-- Chromium/Firefox: 86 E2E PASS. CI Ubuntu `762c250`: PASS em 10m10s, incluindo WebKit e smoke.
+- Chromium/Firefox: 86 E2E PASS. CI Ubuntu `cacbc11`: PASS em 9m59s, incluindo WebKit e smoke.
 - Build e smoke Compose: PASS, incluindo reserva/venda, privilégios e restore.
 - Evals: harness Codex **BLOCKED** por limite de uso; validação substituída pelo modelo atual com revisão de engenharia, QA de browser e 241 testes determinísticos. Sem pontuação de eval.
 

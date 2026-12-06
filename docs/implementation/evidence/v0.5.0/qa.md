@@ -48,14 +48,14 @@ novas linhas. O preço unitário é preenchido pelo cadastro ao escolher o produ
 e o subtotal da linha é calculado em tempo real. A quantidade de formulários
 iniciais caiu de quatro para um.
 
-Evidência: `new-sale-filled.jpg` no diretório de screenshots da execução.
+Evidência: `/tmp/opencode/marisa-v050/qa-reports/run-20261206T190832Z/screenshots/new-sale-filled.jpg`.
 Regressão: `test_new_sale_starts_with_one_item_and_product_prices` e E2E de venda.
 
 
 ## Limites
 
 - QA de browser usou Chromium headless; Firefox/WebKit, temas e seis resoluções
-  estão cobertos pelo Playwright e pela CI (`762c250`).
+  estão cobertos pelo Playwright e pela CI (`cacbc11`).
 - Sem Aside; o fallback headless da gstack foi usado.
 - Safari físico, iPhone real, acessibilidade manual e desempenho no hardware final
   continuam NOT_RUN na homologação.

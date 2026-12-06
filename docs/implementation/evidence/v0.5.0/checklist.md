@@ -13,7 +13,7 @@ Referências: [relatório](relatorio.md), [matriz](matriz-local.md), [auditoria]
 - [x] Ruff, Django/checkdeploy, drift, gate e cobertura.
 - [x] E2E local Chromium/Firefox; WebKit depende da CI.
 - [x] Validação pelo modelo atual (revisão + QA + 238 testes); harness Codex BLOCKED por limite, sem pontuação inventada.
-- [x] CI completa aprovada em `762c250`, incluindo WebKit e smoke Compose.
+- [x] CI completa aprovada em `cacbc11`, incluindo WebKit e smoke Compose.
 - [ ] Jean aprovou o gate e autorizou merge/tag.
 
 Pendências futuras não são PASS: cancelamentos/trocas, relatórios, Safari físico,
