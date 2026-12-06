@@ -14,6 +14,10 @@ divergente é rejeitado.
 | `adjust_stock` | `product_id`, `reason`, `quantity_delta` ou `value_delta`, custo sem saldo e origem opcionais | `StockMovement` |
 | `preview_correction` | `movement_id`, quantidade/valor/custo opcionais | prévia sem escrita, com `expected_version` |
 | `correct_movement` | `movement_id`, `expected_version`, `reason`, mesmos parâmetros revisados | `StockMovement` |
+| `outgoing_costs` | `quantities` produto→quantidade e saldos já bloqueados opcionais | valores apropriados sem escrita |
+| `sync_sale_reservations` | `sale`, quantidades por produto | reservas e `R` atualizados |
+| `release_sale_reservations` | `sale` | reservas liberadas |
+| `consume_sale_reservations` | `sale`, itens, ator e `request_id` | baixa física e movimentos `SALE` |
 
 `initialize_balance` é usado exclusivamente na criação transacional do produto.
 Ator e permissão de acesso são responsabilidade do chamador; a interface exige

@@ -142,7 +142,10 @@ def delete_product(*, actor, request_id, product_id):
             raise ValidationError(
                 "Produto com histórico ou reservas não pode ser excluído; inative-o."
             )
-        StockBalance.objects.select_for_update().get(product_id=product_id).delete()
+        balance = StockBalance.objects.select_for_update().get(product_id=product_id)
+        if balance.reserved_quantity:
+            raise ValidationError("Produto com reservas ativas não pode ser excluído; inative-o.")
+        balance.delete()
         pk, name = product.pk, product.name
         product.delete()
         record_event(

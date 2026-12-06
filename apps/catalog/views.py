@@ -135,7 +135,11 @@ class ProductUpdate(LoginRequiredMixin, UpdateView):
 
 class ProductStatus(LoginRequiredMixin, View):
     def post(self, request, pk):
-        active = request.POST.get("active") == "true"
+        raw = request.POST.get("active")
+        if raw not in ("true", "false"):
+            messages.error(request, "Ação de status inválida. Recarregue a página.")
+            return redirect("catalog:product_detail", pk=pk)
+        active = raw == "true"
         try:
             set_product_active(
                 actor=request.user,

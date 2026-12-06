@@ -58,6 +58,13 @@ def form_data(product, quantity=4, unit_price="30", request_id=None, **extra):
     return data
 
 
+def test_sale_item_form_has_unique_discount_labels():
+    from apps.sales.forms import SaleItemForm
+
+    labels = [label for _, label in SaleItemForm.base_fields["discount_type"].choices]
+    assert len(labels) == len(set(labels))
+
+
 def test_sales_pages_require_authentication(client):
     for name in ("create", "drafts", "history"):
         assert client.get(reverse(f"sales:{name}")).status_code == 302
@@ -92,6 +99,18 @@ def test_create_edit_and_discard_draft(sales_client):
     assert sale.status == Sale.Status.DISCARDED
     assert sale.items.count() == 1
     assert StockBalance.objects.get(pk=product.pk).reserved_quantity == 0
+
+
+def test_discard_requires_expected_version(sales_client):
+    client, actor, product = sales_client
+    client.post(reverse("sales:create"), form_data(product, 2))
+    sale = Sale.objects.get()
+    response = client.post(reverse("sales:discard", args=[sale.pk]), {})
+    assert response.status_code == 302
+    assert response.url == reverse("sales:edit", args=[sale.pk])
+    sale.refresh_from_db()
+    assert sale.status == Sale.Status.DRAFT
+    assert StockBalance.objects.get(pk=product.pk).reserved_quantity == 2
 
 
 def test_finalize_flow_posts_payment_and_moves_stock(sales_client):
@@ -268,4 +287,5 @@ def test_history_filters_and_status(sales_client):
     assert len(client.get(url, {"status": "all"}).context["object_list"]) == 2
     assert list(client.get(url, {"q": "Ana"}).context["object_list"]) == [first]
     assert list(client.get(url, {"q": str(first.sale_number)}).context["object_list"]) == [first]
+    assert list(client.get(url, {"status": "bogus"}).context["object_list"]) == [first]
     assert not client.get(url, {"from": "invalid"}).context["object_list"]

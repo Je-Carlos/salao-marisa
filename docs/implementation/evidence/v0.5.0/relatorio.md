@@ -23,7 +23,7 @@ mesmo commit; nenhuma duplicação em reenvio; nenhuma venda acima do livre.
 | Ruff | `ruff check .` e `ruff format --check .` | PASS |
 | Django | `check`, `makemigrations --check --dry-run`, produção `check --deploy` | PASS, sem drift |
 | Gate local | `pytest -m gate --no-cov -q` | 40 PASS em 1,019 s |
-| Regressão PostgreSQL 18.7 | `pytest -m "not e2e" --cov --cov-fail-under=80` | 234 PASS; cobertura 92,32% |
+| Regressão PostgreSQL 18.7 | `pytest -m "not e2e" --cov --cov-fail-under=80` | 237 PASS; cobertura 92,42% |
 | Serviços críticos | `coverage report` por `services.py` | core 97%; audit/catalog 100%; inventory 92%; sales 91% |
 | E2E local | Chromium e Firefox | 86 PASS; WebKit depende da CI Ubuntu |
 | Build/Compose | `docker compose build` e `./scripts/compose-smoke.sh` | PASS; venda/reserva preservadas após recriação e restore isolado |
@@ -55,7 +55,9 @@ Arquivos brutos: `/tmp/opencode/marisa-v050/` (`non-e2e.log`, `e2e.log`,
 
 [Achados e correções](auditoria.md): formulários dinâmicos, versão como texto,
 ordem de locks, token abaixo do custo, reconciliação de reservas e exclusão de
-produto. Nenhum teste foi enfraquecido.
+produto. Nenhum teste foi enfraquecido. [QA de browser](qa.md) e
+[revisão de engenharia](revisao-engenharia.md) registram os fluxos explorados e as
+correções de fronteira.
 
 Evals: 29 casos de vendas e snapshot `actual-sales` no Codex CLI local. A primeira
 tentativa foi interrompida pelo limite de uso do Codex; nenhum resultado foi

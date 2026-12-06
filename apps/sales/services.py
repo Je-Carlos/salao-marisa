@@ -15,15 +15,14 @@ from apps.core.services import execute_once
 from apps.inventory.costing import (
     MAX_COMMERCIAL,
     decimal_value,
-    outgoing_value,
     quantity_value,
     rounded,
 )
-from apps.inventory.models import StockBalance
 from apps.inventory.services import (
     consume_sale_reservations,
     lock_sale_reservations,
     lock_stock,
+    outgoing_costs,
     release_sale_reservations,
     sync_sale_reservations,
 )
@@ -344,20 +343,8 @@ def _review_payload(sale, item_rows, cost_total, actor_id):
 
 
 def _item_costs(items, balances=None):
-    if balances is None:
-        balances = {
-            balance.product_id: balance
-            for balance in StockBalance.objects.filter(
-                product_id__in=[item.product_id for item in items]
-            )
-        }
-    costs = []
-    for item in items:
-        balance = balances.get(item.product_id)
-        if balance is None:
-            raise ValidationError("Produto sem saldo cadastrado.")
-        costs.append(outgoing_value(balance.physical_quantity, balance.stock_value, item.quantity))
-    return costs
+    quantities = {item.product_id: item.quantity for item in items}
+    return outgoing_costs(quantities, balances)
 
 
 def completion_preview(*, sale, actor):
@@ -365,7 +352,7 @@ def completion_preview(*, sale, actor):
     if not items:
         raise ValidationError("A venda não possui itens.")
     costs = _item_costs(items)
-    cost_total = sum(costs, Decimal("0"))
+    cost_total = decimal_value(sum(costs, Decimal("0")), places=6)
     below_cost = any(cost > item.net_total for cost, item in zip(costs, items, strict=True)) or (
         cost_total > sale.net_total
     )
@@ -461,7 +448,7 @@ def finalize_sale(*, actor, request_id, sale_id, expected_version, payments, rev
         lock_sale_reservations(sale)
         balances = lock_stock({item.product_id for item in items})
         costs = _item_costs(items, balances)
-        cost_total = sum(costs, Decimal("0"))
+        cost_total = decimal_value(sum(costs, Decimal("0")), places=6)
         below_cost = (
             any(cost > item.net_total for cost, item in zip(costs, items, strict=True))
             or cost_total > sale.net_total

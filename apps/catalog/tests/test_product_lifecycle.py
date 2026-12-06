@@ -144,6 +144,17 @@ def test_delete_blocked_by_sale_history_and_movements(actor, category):
     assert Product.objects.filter(pk=product.pk).exists()
 
 
+def test_product_status_rejects_unknown_action(client, actor, category):
+    product = make_product(actor, category, name="Status inválido")
+    client.force_login(actor)
+    response = client.post(
+        reverse("catalog:product_status", args=[product.pk]), {"active": "bogus"}
+    )
+    assert response.status_code == 302
+    product.refresh_from_db()
+    assert product.is_active
+
+
 def test_replenishment_uses_available_and_skips_inactive(client, actor, category):
     client.force_login(actor)
     low = make_product(actor, category, name="Baixo", minimum=2, target=5)

@@ -51,7 +51,7 @@ class SaleItemForm(forms.Form):
     )
     discount_type = forms.ChoiceField(
         label="Desconto do item",
-        choices=[("", "Sem desconto"), *Sale.DiscountType.choices],
+        choices=[("", "---------"), *Sale.DiscountType.choices],
         required=False,
     )
     discount_input = forms.DecimalField(

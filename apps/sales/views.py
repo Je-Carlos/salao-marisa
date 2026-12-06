@@ -124,9 +124,10 @@ class SaleDiscard(LoginRequiredMixin, View):
     def post(self, request, pk):
         sale = get_object_or_404(Sale, pk=pk, status=Sale.Status.DRAFT)
         try:
-            expected_version = int(request.POST.get("expected_version") or sale.version)
+            expected_version = int(request.POST.get("expected_version", ""))
         except (TypeError, ValueError):
-            expected_version = None
+            messages.error(request, "Revisão do rascunho ausente. Recarregue a página.")
+            return redirect("sales:edit", pk=sale.pk)
         try:
             services.discard_draft(
                 actor=request.user,
@@ -238,6 +239,8 @@ class SaleHistory(LoginRequiredMixin, ListView):
             "created_by", "completed_by"
         )
         status = self.request.GET.get("status", Sale.Status.COMPLETED)
+        if status not in (Sale.Status.COMPLETED, Sale.Status.DISCARDED, "all"):
+            status = Sale.Status.COMPLETED
         if status in (Sale.Status.COMPLETED, Sale.Status.DISCARDED):
             queryset = queryset.filter(status=status)
         query = self.request.GET.get("q", "").strip()

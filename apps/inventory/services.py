@@ -53,6 +53,22 @@ def _balance(product_id):
     return StockBalance.objects.select_for_update().get(product_id=product_id)
 
 
+def outgoing_costs(quantities, balances=None):
+    """Value appropriated for each product quantity, without writing."""
+    if balances is None:
+        balances = {
+            balance.product_id: balance
+            for balance in StockBalance.objects.filter(product_id__in=sorted(quantities))
+        }
+    costs = []
+    for product_id, quantity in quantities.items():
+        balance = balances.get(product_id)
+        if balance is None:
+            raise ValidationError("Produto sem saldo cadastrado.")
+        costs.append(outgoing_value(balance.physical_quantity, balance.stock_value, quantity))
+    return costs
+
+
 def lock_stock(product_ids):
     """Lock all products, then all balances, in ascending id order."""
     ids = sorted(set(product_ids))
