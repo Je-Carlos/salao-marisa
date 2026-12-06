@@ -29,7 +29,7 @@ Revisão com o modelo atual, sem Codex. Não substitui revisão humana.
 | Soma de custo da venda podia exceder `NUMERIC(24,6)` | `decimal_value` no total de custo | Testes de custo/overflow |
 | Select de desconto tinha rótulo duplicado | Opção vazia "---------" | QA browser + teste de rótulos |
 | Finalização renderizava só duas linhas de pagamento, sem forma de adicionar combinação maior | Botão "Adicionar pagamento" e template dinâmico; teste com CASH+PIX | `test_finalize_accepts_combined_payments` |
-| E2E de edição lia o ORM antes do POST em URL igual | Espera navegação e mensagem | CI `cacbc11` |
+| E2E de edição lia o ORM antes do POST em URL igual | Espera navegação e mensagem | CI `eefdd7c` |
 
 ## Testes
 
@@ -37,7 +37,7 @@ Revisão com o modelo atual, sem Codex. Não substitui revisão humana.
   `inventory/services.py` 92%, `core` 97%, `audit/catalog` 100%.
 - Concorrência em PostgreSQL real: última unidade, duas correções, compra agrupada,
   devolução/correção, reenvio idempotente.
-- E2E: 86 PASS locais Chromium/Firefox; CI Ubuntu `cacbc11` PASS nos três engines,
+- E2E: 86 PASS locais Chromium/Firefox; CI Ubuntu `eefdd7c` PASS nos três engines,
   build, `check --deploy` e smoke Compose com venda/restore.
 - Evals: **BLOCKED** pelo limite de uso do Codex CLI; nenhum PASS inventado.
 

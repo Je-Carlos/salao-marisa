@@ -69,7 +69,7 @@ Regressão: teste de item inicial único, presença do botão e E2E de venda.
 ## Limites
 
 - QA de browser usou Chromium headless; Firefox/WebKit, temas e seis resoluções
-  estão cobertos pelo Playwright e pela CI (`cacbc11`).
+  estão cobertos pelo Playwright e pela CI (`eefdd7c`).
 - Sem Aside; o fallback headless da gstack foi usado.
 - Safari físico, iPhone real, acessibilidade manual e desempenho no hardware final
   continuam NOT_RUN na homologação.

@@ -28,7 +28,7 @@ mesmo commit; nenhuma duplicação em reenvio; nenhuma venda acima do livre.
 | E2E local | Chromium e Firefox | 86 PASS; WebKit depende da CI Ubuntu |
 | Build/Compose | `docker compose build` e `./scripts/compose-smoke.sh` | PASS; venda/reserva preservadas após recriação e restore isolado |
 | Evals | Codex `gpt-6.2-astra` | **BLOCKED** no harness por limite de uso; validação substituída pelo modelo atual (revisão + QA + 241 testes), sem pontuação de eval. `eval-results.json` |
-| CI Ubuntu | [Quality de cacbc11](https://github.com/Je-Carlos/salao-marisa/actions/runs/47689897084) | PASS completo em 9m59s: Ruff, migrations, 241 testes PostgreSQL, cobertura crítica, E2E Chromium/Firefox/WebKit, build, check --deploy e smoke Compose |
+| CI Ubuntu | [Quality de eefdd7c](https://github.com/Je-Carlos/salao-marisa/actions/runs/47693965064) | PASS completo em 10m29s: Ruff, migrations, 241 testes PostgreSQL, cobertura crítica, E2E Chromium/Firefox/WebKit, build, check --deploy e smoke Compose |
 
 Cobertura sobre `apps` com as exclusões do pyproject. Não foi reduzido limiar nem
 removido teste. E2E: 18 combinações por engine para vendas (3 temas x 6 resoluções),
