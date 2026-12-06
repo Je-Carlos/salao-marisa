@@ -12,7 +12,7 @@ Referências: [relatório](relatorio.md), [matriz](matriz-local.md), [auditoria]
 - [x] Testes de concorrência em PostgreSQL real, snapshots e alerta abaixo do custo.
 - [x] Ruff, Django/checkdeploy, drift, gate e cobertura.
 - [x] E2E local Chromium/Firefox; WebKit depende da CI.
-- [ ] Evals finais e serviço noturno com registro sanitizado.
+- [ ] Evals finais: **BLOCKED** pelo limite de uso do Codex CLI; repetir após reset.
 - [ ] CI Ubuntu completa, incluindo WebKit.
 - [ ] Jean aprovou o gate e autorizou merge/tag.
 

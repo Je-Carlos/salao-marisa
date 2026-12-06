@@ -71,7 +71,7 @@ def _discount(base, kind, value, label):
     if kind == "NONE":
         return Decimal("0.00")
     if kind == "FIXED":
-        amount = decimal_value(value, places=2)
+        amount = rounded(decimal_value(value, places=4), CENT)
     elif kind == "PERCENT":
         percent = decimal_value(value, places=4)
         if percent > 100:

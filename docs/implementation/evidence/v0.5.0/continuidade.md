@@ -23,7 +23,7 @@ custo vinculada a ator/valores/versão). Detalhes no roteiro da versão.
 - Gate: 40 PASS em 1,019 s. Ruff, Django, checkdeploy e migrations sem drift: PASS.
 - Chromium/Firefox: 86 E2E PASS. WebKit local indisponível no Fedora; CI Ubuntu pendente.
 - Build e smoke Compose: PASS, incluindo reserva/venda, privilégios e restore.
-- Evals: reteste pendente após limite de uso do Codex CLI; nenhum PASS inventado.
+- Evals: **BLOCKED** pelo limite de uso do Codex CLI; apenas dois casos executados, sem PASS final. Repetir após o reset, sem reduzir limiar.
 
 ## Próxima ação
 

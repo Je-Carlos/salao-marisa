@@ -1,0 +1,22 @@
+{
+  "status": "BLOCKED",
+  "model": "gpt-6.2-astra",
+  "runner": "Local Codex CLI 0.172.0",
+  "attempted_at": "2026-12-06T17:46:42Z",
+  "reason": "Codex CLI returned usage limit exceeded for every case after the first two. No verdict was produced for the remaining cases.",
+  "partial_results": [
+    {
+      "id": "sales-draft-reserves-wrong",
+      "expected": "FAIL",
+      "actual": "FAIL"
+    },
+    {
+      "id": "sales-edit-own-reservation",
+      "expected": "PASS",
+      "actual": "PASS"
+    }
+  ],
+  "cases_in_diff": 30,
+  "passed": false,
+  "next_action": "Run apps/sales/evals/cases.json and tools/evals/implementation.json again after the Codex quota resets; require >=90% agreement, zero critical false accepts and zero errors before promoting the candidate. Do not mark PASS without execution."
+}

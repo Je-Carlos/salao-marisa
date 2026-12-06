@@ -385,6 +385,20 @@ def test_catalog_price_change_requires_fresh_review(actor, product):
     assert item.unit_price == Decimal("30")
 
 
+def test_fixed_discount_rounds_to_cents(actor, product):
+    sale = draft(
+        actor,
+        product,
+        1,
+        unit_price=Decimal("10"),
+        discount_type="FIXED",
+        discount_input=Decimal("1.2345"),
+    )
+    item = sale.items.get()
+    assert item.discount_total == Decimal("1.23")
+    assert item.net_total == Decimal("8.77")
+
+
 def test_sale_total_overflow_rejected(actor, product):
     with pytest.raises(ValidationError):
         draft(actor, product, 2, unit_price=MAX_COMMERCIAL)

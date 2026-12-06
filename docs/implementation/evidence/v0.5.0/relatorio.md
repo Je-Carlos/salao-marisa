@@ -27,7 +27,7 @@ mesmo commit; nenhuma duplicação em reenvio; nenhuma venda acima do livre.
 | Serviços críticos | `coverage report` por `services.py` | core 97%; audit/catalog 100%; inventory 92%; sales 91% |
 | E2E local | Chromium e Firefox | 86 PASS; WebKit depende da CI Ubuntu |
 | Build/Compose | `docker compose build` e `./scripts/compose-smoke.sh` | PASS; venda/reserva preservadas após recriação e restore isolado |
-| Evals | Codex `gpt-6.2-astra` | Em execução/reteste; registrar em `eval-results.json` |
+| Evals | Codex `gpt-6.2-astra` | **BLOCKED** por limite de uso do Codex CLI após dois casos; nenhum PASS inventado. `eval-results.json` |
 | CI Ubuntu | Quality da branch | A preencher após push |
 
 Cobertura sobre `apps` com as exclusões do pyproject. Não foi reduzido limiar nem
