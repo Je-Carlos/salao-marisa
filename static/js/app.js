@@ -124,6 +124,36 @@
       });
     });
   });
+  document.querySelectorAll('[data-sidebar-toggle]').forEach(form => {
+    form.addEventListener('submit', async event => {
+      if (!window.fetch) return;
+      event.preventDefault();
+      const button = form.querySelector('button');
+      button.disabled = true;
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          credentials: 'same-origin',
+        });
+        if (!response.ok) throw new Error('sidebar toggle failed');
+        const data = await response.json();
+        const collapsed = Boolean(data.collapsed);
+        document.documentElement.dataset.sidebarCollapsed = collapsed ? 'true' : 'false';
+        button.setAttribute('aria-label', collapsed ? 'Expandir menu' : 'Recolher menu');
+        button.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
+        const label = form.querySelector('.sidebar-collapse-label');
+        if (label) label.textContent = collapsed ? 'Expandir' : 'Recolher';
+      } catch {
+        button.disabled = false;
+        form.submit();
+        return;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
   const enableForm = form => {
     form.removeAttribute('aria-busy');
     form.querySelectorAll('[data-submit-pending]').forEach(button => {

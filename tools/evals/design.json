@@ -55,5 +55,22 @@
       "templates/inventory/position.html",
       "templates/inventory/position_results.html"
     ]
+  },
+  {
+    "id": "design-sidebar-scroll-collapse",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Review the actual sidebar implementation. The sidebar must participate in the document flow on desktop and scroll with the page instead of staying sticky or fixed. It must provide a collapse/expand control at every viewport, including mobile offcanvas, with an accessible label and title, 84px compact state, icons and labels that remain understandable. The preference must persist per user through a POST-only endpoint with CSRF, preserve theme and density, reject external next URLs, return JSON for the fetch enhancement and still work as a full form POST without JavaScript. The current nav item must remain exactly one aria-current. Identify concrete violations only.",
+    "behavior": "The evaluator receives the actual shell, sidebar CSS, toggle JS, view, URLs, tests and design specification.",
+    "source_paths": [
+      "templates/layouts/app.html",
+      "static/css/app.css",
+      "static/js/app.js",
+      "apps/accounts/views.py",
+      "apps/accounts/urls.py",
+      "apps/accounts/tests/test_sidebar.py",
+      "tests/e2e/test_accounts_ui.py",
+      "DESIGN.md"
+    ]
   }
 ]

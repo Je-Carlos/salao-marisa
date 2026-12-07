@@ -176,7 +176,7 @@ def test_htmx_and_form_contracts_are_preserved():
 def test_design_eval_cases_reference_existing_safe_sources():
     cases = json.loads(read(ROOT / "tools" / "evals" / "design.json"))
     assert len(cases) >= 3
-    safe = {".py", ".sh", ".yaml", ".yml", ".css", ".html", ".md", ".json", ".txt"}
+    safe = {".py", ".sh", ".yaml", ".yml", ".css", ".js", ".html", ".md", ".json", ".txt"}
     for case in cases:
         assert case["expected"] == "PASS"
         assert case["critical"] is True
@@ -223,3 +223,19 @@ def test_stock_filter_pushes_url_and_reacts_to_select():
     position = read(TEMPLATES / "inventory" / "position.html")
     assert 'hx-push-url="true"' in position
     assert "change from:select" in position
+
+
+def test_sidebar_scrolls_in_flow_and_collapses_at_every_width():
+    css = read(CSS / "app.css")
+    sidebar_block = css.split(".sidebar {", 1)[1].split("}", 1)[0]
+    assert "position: relative" in sidebar_block
+    assert "position: sticky" not in sidebar_block
+    assert 'data-sidebar-collapsed="true"' in css
+    assert '[data-sidebar-collapsed="true"] .sidebar' in css
+    shell = read(TEMPLATES / "layouts" / "app.html")
+    assert "data-sidebar-toggle" in shell
+    assert "accounts:sidebar_toggle" in shell
+    views = read(ROOT / "apps" / "accounts" / "views.py")
+    assert "def toggle_sidebar" in views
+    assert "sidebar_collapsed" in views
+    assert "url_has_allowed_host_and_scheme" in views

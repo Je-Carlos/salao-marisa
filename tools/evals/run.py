@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 MODEL = "gpt-6.2-astra"
-SAFE_SUFFIXES = {".py", ".sh", ".yaml", ".yml", ".css", ".html", ".md", ".json", ".txt"}
+SAFE_SUFFIXES = {".py", ".sh", ".yaml", ".yml", ".css", ".js", ".html", ".md", ".json", ".txt"}
 SCHEMA = {
     "type": "object",
     "properties": {

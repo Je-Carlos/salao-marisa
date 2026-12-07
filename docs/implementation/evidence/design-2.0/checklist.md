@@ -27,6 +27,7 @@
 - [x] Venda em dois painéis, revisão com totais do servidor, cancelamento e troca revisados.
 - [x] Login, preferências e erros 403/404/500/bloqueio no shell editorial.
 - [x] Mobile 320/390: sem rolagem global, menu offcanvas, ações empilhadas, tabelas locais.
+- [x] Sidebar rola com a página no desktop e recolhe/expande em qualquer viewport, com preferência persistida.
 
 ## Critérios de aceitação relacionados
 
@@ -58,7 +59,7 @@
 ## Gate e evals
 
 - [x] Gate determinístico de design: 34 testes de tokens, contraste, fontes, logo, shell, gráficos e contratos.
-- [x] Gate completo: 76 PASS em 0,34 s.
+- [x] Gate completo: 77 PASS em 0,34 s.
 - [x] Casos de eval em `tools/evals/design.json` e allowlist de fontes ampliada com teste.
 - [x] Primeira rodada de eval independente executada; 4 achados corrigidos.
 - [ ] Segunda rodada de eval independente: BLOCKED por cota do Codex CLI.

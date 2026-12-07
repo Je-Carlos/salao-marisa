@@ -34,6 +34,7 @@ class EvalTests(unittest.TestCase):
 
     def test_source_suffixes_cover_design_assets_and_stay_local(self):
         self.assertIn(".css", runner.SAFE_SUFFIXES)
+        self.assertIn(".js", runner.SAFE_SUFFIXES)
         self.assertIn(".html", runner.SAFE_SUFFIXES)
         self.assertNotIn(".exe", runner.SAFE_SUFFIXES)
         self.assertNotIn(".env", runner.SAFE_SUFFIXES)

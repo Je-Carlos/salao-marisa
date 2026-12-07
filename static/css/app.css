@@ -161,15 +161,18 @@ summary:focus-visible,
 }
 
 .sidebar {
+  position: relative;
   display: flex;
   flex: 0 0 264px;
   flex-direction: column;
   width: 264px !important;
-  height: 100dvh;
+  min-height: 100dvh;
+  height: auto;
   padding: 14px 14px 10px;
   background: var(--menu) !important;
   color: var(--menu-ink) !important;
   border-right: 1px solid var(--on-dark-line);
+  transition: width 160ms ease, flex-basis 160ms ease, padding 160ms ease;
 }
 
 .sidebar .brand {
@@ -198,6 +201,46 @@ summary:focus-visible,
   font-weight: 700;
   letter-spacing: 0.18em;
   text-align: center;
+}
+
+.sidebar-collapse-form {
+  margin: 8px 0 0;
+}
+
+.sidebar-collapse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 10px;
+  color: var(--menu-muted);
+  background: transparent;
+  border: 1px solid var(--menu-line);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 700;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.sidebar-collapse:hover {
+  color: #fff;
+  background: var(--menu-hover);
+  border-color: #4a4a4a;
+}
+
+.sidebar-collapse svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sidebar-collapse .icon-expand {
+  display: none;
+}
+
+.sidebar-collapse-label {
+  white-space: nowrap;
 }
 
 .sidebar-shortcuts {
@@ -253,22 +296,7 @@ summary:focus-visible,
   margin: 4px -6px 0;
   padding: 0 6px 6px;
   overflow-x: hidden;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #4a4a4a transparent;
-}
-
-.sidebar-nav::-webkit-scrollbar {
-  width: 7px;
-}
-
-.sidebar-nav::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.sidebar-nav::-webkit-scrollbar-thumb {
-  background: #4a4a4a;
-  border-radius: 4px;
+  overflow-y: visible;
 }
 
 .sidebar .nav {
@@ -358,6 +386,57 @@ summary:focus-visible,
 .offcanvas-title {
   color: #fff;
   font-size: var(--text-sm);
+}
+
+[data-sidebar-collapsed="true"] .sidebar {
+  flex-basis: 84px;
+  width: 84px !important;
+  padding: 14px 10px 10px;
+}
+
+[data-sidebar-collapsed="true"] .sidebar .brand {
+  padding: 6px;
+}
+
+[data-sidebar-collapsed="true"] .sidebar .brand img {
+  max-width: 56px;
+}
+
+[data-sidebar-collapsed="true"] .brand-caption,
+[data-sidebar-collapsed="true"] .nav-section,
+[data-sidebar-collapsed="true"] .sidebar .nav-link span,
+[data-sidebar-collapsed="true"] .sidebar-shortcuts span,
+[data-sidebar-collapsed="true"] .sidebar-collapse-label,
+[data-sidebar-collapsed="true"] .offcanvas-title {
+  display: none;
+}
+
+[data-sidebar-collapsed="true"] .sidebar .nav-link,
+[data-sidebar-collapsed="true"] .sidebar-shortcuts .btn,
+[data-sidebar-collapsed="true"] .sidebar-collapse {
+  justify-content: center;
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+[data-sidebar-collapsed="true"] .sidebar-collapse .icon-collapse {
+  display: none;
+}
+
+[data-sidebar-collapsed="true"] .sidebar-collapse .icon-expand {
+  display: inline-flex;
+}
+
+[data-sidebar-collapsed="true"] .offcanvas-header {
+  justify-content: center;
+  padding: 10px;
+}
+
+[data-sidebar-collapsed="true"] .sidebar-nav {
+  margin-right: 0;
+  margin-left: 0;
+  padding-right: 0;
+  padding-left: 0;
 }
 
 .app-main {
@@ -1970,7 +2049,14 @@ textarea.form-control {
     left: 0;
     width: min(88vw, 320px) !important;
     height: 100dvh;
+    min-height: 0;
     padding: 16px 14px;
+  }
+
+  .sidebar-nav {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #4a4a4a transparent;
   }
 
   .menu-toggle {

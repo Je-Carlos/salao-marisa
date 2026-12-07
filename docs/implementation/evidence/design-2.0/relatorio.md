@@ -39,9 +39,9 @@ Resultado mensurável:
 | Formatação | `uv run ruff format --check .` | PASS, 249 arquivos |
 | Django | `uv run python manage.py check` | PASS |
 | Migrations | `uv run python manage.py makemigrations --check --dry-run` | PASS, sem drift |
-| Unidade/integração | `uv run pytest -m "not e2e" --no-cov` | 388 PASS; 1 falha ambiental explicada abaixo |
-| Gate | `env -u POSTGRES_MIGRATOR_PASSWORD uv run pytest -m gate --no-cov` | 76 PASS em 0,34 s |
-| E2E Chromium + Firefox | `uv run pytest -m e2e --browser chromium --browser firefox --no-cov` | 98 PASS (49 testes × 2 navegadores) |
+| Unidade/integração | `uv run pytest -m "not e2e" --no-cov` | 393 PASS; 1 falha ambiental explicada abaixo |
+| Gate | `env -u POSTGRES_MIGRATOR_PASSWORD uv run pytest -m gate --no-cov` | 77 PASS em 0,34 s |
+| E2E Chromium + Firefox | `uv run pytest -m e2e --browser chromium --browser firefox --no-cov` | 100 PASS (50 testes × 2 navegadores) |
 | E2E WebKit | `uv run pytest -m e2e --browser webkit --no-cov` | BLOCKED por dependências do host |
 | Eval de design | `uv run python tools/evals/run.py --cases tools/evals/design.json` | 1ª rodada: 4 FAIL, corrigidos; 2ª rodada: BLOCKED por cota |
 
@@ -57,6 +57,10 @@ A primeira rodada do avaliador local encontrou quatro problemas reais, todos cor
 4. filtro de posição sem `hx-push-url` e sem reação ao select.
 
 As correções têm testes determinísticos em `tests/gate/test_design_system.py` e teste e2e do filtro de posição. A segunda rodada não rodou porque o Codex CLI atingiu o limite de uso do modelo `gpt-6.2-astra`. O resultado da primeira rodada e o bloqueio da segunda estão em `eval-results-first-run.json` e `eval-results-rerun-blocked.json`. Não houve downgrade silencioso de modelo.
+
+## Ajuste pós-homologação: barra lateral
+
+A sidebar passou a rolar com a página em vez de ficar fixa e ganhou recolhimento persistente em desktop, tablet e celular. O endpoint POST `accounts:sidebar_toggle`, o fallback sem JavaScript, os testes de segurança e o teste e2e de rolagem/recolhimento estão em [ajuste-sidebar.md](ajuste-sidebar.md). Isso adiciona 5 testes de unidade/gate, 1 teste e2e por navegador e eleva o total para 393 testes não E2E, 100 E2E Chromium+Firefox e 77 no gate.
 
 ## Performance local
 

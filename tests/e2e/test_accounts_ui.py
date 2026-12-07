@@ -81,3 +81,52 @@ def test_320_reflow_skip_link_and_single_navigation(page, live_server, django_us
     region = page.locator(".table-responsive").first
     expect(region).to_have_attribute("tabindex", "0")
     expect(region).to_have_attribute("role", "region")
+
+
+@pytest.mark.e2e
+@pytest.mark.django_db(transaction=True)
+def test_sidebar_scrolls_with_page_and_collapses_on_any_viewport(
+    page, live_server, django_user_model
+):
+    django_user_model.objects.create_user(
+        username="browser-sidebar", password="a-browser-sidebar-password-938!"
+    )
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(f"{live_server.url}/login/")
+    page.get_by_label("Usuário", exact=True).fill("browser-sidebar")
+    page.get_by_label("Senha", exact=True).fill("a-browser-sidebar-password-938!")
+    page.get_by_role("button", name="Entrar", exact=True).click()
+    expect(page.get_by_role("heading", name="Dashboard", exact=True)).to_be_visible()
+
+    before = page.locator("#navigation").bounding_box()["y"]
+    page.evaluate("window.scrollTo(0, 420)")
+    page.wait_for_function("window.scrollY > 300")
+    after = page.locator("#navigation").bounding_box()["y"]
+    assert after < before
+    page.evaluate("window.scrollTo(0, 0)")
+
+    page.get_by_role("button", name="Recolher menu").click()
+    expect(page.locator("html")).to_have_attribute("data-sidebar-collapsed", "true")
+    expect(page.get_by_role("button", name="Expandir menu")).to_be_visible()
+    page.wait_for_function(
+        "document.getElementById('navigation').getBoundingClientRect().width < 100"
+    )
+    page.reload()
+    expect(page.locator("html")).to_have_attribute("data-sidebar-collapsed", "true")
+    page.get_by_role("button", name="Expandir menu").click()
+    expect(page.locator("html")).to_have_attribute("data-sidebar-collapsed", "false")
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{live_server.url}/")
+    page.get_by_role("button", name="Abrir menu").click()
+    expect(page.get_by_role("button", name="Recolher menu")).to_be_visible()
+    page.get_by_role("button", name="Recolher menu").click()
+    expect(page.locator("html")).to_have_attribute("data-sidebar-collapsed", "true")
+    page.wait_for_function(
+        "document.getElementById('navigation').getBoundingClientRect().width < 100"
+    )
+    page.get_by_role("button", name="Expandir menu").click()
+    expect(page.locator("html")).to_have_attribute("data-sidebar-collapsed", "false")
+    page.wait_for_function(
+        "document.getElementById('navigation').getBoundingClientRect().width > 200"
+    )

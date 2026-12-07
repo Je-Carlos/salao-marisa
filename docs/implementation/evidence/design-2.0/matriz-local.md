@@ -6,6 +6,7 @@
 
 | ID / rota | Tema | Viewports | Estados verificados | Evidência |
 |---|---|---|---|---|
+| Shell/sidebar | claro, escuro | 1440, 1024, 768, 390, 320 | rola com a página, recolhe/expande em qualquer viewport, preferência persistida, foco e títulos | [ajuste-sidebar.md](ajuste-sidebar.md), capturas `after-sidebar-*` |
 | UI-001 `/login/` | claro, escuro, automático | 1440, 1024, 768, 390, 320 | válido, inválido, foco, autocomplete, logo quadrado, assets locais | capturas `before-login`/`after-login`, e2e de contas |
 | UI-002 `/` dashboard | claro, escuro, automático | 1440, 1024, 768, 390, 320 | com dados, 17 indicadores, 8 gráficos, 8 tabelas de dados, período, estoque atual | capturas after, e2e de relatórios, perf local |
 | UI-003 `/produtos/` | claro, escuro | 1440, 1024, 768, 390, 320 | com produtos, busca HTMX, vazio, rolagem local | capturas after, e2e de catálogo |
@@ -70,9 +71,9 @@ As capturas completas (104 arquivos, 2 temas, 1440/1024/768/390) ficam fora do r
 | Formatação | `uv run ruff format --check .` | PASS |
 | Django check | `uv run python manage.py check` | PASS |
 | Sem drift de migration | `uv run python manage.py makemigrations --check --dry-run` | PASS, sem alterações |
-| Unidade/integração | `uv run pytest -m "not e2e"` | 388 PASS, 1 falha ambiental do teste do script de migration |
-| Gate limpo | `env -u POSTGRES_MIGRATOR_PASSWORD uv run pytest -m gate` | 76 PASS em 0,34 s |
-| E2E Chromium + Firefox | `uv run pytest -m e2e --browser chromium --browser firefox` | 98 PASS (49 testes × 2 navegadores) |
+| Unidade/integração | `uv run pytest -m "not e2e"` | 393 PASS, 1 falha ambiental do teste do script de migration |
+| Gate limpo | `env -u POSTGRES_MIGRATOR_PASSWORD uv run pytest -m gate` | 77 PASS em 0,34 s |
+| E2E Chromium + Firefox | `uv run pytest -m e2e --browser chromium --browser firefox` | 100 PASS (50 testes × 2 navegadores) |
 | E2E WebKit | `uv run pytest -m e2e --browser webkit` | BLOCKED: host sem `libicu74`, `libjpeg-turbo8`, `gstreamer1.0-libav` |
 | Eval de design, 1ª rodada | `uv run python tools/evals/run.py --cases tools/evals/design.json` | 4 FAIL; achados corrigidos |
 | Eval de design, 2ª rodada | idem | BLOCKED: cota do Codex CLI esgotada (`gpt-6.2-astra`) |

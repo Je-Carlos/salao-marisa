@@ -56,11 +56,12 @@ Os tokens vivem em `static/css/tokens.css` e `static/css/themes.css`. Os pares d
 
 ### Shell
 
-- Sidebar preta fixa de 264 px, recolhível para 84 px; offcanvas abaixo de 992 px. Área de navegação com rolagem independente.
+- Sidebar preta de 264 px que participa do fluxo da página e rola com o conteúdo, sem ficar fixa. Recolhível para 84 px em qualquer viewport; offcanvas abaixo de 992 px. No desktop a navegação não tem rolagem interna; no offcanvas ela rola dentro do painel.
+- Botão `Recolher`/`Expandir` no topo da barra, com preferência persistida no perfil e funcionamento em computador, tablet e celular. Quando recolhida, mantém ícones, rótulos acessíveis e títulos de ferramenta.
 - Marca em placa branca com o SVG original quadrado, legenda `GESTÃO DO SALÃO` e atalhos `Nova venda` e `Nova compra`.
 - Grupos: Início, Catálogo, Estoque, Vendas, Gestão. O item atual vem do servidor via `nav_active`, com um único `aria-current="page"`.
 - Header de 72 px com contexto da seção, data real do servidor e menu de conta acessível. Logout continua POST com CSRF.
-- Sem rodapé redundante: a marca no topo já identifica o sistema. A navegação usa a altura disponível e todos os grupos ficam visíveis em 1440×900; abaixo disso, a área rola de forma independente.
+- Sem rodapé redundante: a marca no topo já identifica o sistema. Em 1440×900 todos os grupos ficam visíveis; em alturas menores, a página rola e leva a barra junto.
 
 ### Botões
 

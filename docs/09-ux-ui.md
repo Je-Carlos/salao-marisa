@@ -28,7 +28,7 @@ Os componentes reutilizáveis de apresentação ficam em `templates/components/`
 
 ## Navegação
 
-Menu lateral desktop fixo/recolhível; offcanvas no iPhone. Seções: visão geral (Dashboard); catálogo (Produtos, Categorias, Fornecedores); estoque (Posição, Compras/Entradas, Saídas/Ajustes, Movimentações, Inventários, Reposição); vendas (Nova venda, Rascunhos, Histórico); gestão (Relatórios, Configurações, Auditoria/Backups); perfil/sair. Dashboard com atalhos nova venda e entrada, 17 indicadores, oito gráficos, nove filtros. Estoque atual separado do período comercial.
+Menu lateral participa do fluxo da página e rola com o conteúdo no desktop, sem ficar fixo; offcanvas no tablet/iPhone. Recolhível em qualquer dispositivo, com preferência persistida e item atual correto. Seções: visão geral (Dashboard); catálogo (Produtos, Categorias, Fornecedores); estoque (Posição, Compras/Entradas, Saídas/Ajustes, Movimentações, Inventários, Reposição); vendas (Nova venda, Rascunhos, Histórico); gestão (Relatórios, Configurações, Auditoria/Backups); perfil/sair. Dashboard com atalhos nova venda e entrada, 17 indicadores, oito gráficos, nove filtros. Estoque atual separado do período comercial.
 
 ## Mapa de telas (37 referências)
 
