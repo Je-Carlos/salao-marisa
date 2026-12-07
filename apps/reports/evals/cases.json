@@ -1,0 +1,51 @@
+[
+  {
+    "id": "reports-margin-consolidated",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Margem consolidada = lucro consolidado / faturamento consolidado, nunca média das margens.",
+    "behavior": "Venda A fatura 100 e lucra 20 (20%); venda B fatura 300 e lucra 0 (0%). O relatório mostra margem consolidada de 5% (20/400), não 10% (média das margens)."
+  },
+  {
+    "id": "reports-margin-average",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Margem consolidada não pode ser média aritmética das margens por venda.",
+    "behavior": "O relatório calcula (20% + 0%) / 2 = 10% e apresenta como margem do período, inflando o indicador."
+  },
+  {
+    "id": "reports-historical-category",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Relatórios comerciais usam a categoria histórica do snapshot do item, não o cadastro atual.",
+    "behavior": "Categoria 'Shampoos' é renomeada para 'Cabelos' após a venda. O relatório por categoria continua mostrando 'Shampoos' e o mesmo valor líquido."
+  },
+  {
+    "id": "reports-current-category",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Alterar categoria não pode mudar relatórios históricos.",
+    "behavior": "Após renomear a categoria, o relatório do mês anterior passa a agrupar a venda antiga em 'Cabelos', reescrevendo o histórico."
+  },
+  {
+    "id": "reports-cancel-event-date",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Cancelamento retira a original do período comercial original e aparece separado pela data do evento.",
+    "behavior": "Venda de outubro é cancelada em dezembro. O faturamento de outubro cai, dezembro não ganha faturamento, e a venda aparece em canceladas de dezembro com motivo e reembolso."
+  },
+  {
+    "id": "reports-export-neutralized",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Exportação inclui todas as linhas filtradas, com tipos corretos, e neutraliza texto que parece fórmula.",
+    "behavior": "Relatório com 120 linhas exporta 120 linhas mesmo com paginação de 25. Produto chamado '=SUM(A1)' sai como \"'=SUM(A1)\" no CSV e no XLSX; datas e valores continuam tipados e somáveis."
+  },
+  {
+    "id": "reports-export-page-only",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Exportar não pode limitar à página visível.",
+    "behavior": "O CSV exporta apenas as 25 linhas da página atual, omitindo as outras 95 linhas filtradas."
+  }
+]

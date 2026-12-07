@@ -68,3 +68,15 @@ Jean autorizou a implementação da v0.6.0 na branch `feature/v0.6.0-operacoes-a
 - Correções da revisão independente em 07/12/2026: unidade perdida continua cobrada na substituta e não gera reembolso automático; reembolso de cancelamento limitado ao valor retornado e à modalidade original; troca sem diferença rejeitada; item novo abaixo do custo exige confirmação; correção manual de movimento de venda bloqueada; cada contagem incrementa a versão da sessão; trigger só aceita INSERT de REFUND em venda concluída e exige decomposição para cancelar.
 
 Merge autorizado em 06/12/2026 e integrado na main em `060323a`; tag, produção e v0.7.0 seguem pendentes.
+
+## Decisões de execução de 07/12/2026 — v0.7.0
+
+Jean autorizou o planejamento e a implementação da v0.7.0 na branch `feature/v0.7.0-relatorios`.
+
+- Abordagem 1: app `reports` novo e somente leitura; nenhuma escrita em vendas ou estoque.
+- CSV UTF-8 com separador `;`. XLSX via OpenPyXL com datas e números tipados.
+- Produtos sem movimentação medidos em dias desde o último movimento, com presets 15/30/60/90/180 e padrão 30.
+- Dashboard passa a ser a rota `/`; estoque atual não sofre filtro temporal.
+- Sem entidade nova e sem migration de negócio; a fonte continua sendo models existentes.
+
+Merge, tag, produção e v0.8.0 dependem de autorização separada.

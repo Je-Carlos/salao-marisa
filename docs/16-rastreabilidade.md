@@ -107,3 +107,14 @@ Exemplo: DN-090 → RN-071/074/079 → US-032 → CA-023/026/028 → `test_draft
 | UI e browser | `apps/sales/tests/test_ui.py`, `apps/inventory/tests/test_ui.py`, `test_browser.py` |
 
 A matriz detalhada por CA fica em `docs/implementation/evidence/v0.6.0/matriz-local.md`. Testes de v0.1.0 a v0.6.0 estão implementados por módulo.
+
+## Evidência de testes v0.7.0
+
+| Histórias | Suíte |
+| --- | --- |
+| US-048–050 | `apps/reports/tests/test_reports.py`, `test_browser.py` |
+| US-051–052 | `apps/reports/tests/test_reports.py` |
+| US-053 | `apps/reports/tests/test_reports.py` |
+| US-054 | `apps/reports/tests/test_reports.py`, `test_browser.py` |
+
+A matriz detalhada por CA fica em `docs/implementation/evidence/v0.7.0/matriz-local.md`.

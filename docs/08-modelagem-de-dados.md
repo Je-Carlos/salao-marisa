@@ -504,3 +504,7 @@ Acrescenta cancelamento, troca e inventário. A fonte física são models e migr
 - `stock_movements` inclui `SALE_RETURN` (entrada positiva com item de venda) e `INVENTORY_ADJUSTMENT` (ajuste de contagem). O trigger permite apenas `COMPLETED -> CANCELLED` com totais financeiros inalterados e INSERT de `payment_events` em venda `COMPLETED`.
 - `inventory_sessions` guarda `IN_PROGRESS`, `COMPLETED` ou `CANCELLED`, escopo `FULL`/`SELECTED` e versão. `inventory_counts` é única por sessão/produto e registra `expected_physical`, `counted_physical`, `captured_version`, autor e momento.
 - A confirmação de inventário revalida a versão sob lock e aplica `INVENTORY_ADJUSTMENT` para cada divergência em uma transação; cancelar não movimenta saldo.
+
+## Leitura gerencial v0.7.0
+
+Não cria entidade nem migration. `apps/reports` consulta `sales`, `sale_items`, `sale_payments`, `payment_events`, `sale_cancellation_items`, `stock_balances`, `stock_movements`, `purchases`, `purchase_items`, `inventory_sessions` e `inventory_counts` em modo somente leitura. Categoria, produto, preço e custo históricos vêm dos snapshots de `sale_items`. Canceladas usam `cancelled_at`; válidas usam `sale_date`. Nenhum cálculo altera saldo, custo ou venda.

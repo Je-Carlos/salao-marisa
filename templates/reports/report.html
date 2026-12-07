@@ -1,0 +1,20 @@
+{% extends 'layouts/app.html' %}{% block content %}
+<h1>{{ title }}</h1>
+<p>{{ period_label }} · {{ start }} a {{ end }} · {{ row_count }} linha(s)</p>
+<form method="get" class="card p-3 mb-3">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-3"><label class="form-label" for="periodo">Período</label><select class="form-select" id="periodo" name="periodo">{% for value, label in period_choices %}<option value="{{ value }}" {% if value == period %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><label class="form-label" for="de">De</label><input class="form-control" type="date" id="de" name="de" value="{{ request.GET.de }}"></div>
+    <div class="col-md-3"><label class="form-label" for="ate">Até</label><input class="form-control" type="date" id="ate" name="ate" value="{{ request.GET.ate }}"></div>
+    {% if kind == 'parados' %}<div class="col-md-2"><label class="form-label" for="dias">Dias</label><select class="form-select" id="dias" name="dias"><option value="15" {% if days == '15' %}selected{% endif %}>15</option><option value="30" {% if days == '30' %}selected{% endif %}>30</option><option value="60" {% if days == '60' %}selected{% endif %}>60</option><option value="90" {% if days == '90' %}selected{% endif %}>90</option><option value="180" {% if days == '180' %}selected{% endif %}>180</option></select></div>{% endif %}
+    <div class="col-md-3"><button class="btn btn-primary" type="submit">Aplicar</button></div>
+  </div>
+</form>
+<div class="d-flex gap-2 mb-3"><a class="btn btn-outline-secondary" href="?{{ query }}&exportar=csv">Exportar CSV</a><a class="btn btn-outline-secondary" href="?{{ query }}&exportar=xlsx">Exportar XLSX</a></div>
+{% if rows %}
+<div class="table-responsive"><table class="table"><thead><tr>{% for key, label, kind in columns %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody>{% for row in rows %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% else %}
+<div class="alert alert-info" role="status">Nenhum dado para o período e filtros selecionados. Ajuste o período ou registre operações para este relatório.</div>
+{% endif %}
+<p><a class="btn btn-outline-secondary" href="{% url 'reports:center' %}">Voltar aos relatórios</a></p>
+{% endblock %}

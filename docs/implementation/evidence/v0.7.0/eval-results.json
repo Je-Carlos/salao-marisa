@@ -1,0 +1,18 @@
+{
+  "model": "gpt-6.2-astra",
+  "harness": "Codex CLI local; sem API hospedada",
+  "date": "2026-12-07",
+  "reports": {
+    "passed": true,
+    "accuracy": 1.0,
+    "cases": 7,
+    "critical_false_accepts": 0,
+    "errors": 0,
+    "expected_fail_detected": [
+      "reports-margin-average",
+      "reports-current-category",
+      "reports-export-page-only"
+    ]
+  },
+  "raw_directory": "/tmp/opencode/"
+}
