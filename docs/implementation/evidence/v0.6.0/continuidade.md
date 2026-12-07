@@ -33,5 +33,5 @@ US-040 a 047, autorizadas por Jean em 06/12/2026. Design em
 
 ## Próxima ação
 
-Corrigir achados de revisão, concluir E2E e evals, depois pedir autorização de Jean
-para merge. Tag, produção e v0.7.0 dependem de autorização separada.
+Merge autorizado por Jean e integrado na main em `060323a`; tag, produção e v0.7.0
+seguem pendentes de autorização separada.

@@ -15,7 +15,8 @@ Referências: [relatório](relatorio.md), [matriz](matriz-local.md), [revisão](
 - [ ] WebKit local: BLOCKED por dependências de sistema; CI executa WebKit.
 - [x] Evals: inventory 33/33; sales 28/29 na última execução completa, 0 erro e 0 falso aceite crítico; caso corrigido revalidado 1/1.
 - [ ] Reexecução final da suíte sales BLOCKED por limite de uso do Codex; registrar novo resultado quando o harness liberar.
-- [ ] Revisão humana e autorização de merge/tag.
+- [x] Jean autorizou o merge; integrado na main em `060323a`.
+- [ ] Tag de release autorizada separadamente.
 - [ ] CI completa e smoke Compose.
 
 Pendências futuras não são PASS: relatórios, homologação física, Safari real,

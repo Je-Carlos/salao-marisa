@@ -1,8 +1,9 @@
 # Entrega v0.6.0
 
 Data: 06/12/2026, America/Sao_Paulo. Executor: modelo LLM em uso na sessão.
-Base: tag `v0.5.0` (`2a4eb59`). Branch: `feature/v0.6.0-operacoes-avancadas`.
-Merge, tag, produção e v0.7.0 dependem de autorização separada.
+Base: tag `v0.5.0` (`2a4eb59`). Branch: `feature/v0.6.0-operacoes-avancadas`,
+mesclada na main em `060323a` por autorização de Jean. Tag, produção e v0.7.0
+dependem de autorização separada.
 
 ## Resultado
 
@@ -46,5 +47,6 @@ acessibilidade manual, VPN, backup externo, relatórios e produção permanecem 
 
 ## Recomendação
 
-APTO PARA REVISÃO HUMANA após E2E e evals registrados. Merge, tag e produção dependem
-de autorização de Jean.
+APTO PARA REVISÃO HUMANA após E2E e evals registrados.
+**Decisão de Jean:** merge autorizado em 06/12/2026; integrado na main em `060323a`.
+Tag, produção e v0.7.0 dependem de nova autorização.

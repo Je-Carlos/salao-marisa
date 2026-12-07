@@ -66,4 +66,4 @@ Jean autorizou a implementação da v0.6.0 na branch `feature/v0.6.0-operacoes-a
 - Inventário cria `InventorySession` e `InventoryCount`, recaptura versão a cada contagem, exige reconferência após movimento e bloqueia contagem menor que o reservado sem cancelar rascunhos.
 - Contagem positiva com físico zero exige ajuste de custo prévio; o inventário não inventa custo médio sem referência.
 
-Merge, tag, produção e v0.7.0 dependem de autorização separada.
+Merge, tag, produção e v0.7.0 dependem de autorização separada. Merge autorizado em 06/12/2026 e integrado na main em `060323a`; tag, produção e v0.7.0 seguem pendentes.

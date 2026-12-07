@@ -2,11 +2,12 @@
 
 ## [0.6.0] — 2026-12-06
 
-- Candidata em `feature/v0.6.0-operacoes-avancadas`; merge, tag e produção pendentes de autorização.
+- Aprovada por Jean em 06/12/2026, integrada na main pelo merge `060323a`; tag pendente de autorização separada, sem deploy de produção.
 - Cancelamento integral de venda concluída com decomposição retornado/mantido/perdido, custo histórico e reembolso ou justificativa.
 - Troca vinculada sem baixa duplicada: itens mantidos preservam custo, novos usam custo atual e só o complemento gera recebimento.
 - Inventário completo ou selecionado com versão capturada, reconferência, bloqueio de contagem menor que reservado e confirmação atômica.
 - UI de cancelamento, troca e inventário; histórico inclui vendas canceladas.
+- Validação local e evals aprovados; merge autorizado. Tag e deploy de produção pendentes.
 
 ## [0.5.0] — 2026-12-06
 
