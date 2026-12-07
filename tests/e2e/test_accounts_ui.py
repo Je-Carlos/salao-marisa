@@ -23,7 +23,7 @@ def test_login_preferences_offline_assets_and_responsive_layout(page, live_serve
     page.get_by_label("Usuário", exact=True).fill("browser-owner")
     page.get_by_label("Senha", exact=True).fill("a-browser-test-password-938!")
     page.get_by_role("button", name="Entrar", exact=True).click()
-    expect(page.get_by_role("heading", name="Tudo começa com organização.")).to_be_visible()
+    expect(page.get_by_role("heading", name="Dashboard", exact=True)).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     if width < 992:
         page.get_by_role("button", name="Abrir menu").click()

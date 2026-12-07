@@ -1,0 +1,49 @@
+{% extends 'layouts/app.html' %}{% load static %}{% block content %}
+<h1>Dashboard</h1>
+<p>{{ period_label }} · {{ start }} a {{ end }} · estoque atual independente do período</p>
+<form method="get" class="card p-3 mb-3">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-3"><label class="form-label" for="periodo">Período</label><select class="form-select" id="periodo" name="periodo">{% for value, label in period_choices %}<option value="{{ value }}" {% if value == period %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><label class="form-label" for="de">De</label><input class="form-control" type="date" id="de" name="de" value="{{ request.GET.de }}"></div>
+    <div class="col-md-3"><label class="form-label" for="ate">Até</label><input class="form-control" type="date" id="ate" name="ate" value="{{ request.GET.ate }}"></div>
+    <div class="col-md-3"><button class="btn btn-primary" type="submit">Aplicar</button></div>
+  </div>
+</form>
+<h2 class="h4">Estoque atual</h2>
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-4">
+  <div class="col"><a class="card h-100 p-3 text-decoration-none" href="{% url 'catalog:product_list' %}"><span class="text-secondary">Produtos ativos</span><strong class="fs-4">{{ stock.active_products }}</strong></a></div>
+  <div class="col"><a class="card h-100 p-3 text-decoration-none" href="{% url 'reports:stock' 'posicao' %}"><span class="text-secondary">Unidades em estoque</span><strong class="fs-4">{{ stock.physical_units }}</strong><small class="d-block">Reservado {{ stock.reserved_units }} · livre {{ stock.available_units }}</small></a></div>
+  <div class="col"><a class="card h-100 p-3 text-decoration-none" href="{% url 'reports:stock' 'baixo' %}"><span class="text-secondary">Estoque baixo</span><strong class="fs-4">{{ stock.low_stock }}</strong></a></div>
+  <div class="col"><a class="card h-100 p-3 text-decoration-none" href="{% url 'reports:stock' 'baixo' %}"><span class="text-secondary">Sem estoque disponível</span><strong class="fs-4">{{ stock.unavailable }}</strong><small class="d-block">Físico zerado {{ stock.unavailable_physical_zero }} · totalmente reservado {{ stock.unavailable_reserved }}</small></a></div>
+  <div class="col"><a class="card h-100 p-3 text-decoration-none" href="{% url 'reports:stock' 'posicao' %}"><span class="text-secondary">Valor de custo</span><strong class="fs-4">R$ {{ stock.stock_cost|floatformat:2 }}</strong></a></div>
+  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">Valor potencial de venda</span><strong class="fs-4">R$ {{ stock.potential_value|floatformat:2 }}</strong></div></div>
+  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">Lucro potencial</span><strong class="fs-4">R$ {{ stock.potential_profit|floatformat:2 }}</strong></div></div>
+</div>
+<h2 class="h4">Comercial no período</h2>
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-4">
+  <div class="col"><a class="card h-100 p-3 text-decoration-none" href="{% url 'reports:sales' 'detalhadas' %}?{{ request.GET.urlencode }}"><span class="text-secondary">Faturamento bruto</span><strong class="fs-4">R$ {{ sales.gross_revenue|floatformat:2 }}</strong></a></div>
+  <div class="col"><a class="card h-100 p-3 text-decoration-none" href="{% url 'reports:sales' 'detalhadas' %}?{{ request.GET.urlencode }}"><span class="text-secondary">Faturamento válido</span><strong class="fs-4">R$ {{ sales.net_revenue|floatformat:2 }}</strong></a></div>
+  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">Vendas válidas</span><strong class="fs-4">{{ sales.sales_count }}</strong></div></div>
+  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">Unidades vendidas</span><strong class="fs-4">{{ sales.units_sold }}</strong></div></div>
+  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">CMV</span><strong class="fs-4">R$ {{ sales.cmv|floatformat:2 }}</strong></div></div>
+  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">Lucro bruto</span><strong class="fs-4">R$ {{ sales.gross_profit|floatformat:2 }}</strong></div></div>
+  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">Margem bruta</span><strong class="fs-4">{% if sales.margin is not None %}{{ sales.margin|floatformat:2 }}%{% else %}Indisponível{% endif %}</strong></div></div>
+  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">Ticket médio</span><strong class="fs-4">{% if sales.average_ticket is not None %}R$ {{ sales.average_ticket|floatformat:2 }}{% else %}Indisponível{% endif %}</strong></div></div>
+  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">Descontos concedidos</span><strong class="fs-4">R$ {{ sales.discounts|floatformat:2 }}</strong></div></div>
+  <div class="col"><a class="card h-100 p-3 text-decoration-none" href="{% url 'reports:sales' 'canceladas' %}?{{ request.GET.urlencode }}"><span class="text-secondary">Vendas canceladas</span><strong class="fs-4">{{ sales.cancelled_count }}</strong></a></div>
+</div>
+<h2 class="h4">Gráficos</h2>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card p-3"><h3 class="h6">Evolução do faturamento</h3><canvas id="chart-revenue" height="220"></canvas></div></div>
+  <div class="col-lg-6"><div class="card p-3"><h3 class="h6">Evolução do lucro bruto</h3><canvas id="chart-profit" height="220"></canvas></div></div>
+  <div class="col-lg-6"><div class="card p-3"><h3 class="h6">Vendas por modalidade</h3><canvas id="chart-methods" height="220"></canvas></div></div>
+  <div class="col-lg-6"><div class="card p-3"><h3 class="h6">Produtos mais vendidos</h3><canvas id="chart-products" height="220"></canvas></div></div>
+  <div class="col-lg-6"><div class="card p-3"><h3 class="h6">Categorias mais vendidas</h3><canvas id="chart-categories" height="220"></canvas></div></div>
+  <div class="col-lg-6"><div class="card p-3"><h3 class="h6">Produtos mais lucrativos</h3><canvas id="chart-product-profit" height="220"></canvas></div></div>
+  <div class="col-lg-6"><div class="card p-3"><h3 class="h6">Valor de estoque por categoria</h3><canvas id="chart-stock-category" height="220"></canvas></div></div>
+  <div class="col-lg-6"><div class="card p-3"><h3 class="h6">Entradas e saídas</h3><canvas id="chart-flow" height="220"></canvas></div></div>
+</div>
+{{ charts|json_script:"charts-data" }}
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+{% endblock %}

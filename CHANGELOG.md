@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0] — 2026-12-07
+
+- Candidata em `feature/v0.7.0-relatorios`; merge, tag e produção pendentes de autorização.
+- App `reports` somente leitura com dashboard, central e 18 relatórios (10 estoque, 8 comercial).
+- 7 indicadores de estoque e 10 comerciais, 8 gráficos Chart.js local e 9 filtros de período.
+- Snapshot histórico para categoria, produto, preço e custo; cancelamento separado pela data do evento; margem consolidada.
+- Export CSV UTF-8 com `;` e XLSX OpenPyXL, todas as linhas filtradas e fórmulas neutralizadas.
+
 ## [0.6.0] — 2026-12-06
 
 - Aprovada por Jean em 06/12/2026, integrada na main pelo merge `060323a`; tag pendente de autorização separada, sem deploy de produção.
