@@ -117,6 +117,7 @@ class StockMovement(models.Model):
         INITIAL_BALANCE = "INITIAL_BALANCE", "Saldo inicial"
         PURCHASE = "PURCHASE", "Compra"
         SALE = "SALE", "Venda"
+        SALE_RETURN = "SALE_RETURN", "Retorno de venda"
         INTERNAL_USE = "INTERNAL_USE", "Consumo interno"
         LOSS = "LOSS", "Perda"
         DAMAGE = "DAMAGE", "Avaria"
@@ -124,6 +125,7 @@ class StockMovement(models.Model):
         SUPPLIER_RETURN = "SUPPLIER_RETURN", "Devolução ao fornecedor"
         OTHER_OUT = "OTHER_OUT", "Outra saída"
         ADJUSTMENT = "ADJUSTMENT", "Ajuste"
+        INVENTORY_ADJUSTMENT = "INVENTORY_ADJUSTMENT", "Ajuste de inventário"
         COST_ADJUSTMENT = "COST_ADJUSTMENT", "Ajuste de custo"
         REVERSAL = "REVERSAL", "Correção"
 
@@ -203,6 +205,7 @@ class StockMovement(models.Model):
                         "INITIAL_BALANCE",
                         "PURCHASE",
                         "SALE",
+                        "SALE_RETURN",
                         "INTERNAL_USE",
                         "LOSS",
                         "DAMAGE",
@@ -210,6 +213,7 @@ class StockMovement(models.Model):
                         "SUPPLIER_RETURN",
                         "OTHER_OUT",
                         "ADJUSTMENT",
+                        "INVENTORY_ADJUSTMENT",
                         "COST_ADJUSTMENT",
                         "REVERSAL",
                     ]
@@ -221,7 +225,7 @@ class StockMovement(models.Model):
             models.CheckConstraint(
                 condition=(
                     models.Q(
-                        movement_type__in=["INITIAL_BALANCE", "PURCHASE"],
+                        movement_type__in=["INITIAL_BALANCE", "PURCHASE", "SALE_RETURN"],
                         quantity_delta__gt=0,
                         value_delta__gte=0,
                     )
@@ -238,7 +242,14 @@ class StockMovement(models.Model):
                         quantity_delta__lt=0,
                         value_delta__lte=0,
                     )
-                    | models.Q(movement_type__in=["ADJUSTMENT", "COST_ADJUSTMENT", "REVERSAL"])
+                    | models.Q(
+                        movement_type__in=[
+                            "ADJUSTMENT",
+                            "INVENTORY_ADJUSTMENT",
+                            "COST_ADJUSTMENT",
+                            "REVERSAL",
+                        ]
+                    )
                 ),
                 name="movement_type_sign",
             ),
@@ -265,8 +276,109 @@ class StockMovement(models.Model):
                 condition=~models.Q(movement_type="SALE") | models.Q(sale_item__isnull=False),
                 name="movement_sale_origin",
             ),
+            models.CheckConstraint(
+                condition=~models.Q(movement_type="SALE_RETURN")
+                | models.Q(sale_item__isnull=False),
+                name="movement_sale_return_origin",
+            ),
         ]
         indexes = [
             models.Index(fields=["product", "-created_at"]),
             models.Index(fields=["movement_type", "-created_at"]),
+        ]
+
+
+class InventorySession(models.Model):
+    class Status(models.TextChoices):
+        IN_PROGRESS = "IN_PROGRESS", "Em contagem"
+        COMPLETED = "COMPLETED", "Confirmado"
+        CANCELLED = "CANCELLED", "Cancelado"
+
+    class Scope(models.TextChoices):
+        FULL = "FULL", "Completo"
+        SELECTED = "SELECTED", "Selecionado"
+
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.IN_PROGRESS)
+    scope = models.CharField(max_length=20, choices=Scope.choices, default=Scope.FULL)
+    notes = models.TextField(blank=True)
+    version = models.BigIntegerField(default=1)
+    created_by = models.ForeignKey(
+        "accounts.User", on_delete=models.PROTECT, related_name="inventory_sessions"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    completed_by = models.ForeignKey(
+        "accounts.User",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="completed_inventory_sessions",
+    )
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancelled_by = models.ForeignKey(
+        "accounts.User",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="cancelled_inventory_sessions",
+    )
+
+    class Meta:
+        db_table = "inventory_sessions"
+        ordering = ["-created_at", "-pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(version__gte=1), name="inventory_session_version_valid"
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(
+                        status="COMPLETED",
+                        completed_at__isnull=False,
+                        completed_by__isnull=False,
+                        cancelled_at__isnull=True,
+                        cancelled_by__isnull=True,
+                    )
+                    | models.Q(
+                        status="CANCELLED",
+                        cancelled_at__isnull=False,
+                        cancelled_by__isnull=False,
+                        completed_at__isnull=True,
+                        completed_by__isnull=True,
+                    )
+                    | models.Q(
+                        status="IN_PROGRESS",
+                        completed_at__isnull=True,
+                        completed_by__isnull=True,
+                        cancelled_at__isnull=True,
+                        cancelled_by__isnull=True,
+                    )
+                ),
+                name="inventory_status_consistent",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Inventário {self.pk}"
+
+
+class InventoryCount(models.Model):
+    session = models.ForeignKey(InventorySession, related_name="counts", on_delete=models.PROTECT)
+    product = models.ForeignKey(
+        "catalog.Product", related_name="inventory_counts", on_delete=models.PROTECT
+    )
+    expected_physical = models.PositiveIntegerField()
+    counted_physical = models.PositiveIntegerField()
+    captured_version = models.PositiveBigIntegerField()
+    counted_by = models.ForeignKey(
+        "accounts.User", on_delete=models.PROTECT, related_name="inventory_counts"
+    )
+    counted_at = models.DateTimeField(auto_now=True)
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        db_table = "inventory_counts"
+        ordering = ["product__name", "pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["session", "product"], name="inventory_count_unique"),
         ]

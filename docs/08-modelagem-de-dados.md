@@ -493,3 +493,14 @@ Acrescenta `sales`, `sale_items`, `sale_payments`, `payment_events`, `stock_rese
 - `sale_payments` registra a composição comercial; `payment_events` registra recebimento efetivo com data comercial e operação idempotente. A soma dos pagamentos deve igualar o total na conclusão.
 - Triggers PostgreSQL impedem alterar ou excluir venda concluída/descartada e seus itens, pagamentos e eventos. Rascunhos podem ser editados; descarte preserva o documento.
 - A reconciliação verifica também `R` contra a soma das reservas ativas, além de físico, valor, versão e cadeia de movimentos.
+
+## Incremento físico v0.6.0
+
+Acrescenta cancelamento, troca e inventário. A fonte física são models e migrations de `sales`/`inventory`.
+
+- `sales` ganha `cancelled_at`, `cancelled_by`, `cancellation_reason`, `refund_justification` e `replacement_of` (FK para a original cancelada). `sale_single_replacement` permite no máximo uma substituta por original.
+- `sale_cancellation_items` decompõe cada item em `returned_quantity`, `kept_quantity` e `lost_quantity`, com custos de seis casas. A soma de quantidade e custo é validada no serviço; o banco garante não negativos e ao menos uma quantidade.
+- `sale_payments.origin_payment` aponta para o pagamento reaproveitado de uma troca. `payment_events` registra REFUND na original e RECEIPT apenas do complemento na substituta.
+- `stock_movements` inclui `SALE_RETURN` (entrada positiva com item de venda) e `INVENTORY_ADJUSTMENT` (ajuste de contagem). O trigger permite apenas `COMPLETED -> CANCELLED` com totais financeiros inalterados e INSERT de `payment_events` em venda `COMPLETED`.
+- `inventory_sessions` guarda `IN_PROGRESS`, `COMPLETED` ou `CANCELLED`, escopo `FULL`/`SELECTED` e versão. `inventory_counts` é única por sessão/produto e registra `expected_physical`, `counted_physical`, `captured_version`, autor e momento.
+- A confirmação de inventário revalida a versão sob lock e aplica `INVENTORY_ADJUSTMENT` para cada divergência em uma transação; cancelar não movimenta saldo.

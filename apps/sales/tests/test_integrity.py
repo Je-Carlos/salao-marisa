@@ -155,7 +155,71 @@ def test_draft_can_be_edited_but_not_after_completion(actor, product):
         )
 
 
-def test_postgres_rejects_invalid_sale_totals_and_payments(actor, product):
+def test_cancel_transition_preserves_totals_and_allows_refund_event(completed, actor):
+    operation = completed.payment_events.get().operation
+    PaymentEvent.objects.create(
+        sale=completed,
+        event_type=PaymentEvent.Type.REFUND,
+        payment_method=SalePayment.Method.CASH,
+        amount=Decimal("10"),
+        effective_date=timezone.localdate(),
+        operation=operation,
+        created_by=actor,
+        notes="Reembolso parcial",
+    )
+    Sale.objects.filter(pk=completed.pk).update(
+        status=Sale.Status.CANCELLED,
+        cancelled_at=timezone.now(),
+        cancelled_by=actor,
+        cancellation_reason="Cliente desistiu",
+        version=completed.version + 1,
+    )
+    completed.refresh_from_db()
+    assert completed.status == Sale.Status.CANCELLED
+    assert completed.cancelled_by == actor
+    assert completed.payment_events.filter(event_type=PaymentEvent.Type.REFUND).count() == 1
+
+
+def test_cancel_transition_rejects_financial_changes(completed, actor):
+    with pytest.raises(DatabaseError, match="immutable"), transaction.atomic():
+        Sale.objects.filter(pk=completed.pk).update(
+            status=Sale.Status.CANCELLED,
+            net_total=Decimal("1.00"),
+            cancelled_at=timezone.now(),
+            cancelled_by=actor,
+            cancellation_reason="Tentativa",
+        )
+
+
+def test_cancelled_status_requires_actor_and_time(completed, actor):
+    with pytest.raises(IntegrityError, match="sale_status_consistent"), transaction.atomic():
+        Sale.objects.filter(pk=completed.pk).update(status=Sale.Status.CANCELLED)
+
+
+def test_replacement_link_is_unique(actor, product):
+    def new_draft():
+        return services.create_draft(
+            actor=actor,
+            request_id=uuid.uuid4(),
+            data={
+                "sale_date": timezone.localdate(),
+                "items": [
+                    {
+                        "product_id": product.pk,
+                        "quantity": 1,
+                        "unit_price": Decimal("30"),
+                        "discount_type": "NONE",
+                        "discount_input": 0,
+                    }
+                ],
+            },
+        )
+
+    original, first, second = new_draft(), new_draft(), new_draft()
+    Sale.objects.filter(pk=first.pk).update(replacement_of=original)
+    with pytest.raises(IntegrityError, match="sale_single_replacement"), transaction.atomic():
+        Sale.objects.filter(pk=second.pk).update(replacement_of=original)
+
     sale = services.create_draft(
         actor=actor,
         request_id=uuid.uuid4(),

@@ -22,7 +22,15 @@ from .costing import (
     rounded,
     validate_balance,
 )
-from .models import Purchase, PurchaseItem, StockBalance, StockMovement, StockReservation
+from .models import (
+    InventoryCount,
+    InventorySession,
+    Purchase,
+    PurchaseItem,
+    StockBalance,
+    StockMovement,
+    StockReservation,
+)
 
 OUT_TYPES = {"INTERNAL_USE", "LOSS", "DAMAGE", "GIFT", "SUPPLIER_RETURN", "OTHER_OUT"}
 
@@ -158,6 +166,62 @@ def consume_sale_reservations(*, sale, items, actor, request_id):
         )
     if StockReservation.objects.filter(sale=sale).exists():
         raise ValidationError("Existem reservas não consumidas nesta venda.")
+
+
+def return_sale_stock(*, sale, items, actor, request_id):
+    """Re-add eligible sale units at their historical cost. Never below zero."""
+    if not items:
+        return []
+    product_ids = sorted({item["product_id"] for item in items})
+    balances = lock_stock(product_ids)
+    movements = []
+    for item in items:
+        sale_item = item["sale_item"]
+        if sale_item.sale_id != sale.pk:
+            raise ValidationError("Item pertence a outra venda.")
+        quantity = quantity_value(item["quantity"])
+        value = decimal_value(item["value"])
+        movement = _movement(
+            balances[item["product_id"]],
+            actor,
+            request_id,
+            "SALE_RETURN",
+            quantity,
+            value,
+            reason=f"Cancelamento da venda {sale.sale_number}",
+            unit_cost=rounded(value / quantity),
+            sale_item=sale_item,
+        )
+        movements.append(movement)
+    return movements
+
+
+def consume_sale_stock(*, sale, items, actor, request_id):
+    """Write SALE movements for units leaving without a reservation (replacement)."""
+    if not items:
+        return []
+    product_ids = sorted({item["product_id"] for item in items})
+    balances = lock_stock(product_ids)
+    costs = []
+    for item in items:
+        sale_item = item["sale_item"]
+        if sale_item.sale_id != sale.pk:
+            raise ValidationError("Item pertence a outra venda.")
+        quantity = quantity_value(item["quantity"])
+        balance = balances[item["product_id"]]
+        value = outgoing_value(balance.physical_quantity, balance.stock_value, quantity)
+        _movement(
+            balance,
+            actor,
+            request_id,
+            "SALE",
+            -quantity,
+            -value,
+            unit_cost=rounded(value / quantity),
+            sale_item=sale_item,
+        )
+        costs.append(value)
+    return costs
 
 
 def _movement(
@@ -524,3 +588,245 @@ def correct_movement(
         )
 
     return _run(actor, request_id, "correct", payload, action)
+
+
+def start_inventory(*, actor, request_id, product_ids=None, notes=""):
+    payload = {
+        "product_ids": sorted(product_ids) if product_ids is not None else None,
+        "notes": notes,
+    }
+
+    def action():
+        if product_ids is None:
+            scope = InventorySession.Scope.FULL
+            ids = list(
+                StockBalance.objects.order_by("product_id").values_list("product_id", flat=True)
+            )
+        else:
+            scope = InventorySession.Scope.SELECTED
+            ids = sorted({int(pk) for pk in product_ids})
+            if not ids:
+                raise ValidationError("Selecione ao menos um produto.")
+        balances = {
+            balance.product_id: balance
+            for balance in StockBalance.objects.select_for_update()
+            .filter(product_id__in=ids)
+            .order_by("product_id")
+        }
+        if set(balances) != set(ids):
+            raise ValidationError("Produto sem saldo cadastrado.")
+        if not ids:
+            raise ValidationError("Nenhum saldo cadastrado para inventariar.")
+        session = InventorySession(scope=scope, notes=notes, created_by=actor)
+        session.full_clean()
+        session.save()
+        for product_id in ids:
+            balance = balances[product_id]
+            InventoryCount.objects.create(
+                session=session,
+                product_id=product_id,
+                expected_physical=balance.physical_quantity,
+                counted_physical=balance.physical_quantity,
+                captured_version=balance.stock_version,
+                counted_by=actor,
+            )
+        record_event(
+            actor=actor,
+            action="inventory.session_started",
+            entity_type="InventorySession",
+            entity_id=str(session.pk),
+            operation=OperationRequest.objects.get(pk=request_id),
+            after={"scope": scope, "products": len(ids)},
+        )
+        return session
+
+    return _run(actor, request_id, "inventory_start", payload, action, InventorySession)
+
+
+def record_count(*, actor, request_id, session_id, product_id, counted_physical, notes=""):
+    payload = {
+        "session_id": session_id,
+        "product_id": product_id,
+        "counted_physical": counted_physical,
+        "notes": notes,
+    }
+
+    def action():
+        session = InventorySession.objects.select_for_update().get(pk=session_id)
+        if session.status != InventorySession.Status.IN_PROGRESS:
+            raise ValidationError("O inventário não está em andamento.")
+        count = (
+            InventoryCount.objects.filter(session=session, product_id=product_id)
+            .select_related("product")
+            .first()
+        )
+        if count is None:
+            raise ValidationError("Produto não pertence a este inventário.")
+        quantity_value(counted_physical, allow_zero=True)
+        balance = StockBalance.objects.select_for_update().get(product_id=product_id)
+        count.expected_physical = balance.physical_quantity
+        count.counted_physical = counted_physical
+        count.captured_version = balance.stock_version
+        count.counted_by = actor
+        count.notes = notes
+        count.full_clean()
+        count.save()
+        record_event(
+            actor=actor,
+            action="inventory.count_recorded",
+            entity_type="InventoryCount",
+            entity_id=str(count.pk),
+            operation=OperationRequest.objects.get(pk=request_id),
+            after={
+                "session_id": session.pk,
+                "product_id": product_id,
+                "counted": counted_physical,
+                "version": balance.stock_version,
+            },
+        )
+        return count
+
+    return _run(actor, request_id, "inventory_count", payload, action, InventoryCount)
+
+
+def inventory_preview(*, session):
+    rows = []
+    for count in session.counts.select_related("product").order_by("product_id"):
+        balance = StockBalance.objects.get(product_id=count.product_id)
+        rows.append(
+            {
+                "count": count,
+                "product": count.product,
+                "expected_physical": balance.physical_quantity,
+                "counted_physical": count.counted_physical,
+                "difference": count.counted_physical - balance.physical_quantity,
+                "reserved_quantity": balance.reserved_quantity,
+                "stale": balance.stock_version != count.captured_version,
+                "reserved_conflict": count.counted_physical < balance.reserved_quantity,
+                "current_version": balance.stock_version,
+            }
+        )
+    return rows
+
+
+def confirm_inventory(*, actor, request_id, session_id, expected_version, reason):
+    payload = {
+        "session_id": session_id,
+        "expected_version": expected_version,
+        "reason": reason,
+    }
+
+    def action():
+        justification = _reason(reason)
+        session = InventorySession.objects.select_for_update().get(pk=session_id)
+        if session.status != InventorySession.Status.IN_PROGRESS:
+            raise ValidationError("O inventário não está em andamento.")
+        if session.version != expected_version:
+            raise ValidationError("Inventário alterado por outra sessão. Recarregue e revise.")
+        counts = list(session.counts.select_related("product").order_by("product_id"))
+        if not counts:
+            raise ValidationError("O inventário não possui contagens.")
+        balances = lock_stock({count.product_id for count in counts})
+        stale = [
+            count.product.name
+            for count in counts
+            if balances[count.product_id].stock_version != count.captured_version
+        ]
+        if stale:
+            raise ValidationError(
+                "Contagem desatualizada para: " + ", ".join(stale) + ". Reconte antes de confirmar."
+            )
+        conflicts = [
+            count.product.name
+            for count in counts
+            if count.counted_physical < balances[count.product_id].reserved_quantity
+        ]
+        if conflicts:
+            raise ValidationError(
+                "Contagem menor que o reservado para: "
+                + ", ".join(conflicts)
+                + ". Resolva os rascunhos antes de confirmar."
+            )
+        for count in counts:
+            balance = balances[count.product_id]
+            delta = count.counted_physical - balance.physical_quantity
+            if delta == 0:
+                continue
+            try:
+                value = _quantity_value(balance, delta, None)
+            except ValidationError:
+                raise ValidationError(
+                    f"{count.product.name} sem saldo físico exige ajuste de custo "
+                    "antes do inventário."
+                ) from None
+            _movement(
+                balance,
+                actor,
+                request_id,
+                "INVENTORY_ADJUSTMENT",
+                delta,
+                value,
+                reason=f"Inventário {session.pk}: {justification}",
+                unit_cost=rounded(abs(value) / abs(delta)),
+            )
+        session.status = InventorySession.Status.COMPLETED
+        session.completed_at = timezone.now()
+        session.completed_by = actor
+        session.version += 1
+        session.full_clean()
+        session.save()
+        record_event(
+            actor=actor,
+            action="inventory.session_confirmed",
+            entity_type="InventorySession",
+            entity_id=str(session.pk),
+            operation=OperationRequest.objects.get(pk=request_id),
+            before={"status": InventorySession.Status.IN_PROGRESS},
+            after={
+                "status": session.status,
+                "version": session.version,
+                "counts": len(counts),
+                "reason": justification,
+            },
+        )
+        return session
+
+    return _run(actor, request_id, "inventory_confirm", payload, action, InventorySession)
+
+
+def cancel_inventory(*, actor, request_id, session_id, expected_version, reason):
+    payload = {
+        "session_id": session_id,
+        "expected_version": expected_version,
+        "reason": reason,
+    }
+
+    def action():
+        justification = _reason(reason)
+        session = InventorySession.objects.select_for_update().get(pk=session_id)
+        if session.status != InventorySession.Status.IN_PROGRESS:
+            raise ValidationError("O inventário não está em andamento.")
+        if session.version != expected_version:
+            raise ValidationError("Inventário alterado por outra sessão. Recarregue e revise.")
+        session.status = InventorySession.Status.CANCELLED
+        session.cancelled_at = timezone.now()
+        session.cancelled_by = actor
+        session.version += 1
+        session.full_clean()
+        session.save()
+        record_event(
+            actor=actor,
+            action="inventory.session_cancelled",
+            entity_type="InventorySession",
+            entity_id=str(session.pk),
+            operation=OperationRequest.objects.get(pk=request_id),
+            before={"status": InventorySession.Status.IN_PROGRESS},
+            after={
+                "status": session.status,
+                "version": session.version,
+                "reason": justification,
+            },
+        )
+        return session
+
+    return _run(actor, request_id, "inventory_cancel", payload, action, InventorySession)

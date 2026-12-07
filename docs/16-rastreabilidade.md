@@ -95,4 +95,15 @@ Execução da v0.5.0 (US-020, US-029–039): [matriz local](implementation/evide
 | DN-064–080, 083, 102–103 | RNF-013–040 | US-001–006,061–073 |
 | UX revisada, temas aprovados | CA-055–076 (interface) | US-008–013,050,054 |
 
-Exemplo: DN-090 → RN-071/074/079 → US-032 → CA-023/026/028 → teste futuro `test_draft_reserves_stock` no módulo de estoque/vendas. Cada PR deve referenciar US e CA/RN relevantes. Testes não implementados ainda.
+Exemplo: DN-090 → RN-071/074/079 → US-032 → CA-023/026/028 → `test_draft_reserves_stock` no módulo de vendas/estoque. Cada PR referencia US e CA/RN relevantes.
+
+## Evidência de testes v0.6.0
+
+| Histórias | Suíte |
+| --- | --- |
+| US-040–042 | `apps/sales/tests/test_cancellation.py` |
+| US-043 | `apps/sales/tests/test_replacement.py` |
+| US-044–047 | `apps/inventory/tests/test_inventory.py` |
+| UI e browser | `apps/sales/tests/test_ui.py`, `apps/inventory/tests/test_ui.py`, `test_browser.py` |
+
+A matriz detalhada por CA fica em `docs/implementation/evidence/v0.6.0/matriz-local.md`. Testes de v0.1.0 a v0.6.0 estão implementados por módulo.

@@ -1,0 +1,9 @@
+{% extends 'layouts/app.html' %}{% block content %}
+<h1>Cancelar inventário #{{ session.pk }}</h1>
+<p>O cancelamento não altera o saldo físico nem os valores. As contagens permanecem no histórico.</p>
+<form method="post" class="card p-4">{% csrf_token %}
+<input type="hidden" name="expected_version" value="{{ session.version }}">
+{% include 'inventory/fields.html' with form=form %}
+<button class="btn btn-danger" type="submit">Cancelar inventário</button>
+<a class="btn btn-outline-secondary" href="{% url 'inventory:inventory_detail' session.pk %}">Voltar</a>
+</form>{% endblock %}

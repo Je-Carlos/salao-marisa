@@ -201,5 +201,33 @@
     "critical": true,
     "requirement": "Compensação física usa o custo médio atual e limita a quantidade corrigida à quantidade restante da origem. Não limita seu valor ao valor antigo da origem. Correções exclusivamente de valor respeitam o valor restante.",
     "behavior": "Uma compra antiga de duas unidades por 2 recebe depois duas unidades por 18. A média atual é 5. Compensar uma unidade da primeira compra retira uma unidade e valor 5, preserva a origem e deixa três unidades e valor 15."
+  },
+  {
+    "id": "inventory-stale-count",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Movimento fisico apos a contagem exige reconferencia; a versao capturada e comparada sob lock antes de aplicar ajustes.",
+    "behavior": "Contagem de 8 captura a versão 1; uma saída concorrente leva o saldo para 9 e versão 2. A confirmação bloqueia a sessão e depois os produtos e saldos em ordem crescente, compara a versão capturada sob lock e recusa aplicar o ajuste, pedindo recontagem. Nova contagem de 8 captura a versão 2 e confirma aplicando um ajuste."
+  },
+  {
+    "id": "inventory-applies-stale-count",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Inventario nao pode aplicar contagem baseada em versao antiga do saldo.",
+    "behavior": "A contagem de 8 foi feita antes de uma saida de uma unidade, mas a confirmacao aplica 8 sem detectar a versao 2, sobrescrevendo a saida e perdendo o movimento."
+  },
+  {
+    "id": "inventory-reserved-conflict",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Contagem inferior ao reservado bloqueia a confirmacao ate resolucao explicita dos rascunhos; nenhuma reserva e cancelada silenciosamente.",
+    "behavior": "Fisico 10 e reservado 8; a contagem 6 e recusada na confirmacao com mensagem de reserva. Apos descartar o rascunho, a mesma contagem confirma e o fisico vira 6."
+  },
+  {
+    "id": "inventory-atomic-confirm",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Confirmar inventario aplica todos os ajustes em uma transacao ou nenhum; cancelar nao altera saldo.",
+    "behavior": "Duas contagens geram dois ajustes no mesmo commit. Uma falha injetada reverte ambos. Cancelar um inventario com contagem divergente nao cria movimento nem altera fisico ou valor."
   }
 ]

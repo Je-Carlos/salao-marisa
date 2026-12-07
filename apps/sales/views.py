@@ -11,7 +11,17 @@ from django.views import View
 from django.views.generic import DetailView, ListView
 
 from . import services
-from .forms import Payments, SaleForm, SaleItems, sale_data
+from .forms import (
+    CancellationItems,
+    NewItems,
+    OptionalPayments,
+    Payments,
+    SaleForm,
+    SaleItems,
+    cancellation_rows,
+    payment_rows,
+    sale_data,
+)
 from .models import Sale
 
 
@@ -236,6 +246,157 @@ class SaleFinalize(LoginRequiredMixin, View):
         return render(request, "sales/finalize.html", context)
 
 
+class SaleReplacement(LoginRequiredMixin, View):
+    template_name = "sales/replacement.html"
+
+    def _sale(self, pk):
+        return get_object_or_404(Sale, pk=pk, status=Sale.Status.COMPLETED)
+
+    def _context(self, sale, formset, new_items, complement, **extra):
+        items = list(sale.items.order_by("pk"))
+        return {
+            "sale": sale,
+            "rows": list(zip(formset.forms, items, strict=False)),
+            "formset": formset,
+            "new_items": new_items,
+            "complement": complement,
+            "expected_version": sale.version,
+            "request_id": uuid.uuid4(),
+            **extra,
+        }
+
+    def get(self, request, pk):
+        sale = self._sale(pk)
+        initial = [
+            {"sale_item_id": item.pk, "returned_quantity": 0, "lost_quantity": 0}
+            for item in sale.items.order_by("pk")
+        ]
+        return render(
+            request,
+            self.template_name,
+            self._context(
+                sale,
+                CancellationItems(initial=initial, prefix="items"),
+                NewItems(prefix="new_items"),
+                OptionalPayments(prefix="complement"),
+            ),
+        )
+
+    def post(self, request, pk):
+        sale = self._sale(pk)
+        formset = CancellationItems(request.POST, prefix="items")
+        new_items = NewItems(request.POST, prefix="new_items")
+        complement = OptionalPayments(request.POST, prefix="complement")
+        context = self._context(
+            sale,
+            formset,
+            new_items,
+            complement,
+            error=None,
+            reason=request.POST.get("reason", ""),
+            refund_justification=request.POST.get("refund_justification", ""),
+            sale_date=request.POST.get("sale_date", ""),
+        )
+        if formset.is_valid() and new_items.is_valid() and complement.is_valid():
+            try:
+                replacement = services.create_replacement(
+                    actor=request.user,
+                    request_id=request.POST.get("request_id") or uuid.uuid4(),
+                    sale_id=sale.pk,
+                    expected_version=int(request.POST.get("expected_version") or 0),
+                    reason=request.POST.get("reason", ""),
+                    items=cancellation_rows(formset),
+                    new_items=[
+                        {
+                            "product_id": row["product"].pk,
+                            "quantity": row["quantity"],
+                            "unit_price": row["unit_price"],
+                        }
+                        for row in new_items.cleaned_data
+                        if row
+                    ],
+                    complement_payments=payment_rows(complement),
+                    refund_justification=request.POST.get("refund_justification", ""),
+                    sale_date=request.POST.get("sale_date") or None,
+                )
+            except (ValidationError, ValueError) as exc:
+                context["error"] = (
+                    exc.messages[0] if isinstance(exc, ValidationError) else "Revisão inválida."
+                )
+            else:
+                messages.success(request, "Troca registrada com venda substituta vinculada.")
+                return redirect("sales:detail", pk=replacement.pk)
+        return render(request, self.template_name, context)
+
+
+class SaleCancel(LoginRequiredMixin, View):
+    template_name = "sales/cancel.html"
+
+    def _sale(self, pk):
+        return get_object_or_404(Sale, pk=pk, status=Sale.Status.COMPLETED)
+
+    def _context(self, sale, formset, refunds, **extra):
+        items = list(sale.items.order_by("pk"))
+        return {
+            "sale": sale,
+            "rows": list(zip(formset.forms, items, strict=False)),
+            "formset": formset,
+            "refunds": refunds,
+            "expected_version": sale.version,
+            "request_id": uuid.uuid4(),
+            **extra,
+        }
+
+    def get(self, request, pk):
+        sale = self._sale(pk)
+        initial = [
+            {"sale_item_id": item.pk, "returned_quantity": item.quantity, "lost_quantity": 0}
+            for item in sale.items.order_by("pk")
+        ]
+        return render(
+            request,
+            self.template_name,
+            self._context(
+                sale,
+                CancellationItems(initial=initial, prefix="items"),
+                OptionalPayments(prefix="refunds"),
+            ),
+        )
+
+    def post(self, request, pk):
+        sale = self._sale(pk)
+        formset = CancellationItems(request.POST, prefix="items")
+        refunds = OptionalPayments(request.POST, prefix="refunds")
+        context = self._context(
+            sale,
+            formset,
+            refunds,
+            error=None,
+            reason=request.POST.get("reason", ""),
+            refund_justification=request.POST.get("refund_justification", ""),
+        )
+        if formset.is_valid() and refunds.is_valid():
+            try:
+                services.cancel_sale(
+                    actor=request.user,
+                    request_id=request.POST.get("request_id") or uuid.uuid4(),
+                    sale_id=sale.pk,
+                    expected_version=int(request.POST.get("expected_version") or 0),
+                    reason=request.POST.get("reason", ""),
+                    items=cancellation_rows(formset),
+                    refunds=payment_rows(refunds),
+                    refund_justification=request.POST.get("refund_justification", ""),
+                )
+            except (ValidationError, ValueError) as exc:
+                context["error"] = (
+                    exc.messages[0] if isinstance(exc, ValidationError) else "Revisão inválida."
+                )
+            else:
+                messages.success(request, "Venda cancelada; devoluções e reembolsos registrados.")
+                return redirect("sales:detail", pk=sale.pk)
+        return render(request, self.template_name, context)
+
+
 class SaleDraftList(LoginRequiredMixin, ListView):
     template_name = "sales/draft_list.html"
     paginate_by = 25
@@ -257,9 +418,10 @@ class SaleHistory(LoginRequiredMixin, ListView):
             "created_by", "completed_by"
         )
         status = self.request.GET.get("status", Sale.Status.COMPLETED)
-        if status not in (Sale.Status.COMPLETED, Sale.Status.DISCARDED, "all"):
+        allowed = (Sale.Status.COMPLETED, Sale.Status.CANCELLED, Sale.Status.DISCARDED)
+        if status not in (*allowed, "all"):
             status = Sale.Status.COMPLETED
-        if status in (Sale.Status.COMPLETED, Sale.Status.DISCARDED):
+        if status in allowed:
             queryset = queryset.filter(status=status)
         query = self.request.GET.get("q", "").strip()
         if query:
@@ -290,4 +452,8 @@ class SaleDetail(LoginRequiredMixin, DetailView):
         context["reservations"] = self.object.reservations.select_related("product").order_by(
             "product_id"
         )
+        context["cancellation_items"] = self.object.cancellation_items.select_related(
+            "sale_item"
+        ).order_by("pk")
+        context["replacement"] = self.object.replacements.first()
         return context

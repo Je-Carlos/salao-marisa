@@ -11,4 +11,6 @@ urlpatterns = [
     path("vendas/<int:pk>/editar/", views.SaleEdit.as_view(), name="edit"),
     path("vendas/<int:pk>/descartar/", views.SaleDiscard.as_view(), name="discard"),
     path("vendas/<int:pk>/finalizar/", views.SaleFinalize.as_view(), name="finalize"),
+    path("vendas/<int:pk>/cancelar/", views.SaleCancel.as_view(), name="cancel"),
+    path("vendas/<int:pk>/troca/", views.SaleReplacement.as_view(), name="replacement"),
 ]

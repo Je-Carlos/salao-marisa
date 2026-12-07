@@ -270,6 +270,141 @@ def test_below_cost_requires_fresh_review(sales_client):
     assert sale.below_cost_confirmed_by_id == actor.pk
 
 
+def completed_sale(actor, product, quantity=2, unit_price=Decimal("30")):
+    sale = services.create_draft(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        data={
+            "sale_date": timezone.localdate(),
+            "items": [
+                {
+                    "product_id": product.pk,
+                    "quantity": quantity,
+                    "unit_price": unit_price,
+                    "discount_type": "NONE",
+                    "discount_input": 0,
+                }
+            ],
+        },
+    )
+    preview = services.completion_preview(sale=sale, actor=actor)
+    return services.finalize_sale(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        sale_id=sale.pk,
+        expected_version=sale.version,
+        payments=[{"payment_method": "CASH", "amount": sale.net_total}],
+        review_token=preview["review_token"],
+    )
+
+
+def test_cancel_page_and_post(sales_client):
+    client, actor, product = sales_client
+    sale = completed_sale(actor, product, quantity=2)
+    item = sale.items.get()
+    url = reverse("sales:cancel", args=[sale.pk])
+    page = client.get(url)
+    assert page.status_code == 200
+    assert "Cancelar venda" in page.content.decode()
+    response = client.post(
+        url,
+        {
+            "request_id": str(uuid.uuid4()),
+            "expected_version": str(sale.version),
+            "items-TOTAL_FORMS": "1",
+            "items-INITIAL_FORMS": "1",
+            "items-0-sale_item_id": str(item.pk),
+            "items-0-returned_quantity": "2",
+            "items-0-lost_quantity": "0",
+            "reason": "Cliente desistiu",
+            "refund_justification": "Sem reembolso; cliente não pediu",
+            "refunds-TOTAL_FORMS": "1",
+            "refunds-INITIAL_FORMS": "0",
+            "refunds-0-payment_method": "",
+            "refunds-0-amount": "",
+        },
+    )
+    assert response.status_code == 302
+    sale.refresh_from_db()
+    assert sale.status == Sale.Status.CANCELLED
+    assert StockBalance.objects.get(pk=product.pk).physical_quantity == 10
+    detail = client.get(reverse("sales:detail", args=[sale.pk]))
+    assert "Decomposi" in detail.content.decode()
+
+
+def test_cancel_rejects_blank_reason_in_ui(sales_client):
+    client, actor, product = sales_client
+    sale = completed_sale(actor, product, quantity=1)
+    item = sale.items.get()
+    response = client.post(
+        reverse("sales:cancel", args=[sale.pk]),
+        {
+            "request_id": str(uuid.uuid4()),
+            "expected_version": str(sale.version),
+            "items-TOTAL_FORMS": "1",
+            "items-INITIAL_FORMS": "1",
+            "items-0-sale_item_id": str(item.pk),
+            "items-0-returned_quantity": "1",
+            "items-0-lost_quantity": "0",
+            "reason": "",
+            "refund_justification": "Sem reembolso",
+            "refunds-TOTAL_FORMS": "1",
+            "refunds-INITIAL_FORMS": "0",
+            "refunds-0-payment_method": "",
+            "refunds-0-amount": "",
+        },
+    )
+    assert response.status_code == 200
+    assert "motivo do cancelamento" in response.content.decode()
+    sale.refresh_from_db()
+    assert sale.status == Sale.Status.COMPLETED
+
+
+def test_replacement_page_and_post(sales_client):
+    client, actor, product = sales_client
+    sale = completed_sale(actor, product, quantity=2)
+    item = sale.items.get()
+    url = reverse("sales:replacement", args=[sale.pk])
+    page = client.get(url)
+    assert page.status_code == 200
+    assert "Registrar troca" in page.content.decode()
+    response = client.post(
+        url,
+        {
+            "request_id": str(uuid.uuid4()),
+            "expected_version": str(sale.version),
+            "sale_date": timezone.localdate().isoformat(),
+            "items-TOTAL_FORMS": "1",
+            "items-INITIAL_FORMS": "1",
+            "items-0-sale_item_id": str(item.pk),
+            "items-0-returned_quantity": "1",
+            "items-0-lost_quantity": "0",
+            "new_items-TOTAL_FORMS": "1",
+            "new_items-INITIAL_FORMS": "0",
+            "new_items-0-product": str(product.pk),
+            "new_items-0-quantity": "1",
+            "new_items-0-unit_price": "40.00",
+            "complement-TOTAL_FORMS": "1",
+            "complement-INITIAL_FORMS": "0",
+            "complement-0-payment_method": "CASH",
+            "complement-0-amount": "10.00",
+            "reason": "Acrescentou uma unidade",
+            "refund_justification": "",
+        },
+    )
+    assert response.status_code == 302
+    sale.refresh_from_db()
+    assert sale.status == Sale.Status.CANCELLED
+    replacement = Sale.objects.get(replacement_of=sale)
+    assert replacement.status == Sale.Status.COMPLETED
+    assert replacement.net_total == Decimal("70.00")
+    assert response.url == reverse("sales:detail", args=[replacement.pk])
+    original_page = client.get(reverse("sales:detail", args=[sale.pk]))
+    assert "Substituta vinculada" in original_page.content.decode()
+    replacement_page = client.get(reverse("sales:detail", args=[replacement.pk]))
+    assert "substitui a" in replacement_page.content.decode()
+
+
 def test_history_filters_and_status(sales_client):
     client, actor, product = sales_client
     first = services.create_draft(

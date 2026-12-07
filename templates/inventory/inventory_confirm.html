@@ -1,0 +1,13 @@
+{% extends 'layouts/app.html' %}{% block content %}
+<h1>Confirmar inventário #{{ session.pk }}</h1>
+<p>{{ session.get_scope_display }} · {{ session.counts.count }} itens · Versão {{ session.version }}</p>
+<div class="table-responsive"><table class="table"><thead><tr><th>Produto</th><th>Físico atual</th><th>Reservado</th><th>Contado</th><th>Diferença</th><th>Situação</th></tr></thead><tbody>
+{% for row in preview %}<tr><td>{{ row.product.name }}</td><td>{{ row.expected_physical }}</td><td>{{ row.reserved_quantity }}</td><td>{{ row.counted_physical }}</td><td>{{ row.difference }}</td><td>{% if row.stale %}<span class="text-danger">Recontar</span>{% elif row.reserved_conflict %}<span class="text-danger">Resolver reserva</span>{% else %}Pronto{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<form method="post" class="card p-4">{% csrf_token %}
+<input type="hidden" name="expected_version" value="{{ session.version }}">
+{% include 'inventory/fields.html' with form=form %}
+<p class="text-secondary">A confirmação aplica todos os ajustes em uma transação ou nenhum. O saldo físico passa a ser a contagem confirmada.</p>
+<button class="btn btn-primary" type="submit">Confirmar inventário</button>
+<a class="btn btn-outline-secondary" href="{% url 'inventory:inventory_detail' session.pk %}">Voltar</a>
+</form>{% endblock %}

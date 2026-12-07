@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, time, timedelta
 from decimal import Decimal
 
@@ -18,11 +19,15 @@ from .forms import (
     AdjustmentForm,
     CorrectionForm,
     InitialForm,
+    InventoryCountForm,
+    InventoryReasonForm,
+    InventoryStartForm,
     PurchaseForm,
     PurchaseLines,
     StockOutForm,
+    inventory_start_data,
 )
-from .models import Purchase, StockBalance, StockMovement
+from .models import InventorySession, Purchase, StockBalance, StockMovement
 
 
 class FilteredList(LoginRequiredMixin, ListView):
@@ -325,3 +330,167 @@ class Correction(LoginRequiredMixin, View):
                     else "Conflito no estoque. Faça nova revisão.",
                 )
         return render(request, "inventory/correction.html", context)
+
+
+class InventoryList(FilteredList):
+    template_name = "inventory/inventory_list.html"
+    paginate_by = 25
+
+    def get_queryset(self):
+        queryset = InventorySession.objects.select_related(
+            "created_by", "completed_by", "cancelled_by"
+        )
+        status = self.request.GET.get("status", "")
+        if status in InventorySession.Status.values:
+            queryset = queryset.filter(status=status)
+        return queryset.order_by("-created_at", "-pk")
+
+
+class InventoryStart(LoginRequiredMixin, View):
+    def get(self, request):
+        return render(request, "inventory/inventory_start.html", {"form": InventoryStartForm()})
+
+    def post(self, request):
+        form = InventoryStartForm(request.POST)
+        if form.is_valid():
+            try:
+                session = services.start_inventory(
+                    actor=request.user,
+                    request_id=form.cleaned_data["request_id"],
+                    **inventory_start_data(form),
+                )
+            except (ValidationError, IntegrityError) as exc:
+                form.add_error(
+                    None,
+                    exc.messages
+                    if isinstance(exc, ValidationError)
+                    else "O inventário conflita com outra operação.",
+                )
+            else:
+                messages.success(request, "Inventário iniciado. Registre as contagens.")
+                return redirect("inventory:inventory_detail", pk=session.pk)
+        return render(request, "inventory/inventory_start.html", {"form": form})
+
+
+class InventoryDetail(LoginRequiredMixin, DetailView):
+    model = InventorySession
+    template_name = "inventory/inventory_detail.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["preview"] = (
+            services.inventory_preview(session=self.object)
+            if self.object.status == InventorySession.Status.IN_PROGRESS
+            else None
+        )
+        if context["preview"]:
+            for row in context["preview"]:
+                row["request_id"] = uuid.uuid4()
+        context["count_form"] = InventoryCountForm()
+        return context
+
+
+class InventoryCount(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        session = get_object_or_404(InventorySession, pk=pk)
+        form = InventoryCountForm(request.POST)
+        if form.is_valid():
+            try:
+                services.record_count(
+                    actor=request.user,
+                    request_id=form.cleaned_data["request_id"],
+                    session_id=session.pk,
+                    product_id=int(request.POST.get("product_id", 0)),
+                    counted_physical=form.cleaned_data["counted_physical"],
+                    notes=form.cleaned_data.get("notes", ""),
+                )
+            except (ValidationError, ValueError) as exc:
+                messages.error(
+                    request,
+                    exc.messages[0] if isinstance(exc, ValidationError) else "Contagem inválida.",
+                )
+            else:
+                messages.success(request, "Contagem registrada.")
+        else:
+            messages.error(request, "Revise a contagem informada.")
+        return redirect("inventory:inventory_detail", pk=session.pk)
+
+
+class InventoryConfirm(LoginRequiredMixin, View):
+    def get(self, request, pk):
+        session = get_object_or_404(InventorySession, pk=pk)
+        return render(
+            request,
+            "inventory/inventory_confirm.html",
+            {
+                "session": session,
+                "preview": services.inventory_preview(session=session),
+                "form": InventoryReasonForm(),
+            },
+        )
+
+    def post(self, request, pk):
+        session = get_object_or_404(InventorySession, pk=pk)
+        form = InventoryReasonForm(request.POST)
+        if form.is_valid():
+            try:
+                services.confirm_inventory(
+                    actor=request.user,
+                    request_id=form.cleaned_data["request_id"],
+                    session_id=session.pk,
+                    expected_version=int(request.POST.get("expected_version") or 0),
+                    reason=form.cleaned_data["reason"],
+                )
+            except (ValidationError, ValueError) as exc:
+                form.add_error(
+                    None,
+                    exc.messages[0] if isinstance(exc, ValidationError) else "Revisão inválida.",
+                )
+            else:
+                messages.success(request, "Inventário confirmado; ajustes aplicados.")
+                return redirect("inventory:inventory_detail", pk=session.pk)
+        return render(
+            request,
+            "inventory/inventory_confirm.html",
+            {
+                "session": session,
+                "preview": services.inventory_preview(session=session),
+                "form": form,
+            },
+        )
+
+
+class InventoryCancel(LoginRequiredMixin, View):
+    def get(self, request, pk):
+        session = get_object_or_404(InventorySession, pk=pk)
+        return render(
+            request,
+            "inventory/inventory_cancel.html",
+            {"session": session, "form": InventoryReasonForm()},
+        )
+
+    def post(self, request, pk):
+        session = get_object_or_404(InventorySession, pk=pk)
+        form = InventoryReasonForm(request.POST)
+        if form.is_valid():
+            try:
+                services.cancel_inventory(
+                    actor=request.user,
+                    request_id=form.cleaned_data["request_id"],
+                    session_id=session.pk,
+                    expected_version=int(request.POST.get("expected_version") or 0),
+                    reason=form.cleaned_data["reason"],
+                )
+            except (ValidationError, ValueError) as exc:
+                form.add_error(
+                    None,
+                    exc.messages[0] if isinstance(exc, ValidationError) else "Revisão inválida.",
+                )
+            else:
+                messages.success(request, "Inventário cancelado sem alterar o saldo.")
+                return redirect("inventory:inventory_detail", pk=session.pk)
+        return render(
+            request,
+            "inventory/inventory_cancel.html",
+            {"session": session, "form": form},
+        )

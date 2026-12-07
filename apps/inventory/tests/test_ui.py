@@ -11,7 +11,8 @@ from django.utils import timezone
 from apps.catalog.models import Category
 from apps.catalog.services import create_product
 from apps.inventory import services
-from apps.inventory.models import StockBalance, StockMovement
+from apps.inventory.models import InventorySession, StockBalance, StockMovement
+from apps.inventory.services import register_purchase
 
 pytestmark = pytest.mark.django_db
 
@@ -44,8 +45,75 @@ def test_stock_pages_require_authentication(client):
         "stock_out",
         "adjust",
         "initial",
+        "inventory_list",
+        "inventory_start",
     ):
         assert client.get(reverse(f"inventory:{name}")).status_code == 302
+
+
+def test_inventory_start_count_and_confirm(inventory_client):
+    client, actor, product = inventory_client
+    register_purchase(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        data={"items": [{"product_id": product.pk, "quantity": 10, "unit_cost": Decimal("20")}]},
+    )
+    start_url = reverse("inventory:inventory_start")
+    assert client.get(start_url).status_code == 200
+    response = client.post(
+        start_url,
+        {"request_id": str(uuid.uuid4()), "scope": "FULL", "notes": "Mensal"},
+    )
+    assert response.status_code == 302
+    session = InventorySession.objects.get()
+    detail = client.get(response.url)
+    assert product.name in detail.content.decode()
+    response = client.post(
+        reverse("inventory:inventory_count", args=[session.pk]),
+        {
+            "request_id": str(uuid.uuid4()),
+            "product_id": str(product.pk),
+            "counted_physical": "8",
+        },
+    )
+    assert response.status_code == 302
+    confirm_url = reverse("inventory:inventory_confirm", args=[session.pk])
+    page = client.get(confirm_url)
+    assert "-2" in page.content.decode()
+    response = client.post(
+        confirm_url,
+        {
+            "request_id": str(uuid.uuid4()),
+            "expected_version": str(session.version),
+            "reason": "Contagem mensal",
+        },
+    )
+    assert response.status_code == 302
+    session.refresh_from_db()
+    assert session.status == InventorySession.Status.COMPLETED
+    assert StockBalance.objects.get(pk=product.pk).physical_quantity == 8
+    assert StockMovement.objects.filter(movement_type="INVENTORY_ADJUSTMENT").count() == 1
+
+
+def test_inventory_cancel_page_keeps_stock(inventory_client):
+    client, actor, product = inventory_client
+    session = services.start_inventory(
+        actor=actor, request_id=uuid.uuid4(), product_ids=[product.pk]
+    )
+    url = reverse("inventory:inventory_cancel", args=[session.pk])
+    assert client.get(url).status_code == 200
+    response = client.post(
+        url,
+        {
+            "request_id": str(uuid.uuid4()),
+            "expected_version": str(session.version),
+            "reason": "Interrompido",
+        },
+    )
+    assert response.status_code == 302
+    session.refresh_from_db()
+    assert session.status == InventorySession.Status.CANCELLED
+    assert StockBalance.objects.get(pk=product.pk).physical_quantity == 0
 
 
 def test_purchase_review_then_commit(inventory_client):

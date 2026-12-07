@@ -255,6 +255,7 @@ def test_postgres_balance_checks_bypass_model_validation(actor, products, change
         ),
         ({"movement_type": "COST_ADJUSTMENT"}, "movement_nonzero_delta"),
         ({"movement_type": "LOSS"}, "movement_type_sign"),
+        ({"movement_type": "SALE_RETURN", "sale_item_id": None}, "movement_sale_return_origin"),
         ({"purchase_item_id": None}, "movement_purchase_origin"),
     ],
 )
@@ -284,6 +285,27 @@ def test_postgres_purchase_item_checks(actor, products, changes):
     values.update(changes)
     with pytest.raises(IntegrityError), transaction.atomic():
         PurchaseItem.objects.create(**values)
+
+
+def test_sale_return_movement_requires_sale_item_origin(actor, products):
+    document = purchase(actor, products[0])
+    balance = StockBalance.objects.get(pk=products[0].pk)
+    movement = StockMovement(
+        product_id=products[0].pk,
+        movement_type="SALE_RETURN",
+        quantity_delta=1,
+        quantity_before=balance.physical_quantity,
+        quantity_after=balance.physical_quantity + 1,
+        unit_cost=Decimal("1"),
+        value_delta=Decimal("1"),
+        value_before=balance.stock_value,
+        value_after=balance.stock_value + 1,
+        stock_version=balance.stock_version + 1,
+        operation=document.operation,
+        created_by=actor,
+    )
+    with pytest.raises(ValidationError, match="movement_sale_return_origin"):
+        movement.full_clean()
 
 
 @pytest.mark.parametrize(

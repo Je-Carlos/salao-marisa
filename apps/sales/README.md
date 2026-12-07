@@ -1,10 +1,10 @@
-# Vendas v0.5.0
+# Vendas v0.6.0
 
-Limite de escrita: `services.py`. Vendas usam serviços de estoque para reservar e
-baixar; nunca alteram `StockBalance` diretamente. Toda escrita recebe `actor` e
-`request_id` (UUID), registra auditoria e compartilha transação com a idempotência.
-Mesmo UUID/ator/conteúdo retorna o resultado original; conteúdo divergente é
-rejeitado.
+Limite de escrita: `services.py`. Vendas usam serviços de estoque para reservar,
+retornar e baixar; nunca alteram `StockBalance` diretamente. Toda escrita recebe
+`actor` e `request_id` (UUID), registra auditoria e compartilha transação com a
+idempotência. Mesmo UUID/ator/conteúdo retorna o resultado original; conteúdo
+divergente é rejeitado.
 
 | Serviço | Entrada | Resultado |
 | --- | --- | --- |
@@ -13,6 +13,8 @@ rejeitado.
 | `discard_draft` | `sale_id`, `expected_version` | `Sale` DISCARDED sem reservas |
 | `completion_preview` | `sale`, `actor` | prévia de custos, alerta e token assinado |
 | `finalize_sale` | `sale_id`, `expected_version`, pagamentos, token | `Sale` COMPLETED |
+| `cancel_sale` | `sale_id`, `expected_version`, motivo, decomposição, reembolsos ou justificativa | `Sale` CANCELLED |
+| `create_replacement` | `sale_id`, `expected_version`, motivo, decomposição, itens novos, complemento | `Sale` substituta COMPLETED vinculada |
 
 ## Regras
 
@@ -34,9 +36,18 @@ rejeitado.
   Reenvio com a mesma chave devolve a venda original.
 - Data comercial anterior é permitida; futura é rejeitada. Baixa e custo ocorrem no
   momento real da conclusão, sem recalcular o passado.
-- Venda concluída, itens, pagamentos e eventos são imutáveis por triggers PostgreSQL.
-  Produto com histórico de venda/movimento não é excluído; inativação e remoção de
-  comercialização exigem resolver reservas ativas.
+- Cancelamento é integral e único, com motivo. Cada item é decomposto em retornado,
+  mantido e perdido; quantidade e custo somam exatamente o original. Retornado reentra
+  por movimento `SALE_RETURN` ao custo histórico; perdido fica separado e não sofre nova
+  baixa. Reembolso efetivado vira `PaymentEvent` REFUND; ausência exige justificativa.
+- Troca vinculada cancela a original e cria uma substituta `COMPLETED` com
+  `replacement_of`. Itens mantidos preservam preço e custo históricos, novos itens usam
+  o custo médio atual, e só as unidades novas geram movimento `SALE`. O complemento
+  recebe apenas a diferença; pagamentos reaproveitados preservam origem e modalidade.
+  Troca mais barata registra REFUND da diferença. Cadeia sucessiva é permitida, sem
+  recancelar a original.
+- Venda concluída, itens, pagamentos e eventos são imutáveis por triggers PostgreSQL,
+  exceto a transição `COMPLETED -> CANCELLED` com totais inalterados.
 
 ## Operação
 
@@ -47,6 +58,6 @@ uv run python tools/evals/run.py --cases apps/sales/evals/cases.json --output /t
 uv run python manage.py reconcile_stock
 ```
 
-`reconcile_stock` agora compara também `R` com a soma das reservas ativas. Evidências:
-`docs/implementation/evidence/v0.5.0/`. Cancelamentos, trocas, inventários e relatórios
-não pertencem a este incremento.
+`reconcile_stock` compara também `R` com a soma das reservas ativas. Evidências:
+`docs/implementation/evidence/v0.6.0/`. Relatórios e homologação não pertencem a este
+incremento.

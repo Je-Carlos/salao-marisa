@@ -123,6 +123,41 @@ class CorrectionForm(StockForm):
     expected_version = forms.IntegerField(widget=forms.HiddenInput, required=False)
 
 
+class InventoryStartForm(StockForm):
+    scope = forms.ChoiceField(
+        label="Escopo",
+        choices=[("FULL", "Inventário completo"), ("SELECTED", "Produtos selecionados")],
+        initial="FULL",
+    )
+    products = forms.ModelMultipleChoiceField(
+        label="Produtos selecionados",
+        queryset=Product.objects.order_by("name"),
+        required=False,
+        widget=forms.SelectMultiple(attrs={"size": 8}),
+    )
+    notes = forms.CharField(
+        label="Observações", required=False, widget=forms.Textarea(attrs={"rows": 2})
+    )
+
+
+class InventoryCountForm(StockForm):
+    counted_physical = forms.IntegerField(label="Contagem física", min_value=0)
+    notes = forms.CharField(label="Observação", required=False, max_length=200)
+
+
+class InventoryReasonForm(StockForm):
+    reason = forms.CharField(label="Justificativa", widget=forms.Textarea(attrs={"rows": 2}))
+
+
+def inventory_start_data(form):
+    scope = form.cleaned_data["scope"]
+    products = form.cleaned_data.get("products")
+    return {
+        "product_ids": [product.pk for product in products] if scope == "SELECTED" else None,
+        "notes": form.cleaned_data.get("notes", ""),
+    }
+
+
 class PurchaseItemChoice(forms.ModelChoiceField):
     def label_from_instance(self, obj):
         return (

@@ -125,6 +125,78 @@ class PaymentForm(forms.Form):
 Payments = formset_factory(
     PaymentForm, extra=1, min_num=1, validate_min=True, max_num=10, validate_max=True
 )
+OptionalPayments = formset_factory(
+    PaymentForm, extra=1, min_num=0, validate_min=False, max_num=10, validate_max=True
+)
+
+
+class CancellationItemForm(forms.Form):
+    sale_item_id = forms.IntegerField(widget=forms.HiddenInput)
+    returned_quantity = forms.IntegerField(
+        label="Retornado", min_value=0, initial=0, required=False
+    )
+    lost_quantity = forms.IntegerField(label="Perdido", min_value=0, initial=0, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            if not isinstance(field.widget, forms.HiddenInput):
+                field.widget.attrs.setdefault("class", "form-control")
+
+
+CancellationItems = formset_factory(
+    CancellationItemForm, extra=0, min_num=1, validate_min=True, max_num=100
+)
+
+
+class NewItemForm(forms.Form):
+    product = forms.ModelChoiceField(
+        label="Produto novo",
+        queryset=Product.objects.filter(is_active=True, is_sellable=True),
+    )
+    quantity = forms.IntegerField(label="Quantidade", min_value=1)
+    unit_price = forms.DecimalField(
+        label="Preço unitário", min_value=0, max_digits=18, decimal_places=2
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            field.widget.attrs.setdefault(
+                "class",
+                "form-select" if isinstance(field.widget, forms.Select) else "form-control",
+            )
+            if name == "unit_price":
+                field.widget.attrs["step"] = "0.01"
+
+
+NewItems = formset_factory(
+    NewItemForm, extra=1, min_num=0, validate_min=False, max_num=100, validate_max=True
+)
+
+
+def cancellation_rows(formset):
+    return [
+        {
+            "sale_item_id": row["sale_item_id"],
+            "returned_quantity": row.get("returned_quantity") or 0,
+            "lost_quantity": row.get("lost_quantity") or 0,
+        }
+        for row in formset.cleaned_data
+        if row
+    ]
+
+
+def payment_rows(formset):
+    return [
+        {
+            "payment_method": row["payment_method"],
+            "amount": row["amount"],
+            "notes": row.get("notes", ""),
+        }
+        for row in formset.cleaned_data
+        if row
+    ]
 
 
 def sale_data(form, formset):
