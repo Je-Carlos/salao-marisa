@@ -594,20 +594,20 @@ def _decompose_cancellation(sale, items, *, allow_kept):
     return rows
 
 
-def _validate_refunds(refunds, net_total):
+def _validate_refunds(refunds, net_total, label="Reembolso"):
     total = Decimal("0.00")
     clean = []
     for refund in refunds or []:
         method = refund.get("payment_method")
         if method not in METHODS:
-            raise ValidationError("Forma de reembolso inválida.")
+            raise ValidationError(f"Forma de {label.lower()} inválida.")
         amount = decimal_value(refund.get("amount"), places=2)
         if amount <= 0:
-            raise ValidationError("Cada reembolso deve ser positivo.")
+            raise ValidationError(f"Cada {label.lower()} deve ser positivo.")
         total += amount
         clean.append({"payment_method": method, "amount": amount, "notes": refund.get("notes", "")})
     if total > net_total:
-        raise ValidationError("Reembolso superior ao total da venda.")
+        raise ValidationError(f"{label} superior ao limite da venda.")
     return clean, total
 
 
@@ -1030,7 +1030,9 @@ def create_replacement(
         reuse_target, reused = _write_reused_payments(original, replacement)
         complement = replacement_total - reuse_target
         if complement > 0:
-            clean_complement, complement_total = _validate_refunds(complement_payments, complement)
+            clean_complement, complement_total = _validate_refunds(
+                complement_payments, complement, label="Complemento"
+            )
             if complement_total != complement:
                 raise ValidationError(
                     f"O complemento ({complement_total}) deve ser igual à diferença "

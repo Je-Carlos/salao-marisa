@@ -763,7 +763,7 @@ def confirm_inventory(*, actor, request_id, session_id, expected_version, reason
                 balance,
                 actor,
                 request_id,
-                "ADJUSTMENT",
+                "INVENTORY_ADJUSTMENT",
                 delta,
                 value,
                 reason=f"Inventário {session.pk}: {justification}",

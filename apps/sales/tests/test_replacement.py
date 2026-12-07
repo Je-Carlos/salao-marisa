@@ -7,6 +7,7 @@ from unittest.mock import patch
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.db import DatabaseError, transaction
 from django.utils import timezone
 
 from apps.catalog.models import Category
@@ -294,6 +295,22 @@ def test_replacement_replay_is_idempotent(actor, catalog):
     assert second.pk == first.pk
     assert Sale.objects.filter(replacement_of=original).count() == 1
     assert StockMovement.objects.filter(movement_type="SALE_RETURN").count() == 1
+
+
+def test_replacement_cycle_is_rejected(actor, catalog):
+    product = catalog[0]
+    original = completed_sale(actor, product, quantity=2, unit_price=Decimal("30"))
+    replacement = services.create_replacement(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        sale_id=original.pk,
+        expected_version=original.version,
+        reason="Troca",
+        items=decomposition(original, returned=2),
+        new_items=[{"product_id": product.pk, "quantity": 2, "unit_price": Decimal("30")}],
+    )
+    with pytest.raises(DatabaseError, match="immutable"), transaction.atomic():
+        Sale.objects.filter(pk=original.pk).update(replacement_of=replacement)
 
 
 def test_replacement_chain_cannot_cancel_the_original_twice(actor, catalog):

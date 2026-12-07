@@ -1,0 +1,32 @@
+{
+  "model": "gpt-6.2-astra",
+  "harness": "Codex CLI local; sem API hospedada",
+  "date": "2026-12-06",
+  "inventory": {
+    "passed": true,
+    "accuracy": 1.0,
+    "cases": 33,
+    "critical_false_accepts": 0,
+    "errors": 0
+  },
+  "sales": {
+    "last_complete_run": {
+      "passed": true,
+      "accuracy": 0.9655,
+      "cases": 29,
+      "critical_false_accepts": 0,
+      "errors": 0
+    },
+    "mismatch": "sales-below-cost-review descrevia total igual ao custo; texto corrigido para total abaixo do custo.",
+    "corrected_case_rerun": {
+      "cases": 1,
+      "passed": true,
+      "accuracy": 1.0
+    },
+    "final_full_rerun": {
+      "status": "BLOCKED",
+      "reason": "Codex exited 1 por limite de uso; nenhum resultado foi inventado."
+    }
+  },
+  "raw_directory": "/tmp/opencode/marisa-v060/"
+}

@@ -125,6 +125,7 @@ class StockMovement(models.Model):
         SUPPLIER_RETURN = "SUPPLIER_RETURN", "Devolução ao fornecedor"
         OTHER_OUT = "OTHER_OUT", "Outra saída"
         ADJUSTMENT = "ADJUSTMENT", "Ajuste"
+        INVENTORY_ADJUSTMENT = "INVENTORY_ADJUSTMENT", "Ajuste de inventário"
         COST_ADJUSTMENT = "COST_ADJUSTMENT", "Ajuste de custo"
         REVERSAL = "REVERSAL", "Correção"
 
@@ -212,6 +213,7 @@ class StockMovement(models.Model):
                         "SUPPLIER_RETURN",
                         "OTHER_OUT",
                         "ADJUSTMENT",
+                        "INVENTORY_ADJUSTMENT",
                         "COST_ADJUSTMENT",
                         "REVERSAL",
                     ]
@@ -240,7 +242,14 @@ class StockMovement(models.Model):
                         quantity_delta__lt=0,
                         value_delta__lte=0,
                     )
-                    | models.Q(movement_type__in=["ADJUSTMENT", "COST_ADJUSTMENT", "REVERSAL"])
+                    | models.Q(
+                        movement_type__in=[
+                            "ADJUSTMENT",
+                            "INVENTORY_ADJUSTMENT",
+                            "COST_ADJUSTMENT",
+                            "REVERSAL",
+                        ]
+                    )
                 ),
                 name="movement_type_sign",
             ),

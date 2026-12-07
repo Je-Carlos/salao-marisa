@@ -93,7 +93,7 @@ def test_record_count_and_confirm_apply_adjustment(actor, product):
     assert result.status == InventorySession.Status.COMPLETED
     balance = StockBalance.objects.get(pk=product.pk)
     assert (balance.physical_quantity, balance.stock_value) == (8, Decimal("160"))
-    movement = StockMovement.objects.get(movement_type="ADJUSTMENT")
+    movement = StockMovement.objects.get(movement_type="INVENTORY_ADJUSTMENT")
     assert (movement.quantity_delta, movement.value_delta) == (-2, Decimal("-40"))
 
 
@@ -213,7 +213,7 @@ def test_cancel_inventory_does_not_change_stock(actor, product):
         before.physical_quantity,
         before.stock_value,
     )
-    assert not StockMovement.objects.filter(movement_type="ADJUSTMENT").exists()
+    assert not StockMovement.objects.filter(movement_type="INVENTORY_ADJUSTMENT").exists()
 
 
 def test_confirm_replay_is_idempotent(actor, product):
@@ -236,7 +236,7 @@ def test_confirm_replay_is_idempotent(actor, product):
     first = services.confirm_inventory(**kwargs)
     second = services.confirm_inventory(**kwargs)
     assert second.pk == first.pk
-    assert StockMovement.objects.filter(movement_type="ADJUSTMENT").count() == 1
+    assert StockMovement.objects.filter(movement_type="INVENTORY_ADJUSTMENT").count() == 1
     with pytest.raises(ValidationError, match="em andamento"):
         services.confirm_inventory(
             actor=actor,

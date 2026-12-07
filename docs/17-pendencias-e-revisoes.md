@@ -54,3 +54,16 @@ Jean autorizou o planejamento e a execução da v0.5.0 e fechou as quatro pendê
 - **4A:** confirmação abaixo do custo vinculada a valores, itens, ator e versão, no padrão de token assinado da v0.4.0; qualquer mudança exige nova revisão.
 
 Escopo autorizado: US-020 e US-029–039, branch `feature/v0.5.0-vendas`. Merge, tag, produção e v0.6.0 dependem de autorização separada.
+
+## Decisões de execução de 06/12/2026 — v0.6.0
+
+Jean autorizou a implementação da v0.6.0 na branch `feature/v0.6.0-operacoes-avancadas`. Decisões tomadas durante a execução, registradas para revisão:
+
+- Cancelamento grava decomposição em `sale_cancellation_items`; retornado usa `SALE_RETURN` ao custo histórico, perdido não movimenta e item mantido só existe em troca.
+- Reembolso efetivado vira `PaymentEvent` REFUND na venda original; ausência exige justificativa. Reembolso não pode exceder o total da venda.
+- Troca reaproveita pagamentos da original até o menor valor entre original e substituta, preservando modalidade e vínculo por `origin_payment`; somente o complemento gera novo recebimento. Troca mais barata registra REFUND automático da diferença; justificativa é opcional.
+- Item mantido e unidade nova do mesmo produto ocupam uma única linha, com preço do item novo e desconto fixo que conserva o valor já pago.
+- Inventário cria `InventorySession` e `InventoryCount`, recaptura versão a cada contagem, exige reconferência após movimento e bloqueia contagem menor que o reservado sem cancelar rascunhos.
+- Contagem positiva com físico zero exige ajuste de custo prévio; o inventário não inventa custo médio sem referência.
+
+Merge, tag, produção e v0.7.0 dependem de autorização separada.

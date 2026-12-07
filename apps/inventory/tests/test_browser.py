@@ -149,4 +149,4 @@ def test_inventory_count_and_confirm_in_browser(page, live_server, django_user_m
     session = InventorySession.objects.get()
     assert session.status == InventorySession.Status.COMPLETED
     assert StockBalance.objects.get(product=product).physical_quantity == 8
-    assert StockMovement.objects.filter(movement_type="ADJUSTMENT").count() == 1
+    assert StockMovement.objects.filter(movement_type="INVENTORY_ADJUSTMENT").count() == 1

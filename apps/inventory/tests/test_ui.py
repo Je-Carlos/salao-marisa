@@ -92,7 +92,7 @@ def test_inventory_start_count_and_confirm(inventory_client):
     session.refresh_from_db()
     assert session.status == InventorySession.Status.COMPLETED
     assert StockBalance.objects.get(pk=product.pk).physical_quantity == 8
-    assert StockMovement.objects.filter(movement_type="ADJUSTMENT").count() == 1
+    assert StockMovement.objects.filter(movement_type="INVENTORY_ADJUSTMENT").count() == 1
 
 
 def test_inventory_cancel_page_keeps_stock(inventory_client):

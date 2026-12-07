@@ -1,4 +1,4 @@
-# Estoque v0.4.0
+# Estoque v0.6.0
 
 Limite de escrita: `services.py`. Views e catálogo usam essas funções, não atualizam
 `StockBalance` diretamente. Todas as operações de escrita recebem `actor` e
@@ -18,6 +18,13 @@ divergente é rejeitado.
 | `sync_sale_reservations` | `sale`, quantidades por produto | reservas e `R` atualizados |
 | `release_sale_reservations` | `sale` | reservas liberadas |
 | `consume_sale_reservations` | `sale`, itens, ator e `request_id` | baixa física e movimentos `SALE` |
+| `return_sale_stock` | `sale`, itens `{sale_item, product_id, quantity, value}` | movimentos `SALE_RETURN` |
+| `consume_sale_stock` | `sale`, itens sem reserva | movimentos `SALE` e custos apropriados |
+| `start_inventory` | `product_ids` opcional, `notes` | `InventorySession` e contagens iniciais |
+| `record_count` | `session_id`, `product_id`, `counted_physical`, `notes` | `InventoryCount` com versão capturada |
+| `inventory_preview` | `session` | divergências, versão e conflito de reserva sem escrita |
+| `confirm_inventory` | `session_id`, `expected_version`, `reason` | ajustes atômicos e sessão COMPLETED |
+| `cancel_inventory` | `session_id`, `expected_version`, `reason` | sessão CANCELLED sem movimento |
 
 `initialize_balance` é usado exclusivamente na criação transacional do produto.
 Ator e permissão de acesso são responsabilidade do chamador; a interface exige
@@ -44,6 +51,16 @@ autenticação e CSRF. Nenhuma chamada externa ocorre com locks abertos.
   do reenvio. Alteração posterior do dia não duplica nem invalida a compra.
 - Ordem de locks: idempotência, documentos/itens existentes, origens, produtos,
   saldos; IDs crescentes dentro de cada grupo.
+- `SALE_RETURN` exige item de venda e recompõe quantidade e valor pelo custo
+  histórico devolvido. `consume_sale_stock` baixa unidades sem reserva para a
+  substituta de uma troca.
+- Inventário `IN_PROGRESS -> COMPLETED/CANCELLED`. Iniciar cria contagens com a
+  versão física atual; cada contagem recaptura versão e saldo esperado. Confirmar
+  revalida a versão sob lock, exige reconferência se o saldo mudou e bloqueia
+  contagem menor que o reservado até resolução explícita dos rascunhos. Aplica
+  todos os ajustes em uma transação ou nenhum. Cancelar não altera saldo.
+- Contagem positiva com físico zero exige ajuste de custo prévio; o inventário não
+  inventa custo médio sem referência.
 
 ## Reconciliação e validação
 
@@ -58,5 +75,5 @@ uv run pytest apps/inventory -m e2e --browser chromium --browser firefox --brows
 uv run python tools/evals/run.py --cases apps/inventory/evals/cases.json --output /tmp/opencode/inventory-evals.json
 ```
 
-Evidências e aceite: `docs/implementation/evidence/v0.4.0/`. Vendas, reservas reais,
-inventário completo e retorno de venda não pertencem a este incremento.
+Evidências e aceite: `docs/implementation/evidence/v0.6.0/`. Relatórios e homologação
+não pertencem a este incremento.

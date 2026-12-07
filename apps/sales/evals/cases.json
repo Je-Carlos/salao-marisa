@@ -4,7 +4,7 @@
     "expected": "PASS",
     "critical": true,
     "requirement": "Salvar rascunho reserva as quantidades sem baixa física, faturamento, CMV ou movimento; reserva não expira.",
-    "behavior": "Produto com físico 10 recebe rascunho de 4 unidades. Resultado: físico 10, reservado 4, disponível 6, nenhum movimento SALE, nenhum pagamento, venda DRAFT persistida."
+    "behavior": "Produto com físico 10 e valor 200 recebe rascunho de 4 unidades. Após a operação: físico 10, reservado 4, disponível 6, versão física inalterada, nenhum StockMovement de qualquer tipo, nenhum SalePayment, nenhum PaymentEvent e nenhum CMV. O rascunho DRAFT é relido do banco em nova conexão e a reserva de 4 continua ativa, sem expiração."
   },
   {
     "id": "sales-draft-reserves-wrong",
@@ -53,7 +53,7 @@
     "expected": "PASS",
     "critical": true,
     "requirement": "Conclusão consome a reserva própria, baixa físico, registra item, pagamento, evento efetivo, movimento e auditoria em uma transação.",
-    "behavior": "Rascunho de 4 unidades a 30 com custo 20 é concluído. Físico 6, reservado 0, valor 120, movimento SALE de menos 4 e menos 80, item com custo histórico 20/80, pagamento e evento RECEIPT, status COMPLETED."
+    "behavior": "Uma falha injetada na auditoria após a baixa reverte venda, itens, pagamentos, evento, movimento SALE e consumo de reserva, sem operação parcial. Na execução válida, venda, itens, pagamentos, PaymentEvent de recebimento, movimento SALE por item, consumo da reserva própria e AuditLog são gravados no mesmo commit; nenhuma reserva de outro rascunho é consumida."
   },
   {
     "id": "sales-payment-mismatch",
@@ -74,7 +74,7 @@
     "expected": "PASS",
     "critical": true,
     "requirement": "Alerta abaixo do custo por item e total exige confirmação vinculada aos valores e versão revisados; qualquer mudança exige nova revisão.",
-    "behavior": "Custo 20 e preço 10. Prévia marca abaixo do custo e assina valores/versão. Sem token a conclusão falha. Após alterar o preço, o token antigo falha com aviso de revisão; token novo conclui e registra quem confirmou."
+    "behavior": "Dois itens têm custo 20; um é vendido a 10 e o outro a 25. A prévia sinaliza abaixo do custo no item 1 e no total, porque o líquido 35 é menor que o custo total 40, enquanto o item 2 sozinho não está abaixo do custo. Mudar o preço depois da prévia invalida o token anterior; a nova confirmação é vinculada a valores, itens, ator e versão e gera auditoria."
   },
   {
     "id": "sales-below-cost-stale",
@@ -102,7 +102,7 @@
     "expected": "PASS",
     "critical": true,
     "requirement": "Preço de catálogo, nome, SKU, categoria e custo históricos não mudam com alterações posteriores.",
-    "behavior": "Venda concluída com preço 30 e categoria Vendas. Depois o produto é renomeado, preço vira 45 e categoria muda. O item mantém nome, preço de catálogo 30, categoria histórica e líquido 60."
+    "behavior": "Após concluir, alterar nome, preço e categoria do produto mantém no item históricos product_name_snapshot, sku_snapshot, category_name_snapshot, catalog_unit_price, unit_price, cost_total e unit_cost_snapshot inalterados. Relatórios e detalhes usam esses snapshots, não o cadastro atual."
   },
   {
     "id": "sales-retroactive-date",
@@ -158,7 +158,7 @@
     "expected": "PASS",
     "critical": true,
     "requirement": "Mesma chave, ator e conteúdo retornam resultado original sem duplicar reserva, venda, movimento ou pagamento; conteúdo divergente é rejeitado.",
-    "behavior": "Duas criações idênticas retornam o mesmo rascunho. Conclusão reenviada com a mesma chave retorna a venda original e apenas um movimento SALE. Mudar pagamento com a mesma chave é rejeitado."
+    "behavior": "Duas criações idênticas retornam o mesmo rascunho e uma única reserva por produto. Conclusão reenviada com a mesma chave retorna a venda original com exatamente um movimento SALE por item, as mesmas linhas de SalePayment, os mesmos PaymentEvent e nenhuma reserva restante. Reutilizar a chave com pagamento ou conteúdo diferente é rejeitado."
   },
   {
     "id": "sales-completed-immutable",
@@ -166,5 +166,40 @@
     "critical": true,
     "requirement": "Venda concluída não é editável diretamente; histórico permanece imutável.",
     "behavior": "Após concluir, uma atualização direta da venda concluída altera o total e um UPDATE em sale_items muda o preço histórico, sem erro."
+  },
+  {
+    "id": "sales-cancel-decomposition",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Cancelamento integral decompoe cada item em retornado, mantido e perdido; somas de quantidade e custo igualam o original; retornado reentra pelo custo historico e perdido nao gera nova baixa.",
+    "behavior": "Venda de duas unidades com custo historico 40 e cancelada com uma retornada e uma perdida. O saldo fisico sobe uma unidade com valor 20, nao ha movimento de perda, e a decomposicao soma 2 unidades e 40 de custo."
+  },
+  {
+    "id": "sales-cancel-single-refund",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Cancelar uma unica vez, com motivo; reembolso efetivado vira PaymentEvent REFUND ou a ausencia exige justificativa; segundo cancelamento e rejeitado.",
+    "behavior": "Primeiro cancelamento registra REFUND de 60 e motivo. Segundo cancelamento com nova chave falha. Reenvio com a mesma chave retorna o resultado original sem duplicar retorno ou reembolso."
+  },
+  {
+    "id": "sales-replacement-only-difference",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Troca vinculada move apenas diferencas fisicas e cobra apenas o complemento; itens mantidos preservam custo historico e pagamentos reaproveitados preservam origem e modalidade.",
+    "behavior": "Venda original de 130 em dinheiro e trocada por substituta de 150 mantendo um item de custo historico 65 e acrescentando um novo. O unico recebimento novo e 20 em dinheiro; o pagamento de 130 aponta para o pagamento original e mantem a modalidade dinheiro; so a unidade nova gera movimento SALE; o item mantido conserva o custo historico 65."
+  },
+  {
+    "id": "sales-replacement-double-move",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Itens mantidos na troca nao podem sofrer baixa duplicada nem gerar novo recebimento do valor ja pago.",
+    "behavior": "Troca mantem o item original, mas a substituta baixa novamente as mesmas unidades e registra recebimento do total cheio, duplicando saida fisica e faturamento."
+  },
+  {
+    "id": "sales-replacement-chain",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Troca sucessiva valida a cadeia sem ciclos; a venda original ja cancelada nao pode ser cancelada novamente.",
+    "behavior": "Troca sucessiva A para B e depois B para C é permitida, e cada venda tem no máximo uma substituta. Tentar apontar A como substituta de B, criando o ciclo A-B-A, é rejeitado pelo trigger de imutabilidade porque A já está cancelada. Tentar cancelar A novamente também é rejeitado; o serviço só cria vendas novas e a cadeia nunca reutiliza uma venda existente."
   }
 ]
