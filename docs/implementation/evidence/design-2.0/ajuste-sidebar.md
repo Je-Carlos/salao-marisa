@@ -41,8 +41,8 @@
 | `uv run pytest apps/accounts/tests/test_sidebar.py` | 4 PASS |
 | `uv run pytest tests/gate/test_design_system.py tests/gate/test_evals.py` | 41 PASS |
 | E2E `test_sidebar_scrolls_with_page_and_collapses_on_any_viewport` | PASS no Chromium |
-| E2E completo Chromium + Firefox | 100 PASS (50 testes × 2 navegadores) |
-| Suíte não E2E | 393 PASS; permanece a falha ambiental do script de migration |
+| E2E completo Chromium + Firefox | 102 PASS (51 testes × 2 navegadores) |
+| Suíte não E2E | 399 PASS; permanece a falha ambiental do script de migration |
 | Eval independente | caso adicionado; repetição segue bloqueada pela cota do Codex CLI |
 
 A medição visual foi feita no preview local com o banco sintético `salao_marisa_design`. Nenhum dado de produção foi usado.

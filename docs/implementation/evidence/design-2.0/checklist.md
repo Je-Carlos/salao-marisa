@@ -28,6 +28,11 @@
 - [x] Login, preferências e erros 403/404/500/bloqueio no shell editorial.
 - [x] Mobile 320/390: sem rolagem global, menu offcanvas, ações empilhadas, tabelas locais.
 - [x] Sidebar rola com a página no desktop e recolhe/expande em qualquer viewport, com preferência persistida.
+- [x] Preço de venda e custo unitário aparecem juntos, com lucro unitário no produto.
+- [x] Custos detalhados em 2 ou 6 casas conforme preferência; exportações em 2 casas.
+- [x] Campos de dinheiro com máscara de 2 casas; custo unitário mantém 6.
+- [x] Revisão de venda mobile sem overflow, uma linha de pagamento e saldo ao vivo.
+- [x] Resumo da venda atualiza em tempo real; servidor valida o total.
 
 ## Critérios de aceitação relacionados
 
@@ -59,7 +64,7 @@
 ## Gate e evals
 
 - [x] Gate determinístico de design: 34 testes de tokens, contraste, fontes, logo, shell, gráficos e contratos.
-- [x] Gate completo: 77 PASS em 0,34 s.
+- [x] Gate completo: 80 PASS em 0,35 s.
 - [x] Casos de eval em `tools/evals/design.json` e allowlist de fontes ampliada com teste.
 - [x] Primeira rodada de eval independente executada; 4 achados corrigidos.
 - [ ] Segunda rodada de eval independente: BLOCKED por cota do Codex CLI.

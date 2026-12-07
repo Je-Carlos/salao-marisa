@@ -58,6 +58,7 @@ def test_preferences_filter_untrusted_stored_options():
     assert preferences(req)["visual_preferences"] == {
         "theme": "auto",
         "density": "comfortable",
+        "cost_display": "rounded",
         "sidebar_collapsed": False,
     }
 
@@ -66,7 +67,7 @@ def test_preferences_allow_only_known_fields_and_values():
     assert not PreferencesForm({"theme": "other", "density": "compact"}).is_valid()
     form = PreferencesForm({"theme": "dark", "density": "compact", "admin": "true"})
     assert form.is_valid()
-    assert set(form.cleaned_data) == {"theme", "density", "sidebar_collapsed"}
+    assert set(form.cleaned_data) == {"theme", "density", "cost_display", "sidebar_collapsed"}
 
 
 def test_layout_uses_local_assets_and_authenticated_preferences():

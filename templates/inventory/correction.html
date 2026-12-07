@@ -14,7 +14,7 @@
   <div class="form-grid">{% include 'inventory/fields.html' %}</div>
   {% if preview %}
   <input type="hidden" name="review_token" value="{{ review_token }}">
-  <div class="alert alert-warning" role="status"><i data-lucide="triangle-alert" aria-hidden="true"></i><div><p>Modo: {{ preview.mode }}. Variação física: {{ preview.quantity_delta }}. Variação de valor: R$ {{ preview.value_delta|floatformat:6 }}.</p><p>Versão revisada: {{ preview.expected_version }}. Se o estoque mudar, será necessário revisar novamente.</p></div></div>
+  <div class="alert alert-warning" role="status"><i data-lucide="triangle-alert" aria-hidden="true"></i><div><p>Modo: {{ preview.mode }}. Variação física: {{ preview.quantity_delta }}. Variação de valor: R$ {{ preview.value_delta|floatformat:cost_precision }}.</p><p>Versão revisada: {{ preview.expected_version }}. Se o estoque mudar, será necessário revisar novamente.</p></div></div>
   <div class="form-actions"><button class="btn btn-primary" name="confirm" value="yes">Confirmar correção</button></div>
   {% else %}
   <div class="form-actions"><button class="btn btn-primary">Revisar correção</button></div>

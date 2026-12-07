@@ -9,7 +9,7 @@
   </div>
 </div>
 
-<form method="post" data-prevent-double-submit>
+<form method="post" data-prevent-double-submit data-sale-form data-cost-precision="{{ cost_precision }}">
   {% csrf_token %}
   {{ form.request_id }}{{ form.expected_version }}
   {% if form.non_field_errors %}<div class="alert alert-danger" role="alert"><i data-lucide="circle-alert" aria-hidden="true"></i><div>{{ form.non_field_errors }}</div></div>{% endif %}
@@ -59,6 +59,7 @@
               <div class="col-6 col-lg-2">
                 <label class="form-label" for="{{ line.unit_price.id_for_label }}">Preço un.</label>
                 {{ line.unit_price }}
+                <small class="field-help" data-sale-item-cost>Custo un.: indisponível</small>
                 {% for error in line.unit_price.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
               </div>
               <div class="col-6 col-lg-2">
@@ -104,7 +105,13 @@
     <aside class="sale-aside">
       <section class="panel sale-summary" aria-labelledby="sale-summary-title">
         <div class="panel-head"><h2 id="sale-summary-title">Resumo</h2></div>
-        <p class="small-muted">O subtotal de cada item é estimado no navegador. O servidor calcula e valida o total na revisão.</p>
+        <dl class="summary-list" aria-live="polite">
+          <div><dt>Subtotal</dt><dd data-summary="subtotal">R$ 0,00</dd></div>
+          <div><dt>Descontos dos itens</dt><dd data-summary="item-discounts">R$ 0,00</dd></div>
+          <div><dt>Desconto geral</dt><dd data-summary="general-discount">R$ 0,00</dd></div>
+          <div class="summary-total"><dt>Total estimado</dt><dd data-summary="total">R$ 0,00</dd></div>
+        </dl>
+        <p class="small-muted mt-3">Estimativa no navegador. O servidor calcula o rateio exato e valida o total na revisão.</p>
         <div class="sale-actions">
           <button class="btn btn-primary" type="submit"><i data-lucide="save" aria-hidden="true"></i>Salvar rascunho</button>
           {% if sale %}

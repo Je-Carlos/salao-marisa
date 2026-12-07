@@ -18,7 +18,14 @@ def _money(value, places=2):
     return "R$ " + text.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def _display(kind, value):
+def _cost_precision(request):
+    preferences = getattr(request.user, "preferences", {})
+    if isinstance(preferences, dict) and preferences.get("cost_display") == "full":
+        return 6
+    return 2
+
+
+def _display(kind, value, cost_precision=2):
     if value is None or value == "":
         return ""
     if kind == "int":
@@ -26,7 +33,7 @@ def _display(kind, value):
     if kind == "money":
         return _money(value, 2)
     if kind == "cost":
-        return _money(value, 6)
+        return _money(value, cost_precision)
     if kind == "date":
         if isinstance(value, datetime):
             return timezone.localtime(value).strftime("%d/%m/%Y %H:%M")
@@ -185,7 +192,13 @@ class BaseReport(LoginRequiredMixin, View):
         if export in {"csv", "xlsx"}:
             return export_response(export, title, columns, rows)
         display_rows = [
-            [{"value": _display(kind, row.get(key)), "kind": kind} for key, _, kind in columns]
+            [
+                {
+                    "value": _display(kind, row.get(key), _cost_precision(request)),
+                    "kind": kind,
+                }
+                for key, _, kind in columns
+            ]
             for row in rows
         ]
         params = request.GET.copy()

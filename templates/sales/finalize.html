@@ -1,4 +1,5 @@
 {% extends 'layouts/app.html' %}
+{% load l10n %}
 {% block title %}Revisar venda {{ sale.sale_number }} · Salão Marisa{% endblock %}
 {% block content %}
 <div class="page-header">
@@ -21,17 +22,17 @@
       <div class="table-responsive">
         <table class="table data-table">
           <caption>Itens da venda {{ sale.sale_number }}</caption>
-          <thead><tr><th scope="col">Produto</th><th scope="col" class="num">Qtd.</th><th scope="col" class="num">Preço</th><th scope="col" class="num">Desconto</th><th scope="col" class="num">Líquido</th><th scope="col" class="num">Custo</th></tr></thead>
+          <thead><tr><th scope="col">Produto</th><th scope="col" class="num">Qtd.</th><th scope="col" class="num">Preço</th><th scope="col" class="num">Custo un.</th><th scope="col" class="num">Desconto</th><th scope="col" class="num">Líquido</th><th scope="col" class="num">Custo</th></tr></thead>
           <tbody>
             {% for row in preview.items %}
-            <tr><td>{{ row.item.product_name_snapshot }}</td><td class="num">{{ row.item.quantity }}</td><td class="num">R$ {{ row.item.unit_price|floatformat:2 }}</td><td class="num">R$ {{ row.item.discount_total|floatformat:2 }} + R$ {{ row.item.allocated_discount|floatformat:2 }}</td><td class="num">R$ {{ row.item.net_total|floatformat:2 }}{% if row.below_cost %}<span class="cell-meta">Abaixo do custo</span>{% endif %}</td><td class="num">R$ {{ row.cost_total|floatformat:6 }}</td></tr>
+            <tr><td>{{ row.item.product_name_snapshot }}</td><td class="num">{{ row.item.quantity }}</td><td class="num">R$ {{ row.item.unit_price|floatformat:2 }}</td><td class="num">{% if row.unit_cost is not None %}R$ {{ row.unit_cost|floatformat:cost_precision }}{% else %}Indisponível{% endif %}</td><td class="num">R$ {{ row.item.discount_total|floatformat:2 }} + R$ {{ row.item.allocated_discount|floatformat:2 }}</td><td class="num">R$ {{ row.item.net_total|floatformat:2 }}{% if row.below_cost %}<span class="cell-meta">Abaixo do custo</span>{% endif %}</td><td class="num">R$ {{ row.cost_total|floatformat:cost_precision }}</td></tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
     </section>
 
-    <form method="post" class="panel" data-prevent-double-submit>
+    <form method="post" class="panel" data-prevent-double-submit data-sale-payments data-sale-total="{{ sale.net_total|unlocalize }}">
       {% csrf_token %}
       <input type="hidden" name="request_id" value="{{ request_id }}"><input type="hidden" name="expected_version" value="{{ expected_version }}"><input type="hidden" name="review_token" value="{{ preview.review_token }}">
       <div class="panel-head"><div><h2 id="sale-payments-title">Pagamentos</h2><p>A soma dos pagamentos deve ser exatamente R$ {{ sale.net_total|floatformat:2 }}. Sem fiado, parcelas ou troco.</p></div></div>
@@ -43,6 +44,7 @@
       </div>
       <template id="payment-empty-line"><fieldset class="formset-item"><legend>Novo pagamento</legend><div class="form-grid">{% include 'inventory/fields.html' with form=formset.empty_form %}</div></fieldset></template>
       <button type="button" class="btn btn-outline-secondary mt-3" id="add-sale-payment" aria-controls="payment-lines"><i data-lucide="plus" aria-hidden="true"></i>Adicionar pagamento</button>
+      <p class="small-muted mt-3" data-payment-balance aria-live="polite">Pagamentos conferem com o total.</p>
       <div class="form-actions">
         <button class="btn btn-primary" type="submit">{% if preview.below_cost %}Confirmar venda abaixo do custo{% else %}Finalizar venda{% endif %}</button>
         <a class="btn btn-outline-secondary" href="{% url 'sales:edit' sale.pk %}">Voltar ao rascunho</a>
@@ -58,7 +60,7 @@
         <div><dt>Descontos dos itens</dt><dd>R$ {{ sale.item_discount_total|floatformat:2 }}</dd></div>
         <div><dt>Desconto geral</dt><dd>R$ {{ sale.general_discount_total|floatformat:2 }}</dd></div>
         <div class="summary-total"><dt>Total da venda</dt><dd>R$ {{ sale.net_total|floatformat:2 }}</dd></div>
-        <div><dt>Custo total</dt><dd>R$ {{ preview.cost_total|floatformat:6 }}</dd></div>
+        <div><dt>Custo total</dt><dd>R$ {{ preview.cost_total|floatformat:cost_precision }}</dd></div>
       </dl>
       <p class="small-muted mt-3">O total acima é o valor calculado pelo servidor para esta revisão.</p>
     </section>

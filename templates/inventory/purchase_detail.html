@@ -23,7 +23,7 @@
           <thead><tr><th scope="col">Item de origem</th><th scope="col">Produto</th><th scope="col" class="num">Quantidade</th><th scope="col" class="num">Custo unitário</th><th scope="col" class="num">Total incorporado</th></tr></thead>
           <tbody>
             {% for item in object.items.all %}
-            <tr><td>{{ item.pk }}</td><td>{{ item.sku_snapshot }} {{ item.product_name_snapshot }}</td><td class="num">{{ item.quantity }}</td><td class="num">R$ {{ item.unit_cost|floatformat:6 }}</td><td class="num">R$ {{ item.total_cost|floatformat:2 }}</td></tr>
+            <tr><td>{{ item.pk }}</td><td>{{ item.sku_snapshot }} {{ item.product_name_snapshot }}</td><td class="num">{{ item.quantity }}</td><td class="num">R$ {{ item.unit_cost|floatformat:cost_precision }}</td><td class="num">R$ {{ item.total_cost|floatformat:2 }}</td></tr>
             {% endfor %}
           </tbody>
         </table>

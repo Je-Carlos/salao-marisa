@@ -65,6 +65,12 @@ class ProductDetail(LoginRequiredMixin, DetailView):
             "-stock_version"
         )[:25]
         context["request_id"] = uuid.uuid4()
+        balance = self.object.stock_balance
+        context["unit_cost"] = balance.average_cost
+        if self.object.sale_price is not None and balance.average_cost is not None:
+            context["unit_margin"] = self.object.sale_price - balance.average_cost
+        else:
+            context["unit_margin"] = None
         return context
 
 

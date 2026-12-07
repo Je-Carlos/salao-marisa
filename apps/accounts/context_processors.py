@@ -1,4 +1,9 @@
-DEFAULT_PREFERENCES = {"theme": "auto", "density": "comfortable", "sidebar_collapsed": False}
+DEFAULT_PREFERENCES = {
+    "theme": "auto",
+    "density": "comfortable",
+    "sidebar_collapsed": False,
+    "cost_display": "rounded",
+}
 
 NAV_LABELS = {
     "dashboard": "Visão geral",
@@ -89,10 +94,13 @@ def preferences(request):
             clean["theme"] = saved["theme"]
         if saved.get("density") in ("comfortable", "compact"):
             clean["density"] = saved["density"]
+        if saved.get("cost_display") in ("rounded", "full"):
+            clean["cost_display"] = saved["cost_display"]
         clean["sidebar_collapsed"] = saved.get("sidebar_collapsed") is True
     nav_active, nav_active_label = active_navigation(request)
     return {
         "visual_preferences": clean,
+        "cost_precision": 6 if clean["cost_display"] == "full" else 2,
         "nav_active": nav_active,
         "nav_active_label": nav_active_label,
     }

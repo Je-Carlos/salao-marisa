@@ -382,8 +382,12 @@ def test_position_purchase_and_movement_filters(inventory_client):
     )
     position = client.get(position_url, {"q": product.sku}, HTTP_HX_REQUEST="true")
     assert len(position.context["object_list"]) == 1
-    assert "R$ 3,000000" in position.content.decode()
+    assert "R$ 3,00" in position.content.decode()
     assert b"<html" not in position.content
+    actor.preferences = {"cost_display": "full"}
+    actor.save(update_fields=["preferences"])
+    full = client.get(position_url, {"q": product.sku}, HTTP_HX_REQUEST="true")
+    assert "R$ 3,000000" in full.content.decode()
     assert not client.get(position_url, {"q": "missing"}).context["object_list"]
     assert not client.get(position_url, {"status": "low"}).context["object_list"]
     purchase_url = reverse("inventory:purchase_list")

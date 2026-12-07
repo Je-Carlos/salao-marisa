@@ -1596,6 +1596,22 @@ textarea.form-control {
   min-width: 0;
 }
 
+.detail-main,
+.detail-aside,
+.sale-main,
+.sale-aside {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.detail-main > *,
+.detail-aside > *,
+.sale-main > *,
+.sale-aside > *,
+.report-grid > *,
+.chart-grid > * {
+  min-width: 0;
+}
+
 .detail-aside {
   position: sticky;
   top: 88px;
@@ -1658,6 +1674,35 @@ textarea.form-control {
   margin-top: 3px;
   font-size: var(--text-xl);
   font-variant-numeric: tabular-nums;
+}
+
+.price-pair {
+  display: grid;
+  gap: 0;
+}
+
+.price-pair > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.price-pair > div:last-child {
+  border-bottom: 0;
+}
+
+.price-pair span {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.price-pair strong {
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .summary-list {

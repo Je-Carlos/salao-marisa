@@ -72,5 +72,27 @@
       "tests/e2e/test_accounts_ui.py",
       "DESIGN.md"
     ]
+  },
+  {
+    "id": "design-money-costs-summary",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Review the actual sale, catalog and report source. Money amounts must display with two decimals, while detailed cost values honor a user preference between rounded two decimals and full six decimals through cost_precision. CSV and XLSX exports must round cost columns to two decimals. Unit cost inputs may keep up to six decimals and must not receive the two-decimal money mask. Product lists, stock position, product detail, sale form, sale review and sale detail must show sale price and unit cost clearly, including unit margin on the product detail. The finalize page must start with exactly one payment row, total amount prefilled and payment method blank, with adding rows still possible. The sale form summary must update in real time on input and explicitly state that the server validates the final total. Identify concrete violations only.",
+    "behavior": "The evaluator receives the actual forms, views, templates, JavaScript, exports and gate tests.",
+    "source_paths": [
+      "apps/accounts/forms.py",
+      "apps/accounts/context_processors.py",
+      "apps/reports/views.py",
+      "apps/reports/exports.py",
+      "apps/sales/forms.py",
+      "apps/sales/views.py",
+      "apps/catalog/views.py",
+      "templates/sales/form.html",
+      "templates/sales/finalize.html",
+      "templates/catalog/product_detail.html",
+      "templates/catalog/product_results.html",
+      "templates/inventory/position_results.html",
+      "static/js/app.js"
+    ]
   }
 ]

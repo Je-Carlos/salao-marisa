@@ -75,7 +75,10 @@ def test_new_sale_starts_with_one_item_and_product_prices(sales_client):
     response = client.get(reverse("sales:create"))
     assert response.status_code == 200
     assert response.context["formset"].total_form_count() == 1
-    assert response.context["product_prices"][str(product.pk)] == "30.00"
+    assert response.context["product_prices"][str(product.pk)] == {
+        "price": "30.00",
+        "cost": "20.000000",
+    }
     assert b'id="add-sale-item"' in response.content
     assert b"id_items-1-product" not in response.content
 

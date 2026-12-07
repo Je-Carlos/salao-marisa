@@ -34,7 +34,7 @@
             <td>{{ sale.customer_name|default:'Não informado' }}</td>
             <td>{% if sale.status == 'COMPLETED' %}{% include 'components/status_badge.html' with label=sale.get_status_display tone="success" only %}{% elif sale.status == 'CANCELLED' %}{% include 'components/status_badge.html' with label=sale.get_status_display tone="danger" only %}{% else %}{% include 'components/status_badge.html' with label=sale.get_status_display tone="neutral" only %}{% endif %}</td>
             <td class="num">R$ {{ sale.net_total|floatformat:2 }}</td>
-            <td class="num">R$ {{ sale.cost_total|floatformat:6 }}</td>
+            <td class="num">R$ {{ sale.cost_total|floatformat:cost_precision }}</td>
           </tr>
           {% empty %}
           <tr><td colspan="6" class="table-empty">Nenhuma venda encontrada.</td></tr>

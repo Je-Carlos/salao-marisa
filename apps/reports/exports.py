@@ -4,7 +4,7 @@ import csv
 import io
 import unicodedata
 from datetime import date, datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.http import HttpResponse
 from openpyxl import Workbook
@@ -34,7 +34,7 @@ def _csv_value(kind, value):
     if kind == "int":
         return str(int(value))
     if kind in ("money", "cost"):
-        decimals = 2 if kind == "money" else 6
+        decimals = 2
         return f"{Decimal(value):.{decimals}f}".replace(".", ",")
     if kind == "date" and isinstance(value, (date, datetime)):
         return (
@@ -50,8 +50,10 @@ def _xlsx_value(kind, value):
         return ""
     if kind == "int":
         return int(value)
-    if kind in ("money", "cost"):
+    if kind == "money":
         return float(value)
+    if kind == "cost":
+        return float(Decimal(value).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
     if kind == "date":
         return value.replace(tzinfo=None) if isinstance(value, datetime) else value
     return _text(value)
@@ -79,7 +81,7 @@ def export_response(fmt, title, columns, rows):
             if kind == "money":
                 cell.number_format = "#,##0.00"
             elif kind == "cost":
-                cell.number_format = "#,##0.000000"
+                cell.number_format = "#,##0.00"
             elif kind == "date" and row.get(key) is not None:
                 cell.number_format = (
                     "DD/MM/YYYY HH:MM" if isinstance(row.get(key), datetime) else "DD/MM/YYYY"

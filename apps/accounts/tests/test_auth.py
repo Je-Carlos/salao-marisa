@@ -72,12 +72,19 @@ def test_preferences_persist_and_reject_unknown_values(client, owner):
     url = reverse("accounts:preferences")
     assert (
         client.post(
-            url, {"theme": "dark", "density": "compact", "sidebar_collapsed": "on"}
+            url,
+            {
+                "theme": "dark",
+                "density": "compact",
+                "cost_display": "full",
+                "sidebar_collapsed": "on",
+            },
         ).status_code
         == 302
     )
     owner.refresh_from_db()
     assert owner.preferences["theme"] == "dark"
+    assert owner.preferences["cost_display"] == "full"
     assert owner.preferences["sidebar_collapsed"] is True
     assert client.post(url, {"theme": "invalid", "density": "compact"}).status_code == 200
     owner.refresh_from_db()
@@ -106,3 +113,13 @@ def test_login_rate_limited_after_five_failures(client, owner):
         ).status_code
         == 429
     )
+
+
+def test_cost_precision_defaults_to_rounded_and_respects_full(client, owner):
+    client.force_login(owner)
+    response = client.get(reverse("accounts:preferences"))
+    assert response.context["cost_precision"] == 2
+    owner.preferences = {"cost_display": "full"}
+    owner.save(update_fields=["preferences"])
+    response = client.get(reverse("accounts:preferences"))
+    assert response.context["cost_precision"] == 6

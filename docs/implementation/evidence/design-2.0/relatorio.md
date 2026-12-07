@@ -39,9 +39,9 @@ Resultado mensurável:
 | Formatação | `uv run ruff format --check .` | PASS, 249 arquivos |
 | Django | `uv run python manage.py check` | PASS |
 | Migrations | `uv run python manage.py makemigrations --check --dry-run` | PASS, sem drift |
-| Unidade/integração | `uv run pytest -m "not e2e" --no-cov` | 393 PASS; 1 falha ambiental explicada abaixo |
-| Gate | `env -u POSTGRES_MIGRATOR_PASSWORD uv run pytest -m gate --no-cov` | 77 PASS em 0,34 s |
-| E2E Chromium + Firefox | `uv run pytest -m e2e --browser chromium --browser firefox --no-cov` | 100 PASS (50 testes × 2 navegadores) |
+| Unidade/integração | `uv run pytest -m "not e2e" --no-cov` | 399 PASS; 1 falha ambiental explicada abaixo |
+| Gate | `env -u POSTGRES_MIGRATOR_PASSWORD uv run pytest -m gate --no-cov` | 80 PASS em 0,35 s |
+| E2E Chromium + Firefox | `uv run pytest -m e2e --browser chromium --browser firefox --no-cov` | 102 PASS (51 testes × 2 navegadores) |
 | E2E WebKit | `uv run pytest -m e2e --browser webkit --no-cov` | BLOCKED por dependências do host |
 | Eval de design | `uv run python tools/evals/run.py --cases tools/evals/design.json` | 1ª rodada: 4 FAIL, corrigidos; 2ª rodada: BLOCKED por cota |
 
@@ -61,6 +61,10 @@ As correções têm testes determinísticos em `tests/gate/test_design_system.py
 ## Ajuste pós-homologação: barra lateral
 
 A sidebar passou a rolar com a página em vez de ficar fixa e ganhou recolhimento persistente em desktop, tablet e celular. O endpoint POST `accounts:sidebar_toggle`, o fallback sem JavaScript, os testes de segurança e o teste e2e de rolagem/recolhimento estão em [ajuste-sidebar.md](ajuste-sidebar.md). Isso adiciona 5 testes de unidade/gate, 1 teste e2e por navegador e eleva o total para 393 testes não E2E, 100 E2E Chromium+Firefox e 77 no gate.
+
+## Ajuste de valores, custos e revisão de venda
+
+Preço de venda e custo unitário passaram a aparecer juntos no catálogo, na posição, no detalhe do produto, na venda e na revisão. O detalhe mostra também o lucro unitário. Custos detalhados respeitam a preferência de 2 ou 6 casas; exportações arredondam para 2. A revisão de venda ficou utilizável em 390 px, começou com uma linha de pagamento, total preenchido e forma em branco, e ganhou saldo de pagamentos ao vivo. O resumo da venda é calculado em tempo real no navegador, com o servidor mantendo a validação final. Detalhes e capturas em [ajuste-vendas-custos.md](ajuste-vendas-custos.md).
 
 ## Performance local
 

@@ -26,6 +26,8 @@ Botões primário/secundário/destrutivo com confirmação, cards branco/escuro,
 
 Os componentes reutilizáveis de apresentação ficam em `templates/components/`: `metric_card`, `chart_card`, `empty_state`, `status_badge`, `form_field` e `messages`. A navegação atual é resolvida no servidor por `nav_active` (um único `aria-current`), não por comparação de URL no JavaScript.
 
+Valores monetários aparecem com 2 casas. Custos detalhados respeitam a preferência "Arredondar" ou "Mostrar completo" em Aparência; o custo unitário de entrada continua com até 6 casas. Campos de dinheiro têm máscara de 2 casas; a venda mostra uma estimativa em tempo real, mas o servidor valida o total e o rateio.
+
 ## Navegação
 
 Menu lateral participa do fluxo da página e rola com o conteúdo no desktop, sem ficar fixo; offcanvas no tablet/iPhone. Recolhível em qualquer dispositivo, com preferência persistida e item atual correto. Seções: visão geral (Dashboard); catálogo (Produtos, Categorias, Fornecedores); estoque (Posição, Compras/Entradas, Saídas/Ajustes, Movimentações, Inventários, Reposição); vendas (Nova venda, Rascunhos, Histórico); gestão (Relatórios, Configurações, Auditoria/Backups); perfil/sair. Dashboard com atalhos nova venda e entrada, 17 indicadores, oito gráficos, nove filtros. Estoque atual separado do período comercial.
@@ -75,7 +77,7 @@ Menu lateral participa do fluxo da página e rola com o conteúdo no desktop, se
 ## Fluxos
 
 - Compra: localizar/cadastrar produto → informar quantidade e custo → adicionar itens → revisar fornecedor e total → confirmar → atualizar saldo e média. Entrada individual usa o mesmo mecanismo.
-- Venda: selecionar produtos → quantidades/preços/descontos → salvar reserva ou finalizar → revisão/pagamentos → alerta abaixo do custo se necessário → confirmação atômica → resumo. Desktop seleção e resumo lado a lado; iPhone vertical. Rascunhos exibem idade e reserva, podem retomar ou descartar com confirmação; sem expiração.
+- Venda: selecionar produtos → quantidades/preços/descontos → resumo estimado em tempo real → salvar reserva ou finalizar → revisão com uma linha de pagamento (total preenchido, forma em branco) e saldo ao vivo → alerta abaixo do custo se necessário → confirmação atômica → resumo. Desktop seleção e resumo lado a lado; iPhone vertical. Preço de venda e custo unitário aparecem juntos no produto, na posição e na revisão. Rascunhos exibem idade e reserva, podem retomar ou descartar com confirmação; sem expiração.
 - Cancelar/trocar: consultar original → motivo → classificar retornados/mantidos/perdidos → novos itens quando aplicável → acerto financeiro (origem, complemento, restituição ou justificativa) → revisar consequências → confirmar. Sem processamento bancário.
 - Inventário: selecionar produtos → contar físico → comparar versão → reconferir se desatualizada → resolver conflitos com reservas → revisar ajustes → confirmar. Exibir pendentes/conferidos/divergentes.
 - Posição: mostrar F/R/A com distinção entre totalmente reservado e zerado físico. Reposição sugere compra, não altera estoque. Relatórios com filtros e exportação de todos os dados filtrados.

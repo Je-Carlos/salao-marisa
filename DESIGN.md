@@ -48,6 +48,7 @@ Os tokens vivem em `static/css/tokens.css` e `static/css/themes.css`. Os pares d
 - Inter local 400/700 para operação. Playfair Display local 600 para títulos de página e da marca. Não usar pesos sem arquivo local.
 - Escala: 11 (rótulos), 12, 14, 16, 28 e 36 px. Corpo em 16 px; tabelas em 14 px; formulários mantêm 16 px no mobile.
 - Números com `font-variant-numeric: tabular-nums`.
+- Valores monetários aparecem com 2 casas. Custos detalhados respeitam a preferência "Arredondar (2 casas)" ou "Mostrar completo (6 casas)"; o custo unitário de entrada continua aceitando até 6 casas e não recebe a máscara de dinheiro.
 - Espaçamento 4/8/12/16/24/32 px. Raio 8/10/14 px. Sombra só em auth e elevação de card clicável; o resto é borda de 1 px.
 - Títulos com `text-wrap: balance`; subtítulos com `text-wrap: pretty`.
 - Playfair com tracking levemente negativo; Inter sem tracking artificial.
@@ -92,6 +93,13 @@ Os tokens vivem em `static/css/tokens.css` e `static/css/themes.css`. Os pares d
 - Estado vazio com ícone, título, explicação e ação quando existe.
 - Status com rótulo textual, ponto e cor semântica. Reserva tem cor própria, mas nunca é o único sinal.
 
+### Valores, custos e resumo
+
+- Preço de venda e custo unitário aparecem juntos em produto, posição, revisão e detalhe da venda. O detalhe do produto destaca venda, custo e lucro unitário.
+- Campos de dinheiro usam `inputmode="decimal"`, limitam a 2 casas ao digitar e formatam ao sair. Custo unitário mantém até 6 casas.
+- O resumo da venda é uma estimativa no navegador, atualizada a cada tecla: subtotal, descontos dos itens, desconto geral e total. O servidor continua sendo a autoridade do rateio e do total.
+- Revisão de venda começa com uma linha de pagamento, valor total preenchido e forma em branco; o saldo de pagamentos atualiza em tempo real.
+
 ### Gráficos
 
 - Chart.js local, oito gráficos com os ids preservados: `chart-revenue`, `chart-profit`, `chart-methods`, `chart-products`, `chart-categories`, `chart-product-profit`, `chart-stock-category`, `chart-flow`.
@@ -107,9 +115,9 @@ Os tokens vivem em `static/css/tokens.css` e `static/css/themes.css`. Os pares d
 
 - **Dashboard:** filtro de período com datas resolvidas, 17 indicadores, 8 gráficos, estoque atual separado do período comercial. Atalhos para nova venda e nova compra.
 - **Relatórios:** central com 18 relatórios agrupados; filtros, contagem de linhas, tabela com tipos, exportação CSV/XLSX e estado vazio explicativo. Nenhum recorte ou cálculo alterado.
-- **Catálogo:** busca/filtros em barra única, tabela com preço e F/R/A à direita, detalhe com painel de estoque e movimentações. Formulários com rótulos e erros contextuais.
-- **Estoque:** posição com F/R/A, compras, saídas, ajustes, movimentações, reposição e inventários. Operações, confirmações e HTMX preservados.
-- **Vendas:** formulário em dois painéis no desktop, resumo contextual e ações; revisão com pagamentos e totais do servidor; detalhe, cancelamento e troca mantêm decomposição, reembolso e vínculos.
+- **Catálogo:** busca/filtros em barra única, tabela com preço de venda e custo unitário, detalhe com bloco de preços, estoque e movimentações. Formulários com rótulos e erros contextuais.
+- **Estoque:** posição com F/R/A, preço e custo unitário; compras, saídas, ajustes, movimentações, reposição e inventários. Operações, confirmações e HTMX preservados.
+- **Vendas:** formulário em dois painéis no desktop, resumo estimado em tempo real e ações; revisão com uma linha de pagamento, saldo ao vivo, custos unitários e totais do servidor; detalhe, cancelamento e troca mantêm decomposição, reembolso e vínculos.
 - **Aparência:** tema, densidade e menu recolhido com persistência no perfil.
 
 ## 7. Acessibilidade e movimento

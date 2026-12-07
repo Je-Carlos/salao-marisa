@@ -26,6 +26,14 @@ class PreferencesForm(forms.Form):
         label="Densidade das tabelas",
         choices=[("comfortable", "Confortável"), ("compact", "Compacta")],
     )
+    cost_display = forms.ChoiceField(
+        label="Exibição dos custos",
+        choices=[
+            ("rounded", "Arredondar (2 casas decimais)"),
+            ("full", "Mostrar completo (6 casas decimais)"),
+        ],
+        required=False,
+    )
     sidebar_collapsed = forms.BooleanField(label="Recolher menu no computador", required=False)
 
     def __init__(self, *args, **kwargs):

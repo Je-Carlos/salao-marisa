@@ -27,7 +27,9 @@ class SaleForm(forms.Form):
         decimal_places=4,
         min_value=0,
         required=False,
-        widget=forms.NumberInput(attrs={"step": "0.01", "inputmode": "decimal"}),
+        widget=forms.NumberInput(
+            attrs={"step": "0.01", "inputmode": "decimal", "data-money": "true"}
+        ),
     )
     notes = forms.CharField(
         label="Observações", required=False, widget=forms.Textarea(attrs={"rows": 2})
@@ -62,7 +64,9 @@ class SaleItemForm(forms.Form):
         min_value=0,
         max_digits=18,
         decimal_places=2,
-        widget=forms.NumberInput(attrs={"step": "0.01", "inputmode": "decimal"}),
+        widget=forms.NumberInput(
+            attrs={"step": "0.01", "inputmode": "decimal", "data-money": "true"}
+        ),
     )
     discount_type = forms.ChoiceField(
         label="Desconto",
@@ -75,7 +79,9 @@ class SaleItemForm(forms.Form):
         decimal_places=4,
         min_value=0,
         required=False,
-        widget=forms.NumberInput(attrs={"step": "0.01", "inputmode": "decimal"}),
+        widget=forms.NumberInput(
+            attrs={"step": "0.01", "inputmode": "decimal", "data-money": "true"}
+        ),
     )
 
     def __init__(self, *args, **kwargs):
@@ -110,7 +116,15 @@ class PaymentForm(forms.Form):
         choices=[("", "Selecione"), *SalePayment.Method.choices],
         required=True,
     )
-    amount = forms.DecimalField(label="Valor", min_value=0, max_digits=18, decimal_places=2)
+    amount = forms.DecimalField(
+        label="Valor",
+        min_value=0,
+        max_digits=18,
+        decimal_places=2,
+        widget=forms.NumberInput(
+            attrs={"step": "0.01", "inputmode": "decimal", "data-money": "true"}
+        ),
+    )
     notes = forms.CharField(label="Observação", required=False, max_length=200)
 
     def __init__(self, *args, **kwargs):
@@ -122,8 +136,8 @@ class PaymentForm(forms.Form):
             )
 
 
-Payments = formset_factory(
-    PaymentForm, extra=1, min_num=1, validate_min=True, max_num=10, validate_max=True
+FinalizePayments = formset_factory(
+    PaymentForm, extra=0, min_num=1, validate_min=True, max_num=10, validate_max=True
 )
 OptionalPayments = formset_factory(
     PaymentForm, extra=1, min_num=0, validate_min=False, max_num=10, validate_max=True
@@ -168,6 +182,7 @@ class NewItemForm(forms.Form):
             )
             if name == "unit_price":
                 field.widget.attrs["step"] = "0.01"
+                field.widget.attrs["data-money"] = "true"
 
 
 NewItems = formset_factory(

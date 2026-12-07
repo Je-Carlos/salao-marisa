@@ -2,13 +2,14 @@
 <div class="table-card">  <div class="table-responsive">
     <table class="table data-table">
       <caption>{{ page_obj.paginator.count }} produto{{ page_obj.paginator.count|pluralize }} encontrado{{ page_obj.paginator.count|pluralize }}</caption>
-      <thead><tr><th scope="col">SKU / Produto</th><th scope="col">Categoria</th><th scope="col" class="num">Preço</th><th scope="col" class="num">Físico</th><th scope="col" class="num">Reservado</th><th scope="col" class="num">Disponível</th></tr></thead>
+      <thead><tr><th scope="col">SKU / Produto</th><th scope="col">Categoria</th><th scope="col" class="num">Preço</th><th scope="col" class="num">Custo un.</th><th scope="col" class="num">Físico</th><th scope="col" class="num">Reservado</th><th scope="col" class="num">Disponível</th></tr></thead>
       <tbody>
         {% for product in object_list %}
         <tr>
           <td><a href="{% url 'catalog:product_detail' product.pk %}">{{ product.sku }} · {{ product.name }}</a>{% if not product.is_active %}<span class="cell-meta">Inativo</span>{% endif %}</td>
           <td>{{ product.category }}</td>
           <td class="num">{% if product.sale_price != None %}R$ {{ product.sale_price|floatformat:2 }}{% else %}—{% endif %}</td>
+          <td class="num">{% if product.stock_balance.average_cost is not None %}R$ {{ product.stock_balance.average_cost|floatformat:cost_precision }}{% else %}Indisponível{% endif %}</td>
           <td class="num">{{ product.stock_balance.physical_quantity }}</td>
           <td class="num">{{ product.stock_balance.reserved_quantity }}</td>
           <td class="num">{{ product.stock_balance.available_quantity }}</td>

@@ -239,3 +239,38 @@ def test_sidebar_scrolls_in_flow_and_collapses_at_every_width():
     assert "def toggle_sidebar" in views
     assert "sidebar_collapsed" in views
     assert "url_has_allowed_host_and_scheme" in views
+
+
+def test_money_display_uses_cost_precision_and_exports_round_to_cents():
+    templates = "\n".join(read(path) for path in TEMPLATES.rglob("*.html"))
+    assert "floatformat:6" not in templates
+    assert "floatformat:cost_precision" in templates
+    exports = read(ROOT / "apps" / "reports" / "exports.py")
+    assert "#,##0.000000" not in exports
+    assert "#,##0.00" in exports
+
+
+def test_finalize_starts_with_one_payment_and_blank_method():
+    views = read(ROOT / "apps" / "sales" / "views.py")
+    forms = read(ROOT / "apps" / "sales" / "forms.py")
+    assert "FinalizePayments" in views
+    assert 'initial=[{"payment_method": "", "amount": sale.net_total}]' in views
+    assert "FinalizePayments = formset_factory(" in forms
+    assert "extra=0" in forms
+
+
+def test_sale_form_has_live_summary_cost_hint_and_money_mask():
+    form = read(TEMPLATES / "sales" / "form.html")
+    finalize = read(TEMPLATES / "sales" / "finalize.html")
+    script = read(ROOT / "static" / "js" / "app.js")
+    assert "data-sale-form" in form
+    assert "data-cost-precision" in form
+    assert 'data-summary="total"' in form
+    assert "data-sale-item-cost" in form
+    assert "data-sale-payments" in finalize
+    assert "data-payment-balance" in finalize
+    assert "updateSaleSummary" in script
+    assert "updatePaymentBalance" in script
+    assert "data-money" in script
+    views = read(ROOT / "apps" / "sales" / "views.py")
+    assert '"cost": str(average_cost)' in views

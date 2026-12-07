@@ -23,7 +23,6 @@
         <div><dt>Marca</dt><dd>{{ object.brand|default:'Não informada' }}</dd></div>
         <div><dt>Fornecedor preferencial</dt><dd>{{ object.preferred_supplier|default:'Não informado' }}</dd></div>
         <div><dt>Comercializável</dt><dd>{{ object.is_sellable|yesno:'Sim,Não' }}</dd></div>
-        <div><dt>Preço de venda</dt><dd>{% if object.sale_price != None %}R$ {{ object.sale_price|floatformat:2 }}{% else %}Não informado{% endif %}</dd></div>
         <div><dt>Mínimo / Desejado</dt><dd>{{ object.minimum_stock }} / {{ object.target_stock }}</dd></div>
         <div><dt>Descrição</dt><dd>{{ object.description|default:'Não informada' }}</dd></div>
         <div><dt>Observações</dt><dd>{{ object.notes|default:'Nenhuma' }}</dd></div>
@@ -31,6 +30,14 @@
     </section>
   </div>
   <aside class="detail-aside">
+    <section class="panel" aria-labelledby="product-price-title">
+      <div class="panel-head"><h2 id="product-price-title">Preços</h2></div>
+      <div class="price-pair">
+        <div><span>Preço de venda</span><strong>{% if object.sale_price != None %}R$ {{ object.sale_price|floatformat:2 }}{% else %}Não informado{% endif %}</strong></div>
+        <div><span>Preço de custo</span><strong>{% if unit_cost is not None %}R$ {{ unit_cost|floatformat:cost_precision }}{% else %}Indisponível{% endif %}</strong></div>
+        <div><span>Lucro un.</span><strong>{% if unit_margin is not None %}R$ {{ unit_margin|floatformat:2 }}{% else %}Indisponível{% endif %}</strong></div>
+      </div>
+    </section>
     <section class="panel" aria-labelledby="product-stock-title">
       <div class="panel-head"><h2 id="product-stock-title">Estoque</h2></div>
       <div class="stock-triplet">
@@ -40,7 +47,6 @@
       </div>
       <dl class="detail-list">
         <div><dt>Valor de custo</dt><dd>R$ {{ object.stock_balance.stock_value|floatformat:2 }}</dd></div>
-        <div><dt>Custo médio</dt><dd>{% if object.stock_balance.average_cost is not None %}R$ {{ object.stock_balance.average_cost|floatformat:6 }}{% else %}Indisponível{% endif %}</dd></div>
       </dl>
       <a class="btn btn-outline-secondary w-100 mt-3" href="{% url 'inventory:initial' %}?product={{ object.pk }}">Registrar saldo inicial</a>
     </section>

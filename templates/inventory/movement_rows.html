@@ -10,7 +10,7 @@
           <td>{{ movement.product.name }}</td>
           <td>{{ movement.get_movement_type_display }}</td>
           <td class="num">{{ movement.quantity_delta }}</td>
-          <td class="num">{{ movement.value_delta|floatformat:6 }}</td>
+          <td class="num">{{ movement.value_delta|floatformat:cost_precision }}</td>
           <td>{{ movement.created_at }}</td>
         </tr>
         {% empty %}

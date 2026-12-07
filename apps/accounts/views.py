@@ -86,7 +86,10 @@ def preferences(request):
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             user = get_user_model().objects.select_for_update().get(pk=request.user.pk)
-            user.preferences = (user.preferences or {}) | form.cleaned_data
+            cleaned = dict(form.cleaned_data)
+            if not cleaned.get("cost_display"):
+                cleaned.pop("cost_display", None)
+            user.preferences = (user.preferences or {}) | cleaned
             user.save(update_fields=["preferences"])
             audit_event(user, "preferences.updated")
         messages.success(request, "Preferências salvas.")

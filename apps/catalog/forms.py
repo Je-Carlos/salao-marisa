@@ -40,6 +40,12 @@ class ProductForm(StyledForm):
         model = Product
         fields = list(PRODUCT_FIELDS)
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["sale_price"].widget.attrs["data-money"] = "true"
+        self.fields["sale_price"].widget.attrs.setdefault("step", "0.01")
+        self.fields["sale_price"].widget.attrs.setdefault("inputmode", "decimal")
+
 
 class ProductCreateForm(ProductForm):
     initial_quantity = forms.IntegerField(

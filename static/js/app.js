@@ -34,12 +34,94 @@
   if (document.fonts) document.fonts.ready.then(scheduleScrollRegions);
   const pricesNode = document.getElementById('product-prices');
   const productPrices = pricesNode ? JSON.parse(pricesNode.textContent) : {};
-  const money = value => value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const saleForm = document.querySelector('[data-sale-form]');
+  const costPrecision = Number(saleForm?.dataset.costPrecision || 2);
+  const money = value => Number(value || 0).toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const costMoney = value => Number(value || 0).toLocaleString('pt-BR', {
+    minimumFractionDigits: costPrecision,
+    maximumFractionDigits: costPrecision,
+  });
+  const formatMoneyInput = input => {
+    const raw = input.value.trim();
+    if (!raw) return;
+    const value = Number(raw);
+    if (!Number.isFinite(value)) return;
+    input.value = value.toFixed(2);
+  };
+  document.addEventListener('input', event => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !input.matches('input[data-money]')) return;
+    const raw = input.value;
+    const decimals = raw.includes('.') ? raw.split('.')[1].length : 0;
+    if (decimals > 2) {
+      const value = Number(raw);
+      if (Number.isFinite(value)) input.value = (Math.round(value * 100) / 100).toFixed(2);
+    }
+  }, true);
+  document.addEventListener('blur', event => {
+    const input = event.target;
+    if (input instanceof HTMLInputElement && input.matches('input[data-money]')) {
+      formatMoneyInput(input);
+    }
+  }, true);
+  const productEntry = value => {
+    const entry = productPrices[value];
+    if (entry && typeof entry === 'object') return entry;
+    return { price: entry || '', cost: '' };
+  };
+  const lineTotals = row => {
+    const quantity = Math.max(0, Number(row.querySelector('.sale-item-quantity')?.value || 0));
+    const price = Math.max(0, Number(row.querySelector('.sale-item-price')?.value || 0));
+    const type = row.querySelector('.sale-item-discount-type')?.value || '';
+    const input = Math.max(0, Number(row.querySelector('.sale-item-discount')?.value || 0));
+    const base = quantity * price;
+    let discount = 0;
+    if (type === 'FIXED') discount = input;
+    else if (type === 'PERCENT') discount = base * (input / 100);
+    discount = Math.min(Math.max(discount, 0), base);
+    return { base, discount, net: base - discount };
+  };
+  const updateSaleSummary = () => {
+    const subtotalOutput = document.querySelector('[data-summary="subtotal"]');
+    const itemDiscountOutput = document.querySelector('[data-summary="item-discounts"]');
+    const generalDiscountOutput = document.querySelector('[data-summary="general-discount"]');
+    const totalOutput = document.querySelector('[data-summary="total"]');
+    if (!totalOutput) return;
+    let subtotal = 0;
+    let itemDiscounts = 0;
+    let netAfterItems = 0;
+    document.querySelectorAll('[data-sale-item]').forEach(row => {
+      const totals = lineTotals(row);
+      subtotal += totals.base;
+      itemDiscounts += totals.discount;
+      netAfterItems += totals.net;
+    });
+    const generalType = document.querySelector('.general-discount-type');
+    const generalInput = document.querySelector('.general-discount-input');
+    const generalValue = Math.max(0, Number(generalInput?.value || 0));
+    let generalDiscount = 0;
+    if (generalType?.value === 'FIXED') generalDiscount = generalValue;
+    else if (generalType?.value === 'PERCENT') generalDiscount = netAfterItems * (generalValue / 100);
+    generalDiscount = Math.min(Math.max(generalDiscount, 0), netAfterItems);
+    if (subtotalOutput) subtotalOutput.textContent = `R$ ${money(subtotal)}`;
+    if (itemDiscountOutput) itemDiscountOutput.textContent = `R$ ${money(itemDiscounts)}`;
+    if (generalDiscountOutput) generalDiscountOutput.textContent = `R$ ${money(generalDiscount)}`;
+    totalOutput.textContent = `R$ ${money(netAfterItems - generalDiscount)}`;
+  };
   const updateSaleLine = row => {
-    const quantity = Number(row.querySelector('.sale-item-quantity')?.value || 0);
-    const price = Number(row.querySelector('.sale-item-price')?.value || 0);
+    const totals = lineTotals(row);
     const output = row.querySelector('[data-sale-line-total]');
-    if (output) output.textContent = `R$ ${money(quantity * price)}`;
+    if (output) output.textContent = `R$ ${money(totals.net)}`;
+    const product = row.querySelector('.sale-item-product');
+    const costHint = row.querySelector('[data-sale-item-cost]');
+    if (costHint && product) {
+      const cost = productEntry(product.value).cost;
+      costHint.textContent = cost ? `Custo un.: R$ ${costMoney(cost)}` : 'Custo un.: indisponível';
+    }
+    updateSaleSummary();
   };
   const toggleDiscount = (type, input) => {
     if (!type || !input) return;
@@ -55,16 +137,21 @@
     const discountInput = row.querySelector('.sale-item-discount');
     product?.addEventListener('change', () => {
       if (price && (!price.value || price.dataset.autofilled === 'true')) {
-        price.value = productPrices[product.value] || '';
+        price.value = productEntry(product.value).price;
         price.dataset.autofilled = 'true';
       }
       updateSaleLine(row);
     });
     price?.addEventListener('input', () => {
       price.dataset.autofilled = 'false';
+      updateSaleLine(row);
     });
-    discountType?.addEventListener('change', () => toggleDiscount(discountType, discountInput));
-    row.querySelectorAll('.sale-item-quantity, .sale-item-price').forEach(input => {
+    discountType?.addEventListener('change', () => {
+      toggleDiscount(discountType, discountInput);
+      updateSaleLine(row);
+    });
+    discountInput?.addEventListener('input', () => updateSaleLine(row));
+    row.querySelectorAll('.sale-item-quantity').forEach(input => {
       input.addEventListener('input', () => updateSaleLine(row));
     });
     toggleDiscount(discountType, discountInput);
@@ -72,9 +159,14 @@
   };
   const generalType = document.querySelector('.general-discount-type');
   const generalInput = document.querySelector('.general-discount-input');
-  generalType?.addEventListener('change', () => toggleDiscount(generalType, generalInput));
+  generalType?.addEventListener('change', () => {
+    toggleDiscount(generalType, generalInput);
+    updateSaleSummary();
+  });
+  generalInput?.addEventListener('input', updateSaleSummary);
   toggleDiscount(generalType, generalInput);
   document.querySelectorAll('[data-sale-item]').forEach(bindSaleLine);
+  updateSaleSummary();
   document.getElementById('add-purchase-item')?.addEventListener('click', () => {
     const total = document.getElementById('id_items-TOTAL_FORMS');
     if (Number(total.value) >= 100) return;
@@ -102,6 +194,29 @@
     document.getElementById('payment-lines').insertAdjacentHTML('beforeend', html);
     total.value = String(Number(total.value) + 1);
   });
+  const paymentsForm = document.querySelector('[data-sale-payments]');
+  if (paymentsForm) {
+    const saleTotal = Number(paymentsForm.dataset.saleTotal || 0);
+    const balance = paymentsForm.querySelector('[data-payment-balance]');
+    const updatePaymentBalance = () => {
+      if (!balance) return;
+      let paid = 0;
+      paymentsForm.querySelectorAll('input[id^="id_payments-"][id$="-amount"]').forEach(input => {
+        paid += Number(input.value || 0);
+      });
+      const difference = Math.round((paid - saleTotal) * 100) / 100;
+      if (Math.abs(difference) < 0.005) {
+        balance.textContent = 'Pagamentos conferem com o total.';
+      } else if (difference < 0) {
+        balance.textContent = `Faltam R$ ${money(Math.abs(difference))} para o total.`;
+      } else {
+        balance.textContent = `Excedem R$ ${money(difference)} do total.`;
+      }
+    };
+    paymentsForm.addEventListener('input', updatePaymentBalance);
+    paymentsForm.addEventListener('change', updatePaymentBalance);
+    updatePaymentBalance();
+  }
   document.querySelectorAll('[data-add-formset-line]').forEach(button => {
     button.addEventListener('click', () => {
       const prefix = button.dataset.prefix;

@@ -19,7 +19,7 @@
       <div class="panel-head"><h2 id="movement-summary-title">Resumo</h2></div>
       <dl class="detail-list">
         <div><dt>Quantidade antes / variação / depois</dt><dd>{{ object.quantity_before }} / {{ object.quantity_delta }} / {{ object.quantity_after }}</dd></div>
-        <div><dt>Valor antes / variação / depois</dt><dd>{{ object.value_before|floatformat:6 }} / {{ object.value_delta|floatformat:6 }} / {{ object.value_after|floatformat:6 }}</dd></div>
+        <div><dt>Valor antes / variação / depois</dt><dd>{{ object.value_before|floatformat:cost_precision }} / {{ object.value_delta|floatformat:cost_precision }} / {{ object.value_after|floatformat:cost_precision }}</dd></div>
         <div><dt>Versão</dt><dd>{{ object.stock_version }}</dd></div>
         <div><dt>Justificativa</dt><dd>{{ object.reason|default:'Não informada' }}</dd></div>
         <div><dt>Responsável</dt><dd>{{ object.created_by }}</dd></div>
@@ -29,7 +29,7 @@
     <section class="panel" aria-labelledby="movement-corrections-title">
       <div class="panel-head"><h2 id="movement-corrections-title">Correções vinculadas</h2></div>
       {% for correction in object.corrections.all %}
-      <p><a href="{% url 'inventory:movement_detail' correction.pk %}">Correção {{ correction.pk }}</a> · {{ correction.quantity_delta }} unidades · {{ correction.value_delta|floatformat:6 }}</p>
+      <p><a href="{% url 'inventory:movement_detail' correction.pk %}">Correção {{ correction.pk }}</a> · {{ correction.quantity_delta }} unidades · {{ correction.value_delta|floatformat:cost_precision }}</p>
       {% empty %}
       <p class="muted">Nenhuma correção vinculada.</p>
       {% endfor %}

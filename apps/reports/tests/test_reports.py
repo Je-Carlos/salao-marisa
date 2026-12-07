@@ -357,3 +357,25 @@ def test_report_rows_carry_column_kind_for_numeric_alignment(client, actor, cata
     content = response.content.decode()
     assert 'class="num"' in content
     assert "<caption" in content
+
+
+def test_report_cost_display_respects_user_preference(client, actor, catalog):
+    client.force_login(actor)
+    url = reverse("reports:stock", args=["posicao"])
+    rounded = client.get(url)
+    rounded_content = rounded.content.decode()
+    assert "R$ 200,00" in rounded_content
+    assert "R$ 200,000000" not in rounded_content
+    actor.preferences = {"cost_display": "full"}
+    actor.save(update_fields=["preferences"])
+    full = client.get(url)
+    full_content = full.content.decode()
+    assert "R$ 200,000000" in full_content
+
+
+def test_export_csv_rounds_cost_columns_to_cents(client, actor, catalog):
+    client.force_login(actor)
+    response = client.get(reverse("reports:stock", args=["posicao"]), {"exportar": "csv"})
+    text = response.content.decode("utf-8-sig")
+    assert "200,000000" not in text
+    assert "200,00" in text

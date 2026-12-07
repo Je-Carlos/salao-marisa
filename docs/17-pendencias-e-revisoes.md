@@ -93,3 +93,12 @@ Jean autorizou a criação de branch separada e a execução do refresh visual e
 - A navegação atual passou a ser resolvida no servidor, com um único `aria-current`; o logo deixou de ser distorcido.
 - Gate determinístico `tests/gate/test_design_system.py` cobre tokens, contraste, fontes, logo, shell, gráficos e contratos HTMX. Casos de eval local em `tools/evals/design.json`.
 - Evidências, matriz e limitações em `docs/implementation/evidence/design-2.0/`. Homologação humana e decisão de merge continuam pendentes.
+
+## Decisões de execução de 07/12/2026 — valores, custos e revisão de venda
+
+- Custo unitário de compra continua aceitando até 6 casas; a preferência "Exibição dos custos" em Aparência alterna a visualização entre arredondar (2 casas, padrão) e mostrar completo (6 casas).
+- Exportações CSV e XLSX arredondam custos para 2 casas, junto com as telas.
+- Revisão de venda começa com uma linha de pagamento, valor total preenchido e forma de pagamento em branco.
+- Preço de venda e custo unitário aparecem juntos em produto, posição, venda e revisão; o detalhe do produto inclui lucro unitário.
+- Campos de dinheiro têm máscara de 2 casas; o custo unitário fica fora da máscara.
+- O resumo da venda é estimado em tempo real no navegador; o servidor continua sendo a autoridade do rateio e do total.

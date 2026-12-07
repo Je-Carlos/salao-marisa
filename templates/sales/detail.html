@@ -31,12 +31,12 @@
       <div class="table-responsive">
         <table class="table data-table">
           <caption>Itens da venda {{ object.sale_number }}</caption>
-          <thead><tr><th scope="col">Produto</th><th scope="col">SKU</th><th scope="col">Categoria histórica</th><th scope="col" class="num">Qtd.</th><th scope="col" class="num">Preço</th><th scope="col" class="num">Desconto</th><th scope="col" class="num">Rateio geral</th><th scope="col" class="num">Líquido</th><th scope="col" class="num">Custo</th></tr></thead>
+          <thead><tr><th scope="col">Produto</th><th scope="col">SKU</th><th scope="col">Categoria histórica</th><th scope="col" class="num">Qtd.</th><th scope="col" class="num">Preço</th><th scope="col" class="num">Custo un.</th><th scope="col" class="num">Desconto</th><th scope="col" class="num">Rateio geral</th><th scope="col" class="num">Líquido</th><th scope="col" class="num">Custo</th></tr></thead>
           <tbody>
             {% for item in items %}
-            <tr><td>{{ item.product_name_snapshot }}</td><td>{{ item.sku_snapshot }}</td><td>{{ item.category_name_snapshot }}</td><td class="num">{{ item.quantity }}</td><td class="num">R$ {{ item.unit_price|floatformat:2 }}</td><td class="num">R$ {{ item.discount_total|floatformat:2 }}</td><td class="num">R$ {{ item.allocated_discount|floatformat:2 }}</td><td class="num">R$ {{ item.net_total|floatformat:2 }}</td><td class="num">{% if item.cost_total is not None %}R$ {{ item.cost_total|floatformat:6 }}{% else %}Pendente{% endif %}</td></tr>
+            <tr><td>{{ item.product_name_snapshot }}</td><td>{{ item.sku_snapshot }}</td><td>{{ item.category_name_snapshot }}</td><td class="num">{{ item.quantity }}</td><td class="num">R$ {{ item.unit_price|floatformat:2 }}</td><td class="num">{% if item.unit_cost is not None %}R$ {{ item.unit_cost|floatformat:cost_precision }}{% else %}Pendente{% endif %}</td><td class="num">R$ {{ item.discount_total|floatformat:2 }}</td><td class="num">R$ {{ item.allocated_discount|floatformat:2 }}</td><td class="num">R$ {{ item.net_total|floatformat:2 }}</td><td class="num">{% if item.cost_total is not None %}R$ {{ item.cost_total|floatformat:cost_precision }}{% else %}Pendente{% endif %}</td></tr>
             {% empty %}
-            <tr><td colspan="9" class="table-empty">Nenhum item.</td></tr>
+            <tr><td colspan="10" class="table-empty">Nenhum item.</td></tr>
             {% endfor %}
           </tbody>
         </table>
@@ -51,7 +51,7 @@
           <caption>Decomposição do cancelamento</caption>
           <thead><tr><th scope="col">Item</th><th scope="col" class="num">Retornado</th><th scope="col" class="num">Mantido</th><th scope="col" class="num">Perdido</th><th scope="col" class="num">Custo retornado</th><th scope="col" class="num">Custo perdido</th></tr></thead>
           <tbody>
-            {% for detail in cancellation_items %}<tr><td>{{ detail.sale_item.product_name_snapshot }}</td><td class="num">{{ detail.returned_quantity }}</td><td class="num">{{ detail.kept_quantity }}</td><td class="num">{{ detail.lost_quantity }}</td><td class="num">R$ {{ detail.returned_cost|floatformat:6 }}</td><td class="num">R$ {{ detail.lost_cost|floatformat:6 }}</td></tr>{% endfor %}
+            {% for detail in cancellation_items %}<tr><td>{{ detail.sale_item.product_name_snapshot }}</td><td class="num">{{ detail.returned_quantity }}</td><td class="num">{{ detail.kept_quantity }}</td><td class="num">{{ detail.lost_quantity }}</td><td class="num">R$ {{ detail.returned_cost|floatformat:cost_precision }}</td><td class="num">R$ {{ detail.lost_cost|floatformat:cost_precision }}</td></tr>{% endfor %}
           </tbody>
         </table>
       </div>
@@ -87,7 +87,7 @@
         <div><dt>Descontos dos itens</dt><dd>R$ {{ object.item_discount_total|floatformat:2 }}</dd></div>
         <div><dt>Desconto geral ({{ object.get_general_discount_type_display }})</dt><dd>R$ {{ object.general_discount_total|floatformat:2 }}</dd></div>
         <div class="summary-total"><dt>Total</dt><dd>R$ {{ object.net_total|floatformat:2 }}</dd></div>
-        <div><dt>Custo total</dt><dd>R$ {{ object.cost_total|floatformat:6 }}</dd></div>
+        <div><dt>Custo total</dt><dd>R$ {{ object.cost_total|floatformat:cost_precision }}</dd></div>
         <div><dt>Observações</dt><dd>{{ object.notes|default:'Nenhuma' }}</dd></div>
         {% if object.completed_at %}<div><dt>Concluída em</dt><dd>{{ object.completed_at }} por {{ object.completed_by }}</dd></div>{% endif %}
         {% if object.below_cost_confirmed_at %}<div><dt>Abaixo do custo confirmado</dt><dd>{{ object.below_cost_confirmed_at }} por {{ object.below_cost_confirmed_by }}</dd></div>{% endif %}
