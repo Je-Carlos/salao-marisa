@@ -1,4 +1,35 @@
-{% extends 'layouts/app.html' %}{% block content %}<h1>Posição de estoque</h1>
-<div class="d-flex flex-wrap gap-2 mb-3"><a class="btn btn-primary" href="{% url 'inventory:purchase_create' %}">Nova compra</a><a class="btn btn-outline-secondary" href="{% url 'inventory:initial' %}">Saldo inicial</a><a class="btn btn-outline-secondary" href="{% url 'inventory:stock_out' %}">Registrar saída</a><a class="btn btn-outline-secondary" href="{% url 'inventory:adjust' %}">Ajustar estoque</a></div>
-<form method="get" hx-get="{% url 'inventory:position' %}" hx-target="#stock-results" hx-trigger="input changed delay:300ms, submit"><label for="stock-search">Pesquisar SKU, nome, marca ou categoria</label><input class="form-control" id="stock-search" name="q" value="{{ request.GET.q }}"><label for="stock-status">Situação</label><select class="form-select" id="stock-status" name="status"><option value="">Todos</option><option value="low" {% if request.GET.status == 'low' %}selected{% endif %}>Disponível baixo ou zerado</option></select><button class="btn btn-outline-secondary mt-2">Pesquisar</button></form>
-<div id="stock-results">{% include 'inventory/position_results.html' %}</div>{% endblock %}
+{% extends 'layouts/app.html' %}
+{% block title %}Posição de estoque · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Estoque</p>
+    <h1>Posição de estoque</h1>
+    <p class="page-subtitle">Físico, reservado e disponível por produto. O disponível é o saldo livre para novas vendas.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'inventory:purchase_create' %}"><i data-lucide="package-plus" aria-hidden="true"></i>Nova compra</a>
+    <a class="btn btn-outline-secondary" href="{% url 'inventory:initial' %}">Saldo inicial</a>
+    <a class="btn btn-outline-secondary" href="{% url 'inventory:stock_out' %}">Registrar saída</a>
+    <a class="btn btn-outline-secondary" href="{% url 'inventory:adjust' %}">Ajustar estoque</a>
+  </div>
+</div>
+
+<form method="get" class="filter-bar" hx-get="{% url 'inventory:position' %}" hx-target="#stock-results" hx-push-url="true" hx-trigger="submit, input changed delay:300ms from:input, change from:select" aria-label="Filtros de posição de estoque">
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-md-6">
+      <label for="stock-search" class="form-label">Pesquisar SKU, nome, marca ou categoria</label>
+      <input class="form-control" id="stock-search" name="q" value="{{ request.GET.q }}" type="search">
+    </div>
+    <div class="col-12 col-md-4">
+      <label for="stock-status" class="form-label">Situação</label>
+      <select class="form-select" id="stock-status" name="status"><option value="">Todos</option><option value="low" {% if request.GET.status == 'low' %}selected{% endif %}>Disponível baixo ou zerado</option></select>
+    </div>
+    <div class="col-12 col-md-2">
+      <button class="btn btn-secondary w-100" type="submit">Pesquisar</button>
+    </div>
+  </div>
+</form>
+
+<div id="stock-results" class="section">{% include 'inventory/position_results.html' %}</div>
+{% endblock %}

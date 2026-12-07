@@ -310,3 +310,118 @@ def test_empty_report_explains_absence_of_data(client, actor):
     )
     assert response.status_code == 200
     assert "Nenhum dado" in response.content.decode()
+
+
+def test_dashboard_keeps_all_indicators_and_accessible_chart_data(client, actor, catalog):
+    make_sale(actor, catalog[1], 2, Decimal("30"))
+    client.force_login(actor)
+    response = client.get(reverse("reports:dashboard"))
+    assert response.status_code == 200
+    content = response.content.decode()
+    labels = (
+        "Produtos ativos",
+        "Unidades em estoque",
+        "Estoque baixo",
+        "Sem estoque disponível",
+        "Valor de custo",
+        "Valor potencial de venda",
+        "Lucro potencial",
+        "Faturamento bruto",
+        "Faturamento válido",
+        "Vendas válidas",
+        "Unidades vendidas",
+        "CMV",
+        "Lucro bruto",
+        "Margem bruta",
+        "Ticket médio",
+        "Descontos concedidos",
+        "Vendas canceladas",
+    )
+    assert all(label in content for label in labels)
+    assert isinstance(response.context["charts"], dict)
+    assert len(response.context["chart_cards"]) == 8
+    assert content.count('class="metric ') + content.count('class="metric"') == 17
+    assert content.count('class="chart-data"') == 8
+    assert content.count('id="chart-') == 8
+    assert '\\"revenue\\"' not in content
+    assert "Ver dados de evolução do faturamento" in content
+
+
+def test_report_rows_carry_column_kind_for_numeric_alignment(client, actor, catalog):
+    client.force_login(actor)
+    response = client.get(reverse("reports:stock", args=["posicao"]))
+    assert response.status_code == 200
+    first_row = response.context["rows"][0]
+    assert set(first_row[0]) == {"value", "kind"}
+    assert first_row[-1]["kind"] == "cost"
+    content = response.content.decode()
+    assert 'class="num"' in content
+    assert "<caption" in content
+
+
+def test_report_cost_display_respects_user_preference(client, actor, catalog):
+    client.force_login(actor)
+    url = reverse("reports:stock", args=["posicao"])
+    rounded = client.get(url)
+    rounded_content = rounded.content.decode()
+    assert "R$ 200,00" in rounded_content
+    assert "R$ 200,000000" not in rounded_content
+    actor.preferences = {"cost_display": "full"}
+    actor.save(update_fields=["preferences"])
+    full = client.get(url)
+    full_content = full.content.decode()
+    assert "R$ 200,000000" in full_content
+
+
+def test_export_csv_rounds_cost_columns_to_cents(client, actor, catalog):
+    client.force_login(actor)
+    response = client.get(reverse("reports:stock", args=["posicao"]), {"exportar": "csv"})
+    text = response.content.decode("utf-8-sig")
+    assert "200,000000" not in text
+    assert "200,00" in text
+
+
+def test_payment_report_includes_received_and_change(client, actor, catalog):
+    product = catalog[1]
+    sale = services.create_draft(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        data={
+            "sale_date": timezone.localdate(),
+            "items": [
+                {
+                    "product_id": product.pk,
+                    "quantity": 2,
+                    "unit_price": Decimal("30"),
+                    "discount_type": "NONE",
+                    "discount_input": Decimal("0"),
+                }
+            ],
+        },
+    )
+    preview = services.completion_preview(sale=sale, actor=actor)
+    services.finalize_sale(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        sale_id=sale.pk,
+        expected_version=sale.version,
+        payments=[
+            {
+                "payment_method": "CASH",
+                "amount": sale.net_total,
+                "received_amount": Decimal("100.00"),
+            }
+        ],
+        review_token=preview["review_token"],
+    )
+    today = timezone.localdate()
+    _, columns, rows = queries.sales_report("pagamentos", today, today)
+    assert ("recebido", "Recebido", "money") in columns
+    assert ("troco", "Troco", "money") in columns
+    assert rows[0]["recebido"] == Decimal("100.00")
+    assert rows[0]["troco"] == Decimal("40.00")
+    client.force_login(actor)
+    response = client.get(reverse("reports:sales", args=["pagamentos"]), {"exportar": "csv"})
+    text = response.content.decode("utf-8-sig")
+    assert "Recebido;Troco" in text
+    assert "100,00;40,00" in text

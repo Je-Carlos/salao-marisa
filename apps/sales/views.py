@@ -13,9 +13,9 @@ from django.views.generic import DetailView, ListView
 from . import services
 from .forms import (
     CancellationItems,
+    FinalizePayments,
     NewItems,
     OptionalPayments,
-    Payments,
     SaleForm,
     SaleItems,
     cancellation_rows,
@@ -25,15 +25,25 @@ from .forms import (
 from .models import Sale
 
 
+def _annotate_unit_costs(preview):
+    for row in preview.get("items", []):
+        quantity = row["item"].quantity
+        row["unit_cost"] = (row["cost_total"] / quantity) if quantity else None
+    return preview
+
+
 def _sale_context(*, form, formset, title, sale=None):
     from apps.catalog.models import Product
 
-    prices = {
-        str(product.pk): str(product.sale_price)
-        for product in Product.objects.filter(
-            is_active=True, is_sellable=True, sale_price__isnull=False
-        )
-    }
+    prices = {}
+    for product in Product.objects.filter(
+        is_active=True, is_sellable=True, sale_price__isnull=False
+    ).select_related("stock_balance"):
+        average_cost = product.stock_balance.average_cost
+        prices[str(product.pk)] = {
+            "price": str(product.sale_price),
+            "cost": str(average_cost) if average_cost is not None else "",
+        }
     return {
         "form": form,
         "formset": formset,
@@ -178,16 +188,16 @@ class SaleFinalize(LoginRequiredMixin, View):
         except ValidationError as exc:
             messages.error(request, exc.messages[0])
             return redirect("sales:edit", pk=sale.pk)
-        payments = Payments(
+        payments = FinalizePayments(
             prefix="payments",
-            initial=[{"payment_method": "CASH", "amount": sale.net_total}],
+            initial=[{"payment_method": "", "amount": sale.net_total}],
         )
         return render(
             request,
             "sales/finalize.html",
             {
                 "sale": sale,
-                "preview": preview,
+                "preview": _annotate_unit_costs(preview),
                 "formset": payments,
                 "expected_version": sale.version,
                 "request_id": uuid.uuid4(),
@@ -199,7 +209,7 @@ class SaleFinalize(LoginRequiredMixin, View):
         if sale.status != Sale.Status.DRAFT:
             messages.error(request, "Esta venda não está mais em rascunho.")
             return redirect("sales:detail", pk=sale.pk)
-        formset = Payments(request.POST, prefix="payments")
+        formset = FinalizePayments(request.POST, prefix="payments")
         context = {"sale": sale}
         if not formset.is_valid():
             context["error"] = "Revise os pagamentos informados."
@@ -208,6 +218,7 @@ class SaleFinalize(LoginRequiredMixin, View):
                 {
                     "payment_method": row["payment_method"],
                     "amount": row["amount"],
+                    "received_amount": row.get("received_amount") or None,
                     "notes": row.get("notes", ""),
                 }
                 for row in formset.cleaned_data
@@ -236,7 +247,9 @@ class SaleFinalize(LoginRequiredMixin, View):
             messages.error(request, "Esta venda foi alterada em outra sessão.")
             return redirect("sales:detail", pk=sale.pk)
         try:
-            context["preview"] = services.completion_preview(sale=sale, actor=request.user)
+            context["preview"] = _annotate_unit_costs(
+                services.completion_preview(sale=sale, actor=request.user)
+            )
         except ValidationError as exc:
             messages.error(request, exc.messages[0])
             return redirect("sales:edit", pk=sale.pk)
@@ -450,7 +463,13 @@ class SaleDetail(LoginRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["items"] = self.object.items.select_related("product").order_by("pk")
+        items = list(self.object.items.select_related("product").order_by("pk"))
+        for item in items:
+            if item.cost_total is not None and item.quantity:
+                item.unit_cost = item.cost_total / item.quantity
+            else:
+                item.unit_cost = None
+        context["items"] = items
         context["payments"] = self.object.payments.order_by("pk")
         context["reservations"] = self.object.reservations.select_related("product").order_by(
             "product_id"

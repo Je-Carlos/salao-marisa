@@ -1,100 +1,131 @@
-{% extends 'layouts/app.html' %}{% block content %}
-<h1>{{ title }}</h1>
-<p class="text-body-secondary">Escolha o produto, informe a quantidade e confirme o preço. Salvar o rascunho reserva o saldo sem baixar o físico.</p>
-<form method="post" data-prevent-double-submit>{% csrf_token %}
-{{ form.request_id }}{{ form.expected_version }}
-{{ form.non_field_errors }}
-
-<section class="card p-4 mb-3">
-  <h2 class="h5 mb-3">Dados da venda</h2>
-  <div class="row g-3">
-    <div class="col-12 col-md-6">
-      <label class="form-label" for="{{ form.customer_name.id_for_label }}">{{ form.customer_name.label }}</label>
-      {{ form.customer_name }}
-      {% for error in form.customer_name.errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
-    </div>
-    <div class="col-6 col-md-3">
-      <label class="form-label" for="{{ form.sale_date.id_for_label }}">{{ form.sale_date.label }}</label>
-      {{ form.sale_date }}
-      {% for error in form.sale_date.errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
-    </div>
-    <div class="col-12">
-      <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
-      {{ form.notes }}
-      {% for error in form.notes.errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
-    </div>
+{% extends 'layouts/app.html' %}
+{% block title %}{{ title }} · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Vendas</p>
+    <h1>{{ title }}</h1>
+    <p class="page-subtitle">Escolha o produto, informe a quantidade e confirme o preço. Salvar o rascunho reserva o saldo sem baixar o físico.</p>
   </div>
-</section>
-
-<section class="card p-4 mb-3">
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h2 class="h5 mb-0">Itens</h2>
-  </div>
-  <p class="text-body-secondary small">O preço é preenchido pelo cadastro. Altere apenas se houver negociação. Linhas vazias são ignoradas.</p>
-  {{ formset.management_form }}{{ formset.non_form_errors }}
-  <div id="sale-lines">
-    {% for line in formset %}
-    <fieldset class="border rounded p-3 mb-3" data-sale-item>
-      <legend class="h6">Item {{ forloop.counter }}</legend>
-      <div class="row g-3 align-items-start">
-        <div class="col-12 col-lg-4">
-          <label class="form-label" for="{{ line.product.id_for_label }}">Produto</label>
-          {{ line.product }}
-          {% for error in line.product.errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
-        </div>
-        <div class="col-6 col-lg-1">
-          <label class="form-label" for="{{ line.quantity.id_for_label }}">Qtd.</label>
-          {{ line.quantity }}
-          {% for error in line.quantity.errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
-        </div>
-        <div class="col-6 col-lg-2">
-          <label class="form-label" for="{{ line.unit_price.id_for_label }}">Preço un.</label>
-          {{ line.unit_price }}
-          {% for error in line.unit_price.errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
-        </div>
-        <div class="col-6 col-lg-2">
-          <label class="form-label" for="{{ line.discount_type.id_for_label }}">Desconto</label>
-          {{ line.discount_type }}
-          {% for error in line.discount_type.errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
-        </div>
-        <div class="col-6 col-lg-2">
-          <label class="form-label" for="{{ line.discount_input.id_for_label }}">Valor/%</label>
-          {{ line.discount_input }}
-          {% for error in line.discount_input.errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
-        </div>
-        <div class="col-12 col-lg-1">
-          <span class="form-label d-block">Subtotal</span>
-          <output class="form-control-plaintext fw-bold" data-sale-line-total>R$ 0,00</output>
-        </div>
-      </div>
-    </fieldset>
-    {% endfor %}
-  </div>
-  <template id="sale-empty-line"><fieldset class="border rounded p-3 mb-3" data-sale-item><legend class="h6">Novo item</legend><div class="row g-3 align-items-start"><div class="col-12 col-lg-4"><label class="form-label" for="{{ formset.empty_form.product.id_for_label }}">Produto</label>{{ formset.empty_form.product }}</div><div class="col-6 col-lg-1"><label class="form-label" for="{{ formset.empty_form.quantity.id_for_label }}">Qtd.</label>{{ formset.empty_form.quantity }}</div><div class="col-6 col-lg-2"><label class="form-label" for="{{ formset.empty_form.unit_price.id_for_label }}">Preço un.</label>{{ formset.empty_form.unit_price }}</div><div class="col-6 col-lg-2"><label class="form-label" for="{{ formset.empty_form.discount_type.id_for_label }}">Desconto</label>{{ formset.empty_form.discount_type }}</div><div class="col-6 col-lg-2"><label class="form-label" for="{{ formset.empty_form.discount_input.id_for_label }}">Valor/%</label>{{ formset.empty_form.discount_input }}</div><div class="col-12 col-lg-1"><span class="form-label d-block">Subtotal</span><output class="form-control-plaintext fw-bold" data-sale-line-total>R$ 0,00</output></div></div></fieldset></template>
-  <button type="button" class="btn btn-outline-secondary w-100" id="add-sale-item" aria-controls="sale-lines">Adicionar item</button>
-</section>
-
-<section class="card p-4 mb-3">
-  <h2 class="h5 mb-3">Desconto geral</h2>
-  <div class="row g-3 align-items-end">
-    <div class="col-12 col-md-4">
-      <label class="form-label" for="{{ form.general_discount_type.id_for_label }}">Tipo</label>
-      {{ form.general_discount_type }}
-      {% for error in form.general_discount_type.errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
-    </div>
-    <div class="col-12 col-md-4">
-      <label class="form-label" for="{{ form.general_discount_input.id_for_label }}">Valor ou percentual</label>
-      {{ form.general_discount_input }}
-      {% for error in form.general_discount_input.errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
-    </div>
-    <div class="col-12 col-md-4"><p class="text-body-secondary small mb-0">Aplicado depois dos descontos de cada item.</p></div>
-  </div>
-</section>
-
-<div class="d-flex flex-wrap gap-2">
-  <button class="btn btn-primary" type="submit">Salvar rascunho</button>
-  {% if sale %}<a class="btn btn-outline-secondary" href="{% url 'sales:finalize' sale.pk %}">Revisar e finalizar</a><a class="btn btn-outline-danger" href="{% url 'sales:discard' sale.pk %}">Descartar rascunho</a>{% endif %}
 </div>
+
+<form method="post" data-prevent-double-submit data-sale-form data-cost-precision="{{ cost_precision }}">
+  {% csrf_token %}
+  {{ form.request_id }}{{ form.expected_version }}
+  {% if form.non_field_errors %}<div class="alert alert-danger" role="alert"><i data-lucide="circle-alert" aria-hidden="true"></i><div>{{ form.non_field_errors }}</div></div>{% endif %}
+
+  <div class="sale-layout">
+    <div class="sale-main">
+      <section class="panel" aria-labelledby="sale-data-title">
+        <div class="panel-head"><div><h2 id="sale-data-title">Dados da venda</h2><p>Comprador e data comercial.</p></div></div>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="{{ form.customer_name.id_for_label }}">{{ form.customer_name.label }}</label>
+            {{ form.customer_name }}
+            {% for error in form.customer_name.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label" for="{{ form.sale_date.id_for_label }}">{{ form.sale_date.label }}</label>
+            {{ form.sale_date }}
+            {% for error in form.sale_date.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+            {{ form.notes }}
+            {% for error in form.notes.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="sale-items-title">
+        <div class="panel-head"><div><h2 id="sale-items-title">Itens</h2><p>O preço é preenchido pelo cadastro. Altere apenas se houver negociação. Linhas vazias são ignoradas.</p></div></div>
+        {{ formset.management_form }}
+        {% if formset.non_form_errors %}<div class="alert alert-danger" role="alert"><i data-lucide="circle-alert" aria-hidden="true"></i><div>{{ formset.non_form_errors }}</div></div>{% endif %}
+        <div id="sale-lines">
+          {% for line in formset %}
+          <fieldset class="formset-item" data-sale-item data-formset-line>
+            <legend class="formset-legend">
+              <span class="formset-legend-title">Item {{ forloop.counter }}</span>
+              <button type="button" class="formset-remove" data-remove-line><i data-lucide="trash-2" aria-hidden="true"></i>Remover</button>
+            </legend>
+            <span class="visually-hidden">{{ line.DELETE }}</span>
+            <div class="row g-3 align-items-start">
+              <div class="col-12 col-lg-4">
+                <label class="form-label" for="{{ line.product.id_for_label }}">Produto</label>
+                {{ line.product }}
+                {% for error in line.product.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+              </div>
+              <div class="col-6 col-lg-1">
+                <label class="form-label" for="{{ line.quantity.id_for_label }}">Qtd.</label>
+                {{ line.quantity }}
+                {% for error in line.quantity.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+              </div>
+              <div class="col-6 col-lg-2">
+                <label class="form-label" for="{{ line.unit_price.id_for_label }}">Preço un.</label>
+                {{ line.unit_price }}
+                <small class="field-help" data-sale-item-cost>Custo un.: indisponível</small>
+                {% for error in line.unit_price.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+              </div>
+              <div class="col-6 col-lg-2">
+                <label class="form-label" for="{{ line.discount_type.id_for_label }}">Desconto</label>
+                {{ line.discount_type }}
+                {% for error in line.discount_type.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+              </div>
+              <div class="col-6 col-lg-2">
+                <label class="form-label" for="{{ line.discount_input.id_for_label }}">Valor/%</label>
+                {{ line.discount_input }}
+                {% for error in line.discount_input.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+              </div>
+              <div class="col-12 col-lg-1">
+                <span class="form-label d-block">Subtotal</span>
+                <output class="form-control-plaintext fw-bold num sale-line-total" data-sale-line-total>R$ 0,00</output>
+              </div>
+            </div>
+          </fieldset>
+          {% endfor %}
+        </div>
+        <template id="sale-empty-line"><fieldset class="formset-item" data-sale-item data-formset-line><legend class="formset-legend"><span class="formset-legend-title">Novo item</span><button type="button" class="formset-remove" data-remove-line><i data-lucide="trash-2" aria-hidden="true"></i>Remover</button></legend><span class="visually-hidden">{{ formset.empty_form.DELETE }}</span><div class="row g-3 align-items-start"><div class="col-12 col-lg-4"><label class="form-label" for="{{ formset.empty_form.product.id_for_label }}">Produto</label>{{ formset.empty_form.product }}</div><div class="col-6 col-lg-1"><label class="form-label" for="{{ formset.empty_form.quantity.id_for_label }}">Qtd.</label>{{ formset.empty_form.quantity }}</div><div class="col-6 col-lg-2"><label class="form-label" for="{{ formset.empty_form.unit_price.id_for_label }}">Preço un.</label>{{ formset.empty_form.unit_price }}</div><div class="col-6 col-lg-2"><label class="form-label" for="{{ formset.empty_form.discount_type.id_for_label }}">Desconto</label>{{ formset.empty_form.discount_type }}</div><div class="col-6 col-lg-2"><label class="form-label" for="{{ formset.empty_form.discount_input.id_for_label }}">Valor/%</label>{{ formset.empty_form.discount_input }}</div><div class="col-12 col-lg-1"><span class="form-label d-block">Subtotal</span><output class="form-control-plaintext fw-bold num sale-line-total" data-sale-line-total>R$ 0,00</output></div></div></fieldset></template>
+        <button type="button" class="btn btn-outline-secondary mt-3" id="add-sale-item" aria-controls="sale-lines"><i data-lucide="plus" aria-hidden="true"></i>Adicionar item</button>
+      </section>
+
+      <section class="panel" aria-labelledby="sale-discount-title">
+        <div class="panel-head"><div><h2 id="sale-discount-title">Desconto geral</h2><p>Aplicado depois dos descontos de cada item.</p></div></div>
+        <div class="row g-3 align-items-end">
+          <div class="col-12 col-md-4">
+            <label class="form-label" for="{{ form.general_discount_type.id_for_label }}">Tipo</label>
+            {{ form.general_discount_type }}
+            {% for error in form.general_discount_type.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="form-label" for="{{ form.general_discount_input.id_for_label }}">Valor ou percentual</label>
+            {{ form.general_discount_input }}
+            {% for error in form.general_discount_input.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="col-12 col-md-4"><p class="small-muted mb-0">O servidor calcula o rateio exato na revisão.</p></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="sale-aside">
+      <section class="panel sale-summary" aria-labelledby="sale-summary-title">
+        <div class="panel-head"><h2 id="sale-summary-title">Resumo</h2></div>
+        <dl class="summary-list" aria-live="polite">
+          <div><dt>Subtotal</dt><dd data-summary="subtotal">R$ 0,00</dd></div>
+          <div><dt>Descontos dos itens</dt><dd data-summary="item-discounts">R$ 0,00</dd></div>
+          <div><dt>Desconto geral</dt><dd data-summary="general-discount">R$ 0,00</dd></div>
+          <div class="summary-total"><dt>Total estimado</dt><dd data-summary="total">R$ 0,00</dd></div>
+        </dl>
+        <p class="small-muted mt-3">Estimativa no navegador. O servidor calcula o rateio exato e valida o total na revisão.</p>
+        <div class="sale-actions">
+          <button class="btn btn-primary" type="submit"><i data-lucide="save" aria-hidden="true"></i>Salvar rascunho</button>
+          {% if sale %}
+          <a class="btn btn-outline-secondary" href="{% url 'sales:finalize' sale.pk %}">Revisar e finalizar</a>
+          <a class="btn btn-outline-danger" href="{% url 'sales:discard' sale.pk %}">Descartar rascunho</a>
+          {% endif %}
+        </div>
+      </section>
+    </aside>
+  </div>
 </form>
 {% if product_prices %}{{ product_prices|json_script:"product-prices" }}{% endif %}
 {% endblock %}

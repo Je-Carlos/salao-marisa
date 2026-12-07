@@ -1,4 +1,33 @@
-{% if object_list %}
-<div class="table-responsive"><table class="table"><caption>{{ page_obj.paginator.count }} produtos encontrados</caption><thead><tr><th>SKU / Produto</th><th>Categoria</th><th>Preço</th><th>Físico</th><th>Reservado</th><th>Disponível</th></tr></thead><tbody>{% for product in object_list %}<tr><td><a href="{% url 'catalog:product_detail' product.pk %}">{{ product.sku }} · {{ product.name }}</a></td><td>{{ product.category }}</td><td>{% if product.sale_price != None %}R$ {{ product.sale_price|floatformat:2 }}{% else %}—{% endif %}</td><td>{{ product.stock_balance.physical_quantity }}</td><td>{{ product.stock_balance.reserved_quantity }}</td><td>{{ product.stock_balance.available_quantity }}</td></tr>{% endfor %}</tbody></table></div>
-{% else %}<p class="card p-4">Nenhum produto encontrado. Ajuste os filtros ou cadastre um produto.</p>{% endif %}
-{% if is_paginated %}<nav aria-label="Paginação de produtos">{% if page_obj.has_previous %}<a href="?{{ query_string }}&page={{ page_obj.previous_page_number }}" hx-get="?{{ query_string }}&page={{ page_obj.previous_page_number }}" hx-target="#product-results" hx-push-url="true">Anterior</a>{% endif %} <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span> {% if page_obj.has_next %}<a href="?{{ query_string }}&page={{ page_obj.next_page_number }}" hx-get="?{{ query_string }}&page={{ page_obj.next_page_number }}" hx-target="#product-results" hx-push-url="true">Próxima</a>{% endif %}</nav>{% endif %}
+{% url 'catalog:product_create' as create_url %}{% if object_list %}
+<div class="table-card">  <div class="table-responsive">
+    <table class="table data-table">
+      <caption>{{ page_obj.paginator.count }} produto{{ page_obj.paginator.count|pluralize }} encontrado{{ page_obj.paginator.count|pluralize }}</caption>
+      <thead><tr><th scope="col">SKU / Produto</th><th scope="col">Categoria</th><th scope="col" class="num">Preço</th><th scope="col" class="num">Custo un.</th><th scope="col" class="num">Físico</th><th scope="col" class="num">Reservado</th><th scope="col" class="num">Disponível</th></tr></thead>
+      <tbody>
+        {% for product in object_list %}
+        <tr>
+          <td><a href="{% url 'catalog:product_detail' product.pk %}">{{ product.sku }} · {{ product.name }}</a>{% if not product.is_active %}<span class="cell-meta">Inativo</span>{% endif %}</td>
+          <td>{{ product.category }}</td>
+          <td class="num">{% if product.sale_price != None %}R$ {{ product.sale_price|floatformat:2 }}{% else %}—{% endif %}</td>
+          <td class="num">{% if product.stock_balance.average_cost is not None %}R$ {{ product.stock_balance.average_cost|floatformat:cost_precision }}{% else %}Indisponível{% endif %}</td>
+          <td class="num">{{ product.stock_balance.physical_quantity }}</td>
+          <td class="num">{{ product.stock_balance.reserved_quantity }}</td>
+          <td class="num">{{ product.stock_balance.available_quantity }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+  {% include 'components/empty_state.html' with icon="package-search" title="Nenhum produto encontrado" message="Nenhum produto encontrado. Ajuste os filtros ou cadastre um produto." action_url=create_url action_label="Novo produto" %}
+{% endif %}
+{% if is_paginated %}
+<nav class="pagination-bar" aria-label="Paginação de produtos">
+  <span class="pagination-meta">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+  <div class="pagination-actions">
+    {% if page_obj.has_previous %}<a class="btn btn-outline-secondary btn-sm" href="?{{ query_string }}&page={{ page_obj.previous_page_number }}" hx-get="?{{ query_string }}&page={{ page_obj.previous_page_number }}" hx-target="#product-results" hx-push-url="true">Anterior</a>{% endif %}
+    {% if page_obj.has_next %}<a class="btn btn-outline-secondary btn-sm" href="?{{ query_string }}&page={{ page_obj.next_page_number }}" hx-get="?{{ query_string }}&page={{ page_obj.next_page_number }}" hx-target="#product-results" hx-push-url="true">Próxima</a>{% endif %}
+  </div>
+</nav>
+{% endif %}

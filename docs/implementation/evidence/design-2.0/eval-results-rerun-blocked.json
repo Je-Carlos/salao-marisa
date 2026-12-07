@@ -1,0 +1,33 @@
+{
+  "model": "gpt-6.2-astra",
+  "results": [
+    {
+      "id": "design-tokens-contrast",
+      "expected": "PASS",
+      "critical": true,
+      "error": "ValueError: Codex exited 1"
+    },
+    {
+      "id": "design-shell-auth",
+      "expected": "PASS",
+      "critical": true,
+      "error": "ValueError: Codex exited 1"
+    },
+    {
+      "id": "design-dashboard-reports",
+      "expected": "PASS",
+      "critical": true,
+      "error": "ValueError: Codex exited 1"
+    },
+    {
+      "id": "design-form-contracts",
+      "expected": "PASS",
+      "critical": true,
+      "error": "ValueError: Codex exited 1"
+    }
+  ],
+  "passed": false,
+  "accuracy": 0.0,
+  "critical_false_accepts": 0,
+  "errors": 4
+}

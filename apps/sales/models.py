@@ -207,6 +207,12 @@ class SalePayment(models.Model):
     sale = models.ForeignKey(Sale, related_name="payments", on_delete=models.PROTECT)
     payment_method = models.CharField(max_length=25, choices=Method.choices)
     amount = models.DecimalField(max_digits=18, decimal_places=2)
+    received_amount = models.DecimalField(
+        "Valor recebido", max_digits=18, decimal_places=2, null=True, blank=True
+    )
+    change_amount = models.DecimalField(
+        "Troco", max_digits=18, decimal_places=2, null=True, blank=True
+    )
     notes = models.TextField(blank=True)
     origin_payment = models.ForeignKey(
         "self",
@@ -221,7 +227,27 @@ class SalePayment(models.Model):
         db_table = "sale_payments"
         ordering = ["pk"]
         constraints = [
-            models.CheckConstraint(condition=models.Q(amount__gt=0), name="sale_payment_positive")
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name="sale_payment_positive"),
+            models.CheckConstraint(
+                condition=models.Q(received_amount__isnull=True)
+                & models.Q(change_amount__isnull=True)
+                | models.Q(received_amount__isnull=False) & models.Q(change_amount__isnull=False),
+                name="sale_payment_change_pair",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(received_amount__isnull=True)
+                | models.Q(received_amount__gte=models.F("amount")),
+                name="sale_payment_received_covers_amount",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(change_amount__isnull=True)
+                | models.Q(change_amount=models.F("received_amount") - models.F("amount")),
+                name="sale_payment_change_matches",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(payment_method="CASH") | models.Q(received_amount__isnull=True),
+                name="sale_payment_change_cash_only",
+            ),
         ]
 
 

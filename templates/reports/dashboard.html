@@ -1,49 +1,110 @@
-{% extends 'layouts/app.html' %}{% load static %}{% block content %}
-<h1>Dashboard</h1>
-<p>{{ period_label }} · {{ start }} a {{ end }} · estoque atual independente do período</p>
-<form method="get" class="card p-3 mb-3">
-  <div class="row g-3 align-items-end">
-    <div class="col-md-3"><label class="form-label" for="periodo">Período</label><select class="form-select" id="periodo" name="periodo">{% for value, label in period_choices %}<option value="{{ value }}" {% if value == period %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
-    <div class="col-md-3"><label class="form-label" for="de">De</label><input class="form-control" type="date" id="de" name="de" value="{{ request.GET.de }}"></div>
-    <div class="col-md-3"><label class="form-label" for="ate">Até</label><input class="form-control" type="date" id="ate" name="ate" value="{{ request.GET.ate }}"></div>
-    <div class="col-md-3"><button class="btn btn-primary" type="submit">Aplicar</button></div>
+{% extends 'layouts/app.html' %}{% load static %}
+{% block title %}Dashboard · Salão Marisa{% endblock %}
+{% block content %}
+{% with query=request.GET.urlencode %}
+{% url 'reports:sales' 'detalhadas' as url_sales %}
+{% url 'reports:sales' 'lucratividade_periodo' as url_profit %}
+{% url 'reports:sales' 'produtos' as url_products_sold %}
+{% url 'reports:sales' 'descontos' as url_discounts %}
+{% url 'reports:sales' 'canceladas' as url_cancelled %}
+{% url 'reports:stock' 'posicao' as url_stock %}
+{% url 'reports:stock' 'baixo' as url_low %}
+{% url 'catalog:product_list' as url_catalog %}
+{% with link_sales=url_sales|add:"?"|add:query link_profit=url_profit|add:"?"|add:query link_products_sold=url_products_sold|add:"?"|add:query link_discounts=url_discounts|add:"?"|add:query link_cancelled=url_cancelled|add:"?"|add:query %}
+
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Visão geral</p>
+    <h1>Dashboard</h1>
+    <p class="page-subtitle">{{ period_label }} · {{ start|date:"d/m/Y" }} a {{ end|date:"d/m/Y" }}. O estoque atual não depende do período.</p>
   </div>
+  <div class="page-actions">
+    <a class="btn btn-outline-secondary" href="{% url 'inventory:purchase_create' %}"><i data-lucide="package-plus" aria-hidden="true"></i>Nova compra</a>
+    <a class="btn btn-primary" href="{% url 'sales:create' %}"><i data-lucide="plus" aria-hidden="true"></i>Nova venda</a>
+  </div>
+</div>
+
+<form method="get" class="filter-bar" data-period-form>
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-md-3">
+      <label class="form-label" for="periodo">Período</label>
+      <select class="form-select" id="periodo" name="periodo">{% for value, label in period_choices %}<option value="{{ value }}" {% if value == period %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="de">De</label>
+      <input class="form-control" type="date" id="de" name="de" value="{{ start|date:'Y-m-d' }}">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="ate">Até</label>
+      <input class="form-control" type="date" id="ate" name="ate" value="{{ end|date:'Y-m-d' }}">
+    </div>
+    <div class="col-12 col-md-3">
+      <div class="filter-actions">
+        <button class="btn btn-primary" type="submit">Aplicar</button>
+        <a class="btn btn-link" href="{% url 'reports:dashboard' %}">Mês atual</a>
+      </div>
+    </div>
+  </div>
+  <p class="filter-hint">As datas são usadas quando o período é personalizado.</p>
 </form>
-<h2 class="h4">Estoque atual</h2>
-<div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-4">
-  <div class="col"><a class="card h-100 p-3 text-decoration-none" href="{% url 'catalog:product_list' %}"><span class="text-secondary">Produtos ativos</span><strong class="fs-4">{{ stock.active_products }}</strong></a></div>
-  <div class="col"><a class="card h-100 p-3 text-decoration-none" href="{% url 'reports:stock' 'posicao' %}"><span class="text-secondary">Unidades em estoque</span><strong class="fs-4">{{ stock.physical_units }}</strong><small class="d-block">Reservado {{ stock.reserved_units }} · livre {{ stock.available_units }}</small></a></div>
-  <div class="col"><a class="card h-100 p-3 text-decoration-none" href="{% url 'reports:stock' 'baixo' %}"><span class="text-secondary">Estoque baixo</span><strong class="fs-4">{{ stock.low_stock }}</strong></a></div>
-  <div class="col"><a class="card h-100 p-3 text-decoration-none" href="{% url 'reports:stock' 'baixo' %}"><span class="text-secondary">Sem estoque disponível</span><strong class="fs-4">{{ stock.unavailable }}</strong><small class="d-block">Físico zerado {{ stock.unavailable_physical_zero }} · totalmente reservado {{ stock.unavailable_reserved }}</small></a></div>
-  <div class="col"><a class="card h-100 p-3 text-decoration-none" href="{% url 'reports:stock' 'posicao' %}"><span class="text-secondary">Valor de custo</span><strong class="fs-4">R$ {{ stock.stock_cost|floatformat:2 }}</strong></a></div>
-  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">Valor potencial de venda</span><strong class="fs-4">R$ {{ stock.potential_value|floatformat:2 }}</strong></div></div>
-  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">Lucro potencial</span><strong class="fs-4">R$ {{ stock.potential_profit|floatformat:2 }}</strong></div></div>
-</div>
-<h2 class="h4">Comercial no período</h2>
-<div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-4">
-  <div class="col"><a class="card h-100 p-3 text-decoration-none" href="{% url 'reports:sales' 'detalhadas' %}?{{ request.GET.urlencode }}"><span class="text-secondary">Faturamento bruto</span><strong class="fs-4">R$ {{ sales.gross_revenue|floatformat:2 }}</strong></a></div>
-  <div class="col"><a class="card h-100 p-3 text-decoration-none" href="{% url 'reports:sales' 'detalhadas' %}?{{ request.GET.urlencode }}"><span class="text-secondary">Faturamento válido</span><strong class="fs-4">R$ {{ sales.net_revenue|floatformat:2 }}</strong></a></div>
-  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">Vendas válidas</span><strong class="fs-4">{{ sales.sales_count }}</strong></div></div>
-  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">Unidades vendidas</span><strong class="fs-4">{{ sales.units_sold }}</strong></div></div>
-  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">CMV</span><strong class="fs-4">R$ {{ sales.cmv|floatformat:2 }}</strong></div></div>
-  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">Lucro bruto</span><strong class="fs-4">R$ {{ sales.gross_profit|floatformat:2 }}</strong></div></div>
-  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">Margem bruta</span><strong class="fs-4">{% if sales.margin is not None %}{{ sales.margin|floatformat:2 }}%{% else %}Indisponível{% endif %}</strong></div></div>
-  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">Ticket médio</span><strong class="fs-4">{% if sales.average_ticket is not None %}R$ {{ sales.average_ticket|floatformat:2 }}{% else %}Indisponível{% endif %}</strong></div></div>
-  <div class="col"><div class="card h-100 p-3"><span class="text-secondary">Descontos concedidos</span><strong class="fs-4">R$ {{ sales.discounts|floatformat:2 }}</strong></div></div>
-  <div class="col"><a class="card h-100 p-3 text-decoration-none" href="{% url 'reports:sales' 'canceladas' %}?{{ request.GET.urlencode }}"><span class="text-secondary">Vendas canceladas</span><strong class="fs-4">{{ sales.cancelled_count }}</strong></a></div>
-</div>
-<h2 class="h4">Gráficos</h2>
-<div class="row g-3">
-  <div class="col-lg-6"><div class="card p-3"><h3 class="h6">Evolução do faturamento</h3><canvas id="chart-revenue" height="220"></canvas></div></div>
-  <div class="col-lg-6"><div class="card p-3"><h3 class="h6">Evolução do lucro bruto</h3><canvas id="chart-profit" height="220"></canvas></div></div>
-  <div class="col-lg-6"><div class="card p-3"><h3 class="h6">Vendas por modalidade</h3><canvas id="chart-methods" height="220"></canvas></div></div>
-  <div class="col-lg-6"><div class="card p-3"><h3 class="h6">Produtos mais vendidos</h3><canvas id="chart-products" height="220"></canvas></div></div>
-  <div class="col-lg-6"><div class="card p-3"><h3 class="h6">Categorias mais vendidas</h3><canvas id="chart-categories" height="220"></canvas></div></div>
-  <div class="col-lg-6"><div class="card p-3"><h3 class="h6">Produtos mais lucrativos</h3><canvas id="chart-product-profit" height="220"></canvas></div></div>
-  <div class="col-lg-6"><div class="card p-3"><h3 class="h6">Valor de estoque por categoria</h3><canvas id="chart-stock-category" height="220"></canvas></div></div>
-  <div class="col-lg-6"><div class="card p-3"><h3 class="h6">Entradas e saídas</h3><canvas id="chart-flow" height="220"></canvas></div></div>
-</div>
+
+<section class="section" aria-labelledby="summary-title">
+  <div class="section-head">
+    <div><h2 id="summary-title">Resumo do período</h2><p>Indicadores comerciais das vendas válidas.</p></div>
+  </div>
+  <div class="metric-grid metric-grid--4">
+    {% include 'components/metric_card.html' with label="Faturamento válido" value=sales.net_revenue kind="money" href=link_sales detail="Vendas concluídas no período." accent=1 only %}
+    {% include 'components/metric_card.html' with label="Lucro bruto" value=sales.gross_profit kind="money" href=link_profit detail="Faturamento válido menos CMV histórico." accent=1 only %}
+    {% include 'components/metric_card.html' with label="Vendas válidas" value=sales.sales_count href=link_sales detail="Vendas concluídas no período." only %}
+    {% include 'components/metric_card.html' with label="Ticket médio" value=sales.average_ticket kind="money" href=link_sales detail="Por venda válida." only %}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="stock-title">
+  <div class="section-head">
+    <div><h2 id="stock-title">Estoque atual</h2><p>Saldo físico, reservas e valores independentes do período.</p></div>
+  </div>
+  <div class="metric-grid metric-grid--4">
+    {% with tone=stock.low_stock|yesno:"warning," %}{% include 'components/metric_card.html' with label="Estoque baixo" value=stock.low_stock href=url_low tone=tone detail="Disponível igual ou abaixo do mínimo." only %}{% endwith %}
+    {% with tone=stock.unavailable|yesno:"danger," %}{% include 'components/metric_card.html' with label="Sem estoque disponível" value=stock.unavailable href=url_low tone=tone detail="Físico zerado ou totalmente reservado." only %}{% endwith %}
+    {% include 'components/metric_card.html' with label="Produtos ativos" value=stock.active_products href=url_catalog compact=1 only %}
+    <a class="metric metric--compact" href="{{ url_stock }}">
+      <span class="metric-label">Unidades em estoque</span>
+      <strong class="metric-value">{{ stock.physical_units }}</strong>
+      <span class="metric-detail">Reservado {{ stock.reserved_units }} · livre {{ stock.available_units }}</span>
+    </a>
+    {% include 'components/metric_card.html' with label="Valor de custo" value=stock.stock_cost kind="money" href=url_stock compact=1 detail="Custo médio do saldo atual." only %}
+    {% include 'components/metric_card.html' with label="Valor potencial de venda" value=stock.potential_value kind="money" href=url_stock compact=1 detail="Saldo ativo e comercializável." only %}
+    {% include 'components/metric_card.html' with label="Lucro potencial" value=stock.potential_profit kind="money" href=url_stock compact=1 detail="Potencial menos custo." only %}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="charts-title">
+  <div class="section-head">
+    <div><h2 id="charts-title">Gráficos</h2><p>Séries do período comercial e do estoque atual.</p></div>
+  </div>
+  <div class="chart-grid">
+    {% for card in chart_cards %}{% include 'components/chart_card.html' with card=card only %}{% endfor %}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="commercial-title">
+  <div class="section-head">
+    <div><h2 id="commercial-title">Comercial no período</h2><p>Complemento dos indicadores do resumo.</p></div>
+  </div>
+  <div class="metric-grid metric-grid--3">
+    {% include 'components/metric_card.html' with label="Faturamento bruto" value=sales.gross_revenue kind="money" href=link_sales compact=1 only %}
+    {% include 'components/metric_card.html' with label="Unidades vendidas" value=sales.units_sold href=link_products_sold compact=1 only %}
+    {% include 'components/metric_card.html' with label="CMV" value=sales.cmv kind="money" href=link_profit compact=1 detail="Custo histórico dos itens." only %}
+    {% include 'components/metric_card.html' with label="Margem bruta" value=sales.margin kind="percent" href=link_profit compact=1 only %}
+    {% include 'components/metric_card.html' with label="Descontos concedidos" value=sales.discounts kind="money" href=link_discounts compact=1 only %}
+    {% include 'components/metric_card.html' with label="Vendas canceladas" value=sales.cancelled_count href=link_cancelled compact=1 detail="Pela data do cancelamento." only %}
+  </div>
+</section>
+
 {{ charts|json_script:"charts-data" }}
 <script src="{% static 'vendor/chart.umd.min.js' %}"></script>
 <script src="{% static 'js/charts.js' %}"></script>
+{% endwith %}
+{% endwith %}
 {% endblock %}

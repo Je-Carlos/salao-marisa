@@ -1,2 +1,21 @@
 {% extends 'layouts/app.html' %}
-{% block content %}<h1>Excluir cadastro</h1><p>Confirma a exclusão de {{ object }}? Cadastros vinculados são protegidos.</p><form method="post">{% csrf_token %}<button class="btn btn-danger" type="submit">Confirmar exclusão</button></form>{% endblock %}
+{% block title %}Excluir cadastro · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Catálogo</p>
+    <h1>Excluir cadastro</h1>
+    <p class="page-subtitle">Confirme a exclusão de {{ object }}. Cadastros vinculados são protegidos.</p>
+  </div>
+</div>
+<div class="card form-card">
+  <div class="alert alert-warning" role="alert"><i data-lucide="triangle-alert" aria-hidden="true"></i><div><strong>Esta ação não pode ser desfeita.</strong> Se houver vínculos, a exclusão será bloqueada e você poderá inativar o cadastro.</div></div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <button class="btn btn-danger" type="submit">Confirmar exclusão</button>
+      {% if cancel_url %}<a class="btn btn-outline-secondary" href="{{ cancel_url }}">Voltar</a>{% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

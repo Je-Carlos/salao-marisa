@@ -1,0 +1,5 @@
+{% if href %}<a class="metric{% if compact %} metric--compact{% endif %}{% if accent %} metric--accent{% endif %}{% if tone %} metric--{{ tone }}{% endif %}" href="{{ href }}">{% else %}<div class="metric{% if compact %} metric--compact{% endif %}{% if accent %} metric--accent{% endif %}{% if tone %} metric--{{ tone }}{% endif %}">{% endif %}
+  <span class="metric-label">{{ label }}</span>
+  <strong class="metric-value">{% if kind == "money" %}{% if value is None %}Indisponível{% else %}R$ {{ value|floatformat:2 }}{% endif %}{% elif kind == "percent" %}{% if value is None %}Indisponível{% else %}{{ value|floatformat:2 }}%{% endif %}{% else %}{{ value|default_if_none:"Indisponível" }}{% endif %}</strong>
+  {% if detail %}<span class="metric-detail">{{ detail }}</span>{% endif %}
+{% if href %}</a>{% else %}</div>{% endif %}

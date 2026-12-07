@@ -1,45 +1,88 @@
 {% extends 'base.html' %}{% load static %}
 {% block body %}
 <div class="app-shell">
-<aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="navigation" aria-labelledby="navigation-title">
-  <div class="offcanvas-header"><h2 class="offcanvas-title h5" id="navigation-title">Navegação</h2><button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#navigation" aria-label="Fechar menu"></button></div>
-  <div class="brand"><img src="{% static 'images/marisa.svg' %}" alt="Salão Marisa" width="180" height="100"></div>
-  <div class="brand-caption">GESTÃO DO SALÃO</div>
-  <nav aria-label="Menu principal" class="nav flex-column">
-    <a href="{% url 'reports:dashboard' %}" aria-label="Início" class="nav-link"><i data-lucide="house" aria-hidden="true"></i><span>Início</span></a>
-    <p class="nav-section">CATÁLOGO</p>
-    <a href="{% url 'catalog:product_list' %}" aria-label="Produtos" class="nav-link"><i data-lucide="package" aria-hidden="true"></i><span>Produtos</span></a>
-    <a href="{% url 'catalog:category_list' %}" aria-label="Categorias" class="nav-link"><i data-lucide="tags" aria-hidden="true"></i><span>Categorias</span></a>
-    <a href="{% url 'catalog:supplier_list' %}" aria-label="Fornecedores" class="nav-link"><i data-lucide="truck" aria-hidden="true"></i><span>Fornecedores</span></a>
-    <p class="nav-section">ESTOQUE</p>
-    <a href="{% url 'inventory:position' %}" aria-label="Posição de estoque" class="nav-link"><i data-lucide="warehouse" aria-hidden="true"></i><span>Posição de estoque</span></a>
-    <a href="{% url 'inventory:purchase_list' %}" aria-label="Compras" class="nav-link"><i data-lucide="shopping-bag" aria-hidden="true"></i><span>Compras</span></a>
-    <a href="{% url 'inventory:stock_out' %}" aria-label="Saídas" class="nav-link"><i data-lucide="package-minus" aria-hidden="true"></i><span>Saídas</span></a>
-    <a href="{% url 'inventory:adjust' %}" aria-label="Ajustes" class="nav-link"><i data-lucide="sliders-horizontal" aria-hidden="true"></i><span>Ajustes</span></a>
-    <a href="{% url 'inventory:movement_list' %}" aria-label="Movimentações" class="nav-link"><i data-lucide="history" aria-hidden="true"></i><span>Movimentações</span></a>
-    <a href="{% url 'inventory:replenishment' %}" aria-label="Reposição" class="nav-link"><i data-lucide="clipboard-list" aria-hidden="true"></i><span>Reposição</span></a>
-    <a href="{% url 'inventory:inventory_list' %}" aria-label="Inventários" class="nav-link"><i data-lucide="clipboard-check" aria-hidden="true"></i><span>Inventários</span></a>
-    <p class="nav-section">VENDAS</p>
-    <a href="{% url 'sales:create' %}" aria-label="Nova venda" class="nav-link"><i data-lucide="plus-circle" aria-hidden="true"></i><span>Nova venda</span></a>
-    <a href="{% url 'sales:drafts' %}" aria-label="Rascunhos" class="nav-link"><i data-lucide="file-text" aria-hidden="true"></i><span>Rascunhos</span></a>
-    <a href="{% url 'sales:history' %}" aria-label="Histórico de vendas" class="nav-link"><i data-lucide="receipt" aria-hidden="true"></i><span>Histórico de vendas</span></a>
-    <p class="nav-section">GESTÃO</p>
-    <a href="{% url 'reports:center' %}" aria-label="Relatórios" class="nav-link"><i data-lucide="bar-chart-3" aria-hidden="true"></i><span>Relatórios</span></a>
-    <p class="nav-section">PREFERÊNCIAS</p>
-    <a href="{% url 'accounts:preferences' %}" aria-label="Aparência" class="nav-link"><i data-lucide="settings" aria-hidden="true"></i><span>Aparência</span></a>
-  </nav>
-  <div class="sidebar-footer"><span>Salão Marisa</span><small>Controle com clareza.</small></div>
+<aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="navigation" aria-label="Navegação">
+  <div class="offcanvas-header">
+    <h2 class="offcanvas-title h6" id="navigation-title">Navegação</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#navigation" aria-label="Fechar menu"></button>
+  </div>
+  <a class="brand" href="{% url 'reports:dashboard' %}" title="Salão Marisa" aria-label="Salão Marisa, ir para o início">
+    <img src="{% static 'images/marisa.svg' %}" alt="Salão Marisa" width="291" height="291">
+  </a>
+  <p class="brand-caption">GESTÃO DO SALÃO</p>
+
+  <form method="post" action="{% url 'accounts:sidebar_toggle' %}" class="sidebar-collapse-form" data-sidebar-toggle data-no-busy>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" class="sidebar-collapse" title="{% if visual_preferences.sidebar_collapsed %}Expandir menu{% else %}Recolher menu{% endif %}" aria-label="{% if visual_preferences.sidebar_collapsed %}Expandir menu{% else %}Recolher menu{% endif %}" aria-pressed="{{ visual_preferences.sidebar_collapsed|yesno:'true,false' }}">
+      <span class="sidebar-collapse-icon icon-collapse" aria-hidden="true"><i data-lucide="panel-left-close"></i></span>
+      <span class="sidebar-collapse-icon icon-expand" aria-hidden="true"><i data-lucide="panel-left-open"></i></span>
+      <span class="sidebar-collapse-label">{% if visual_preferences.sidebar_collapsed %}Expandir{% else %}Recolher{% endif %}</span>
+    </button>
+  </form>
+
+  <div class="sidebar-shortcuts">
+    <a class="btn btn-primary" href="{% url 'sales:create' %}" title="Nova venda"{% if nav_active == 'sale_new' %} aria-current="page"{% endif %}><i data-lucide="plus" aria-hidden="true"></i><span>Nova venda</span></a>
+    <a class="btn btn-outline-secondary" href="{% url 'inventory:purchase_create' %}" title="Nova compra"{% if nav_active == 'purchase_new' %} aria-current="page"{% endif %}><i data-lucide="package-plus" aria-hidden="true"></i><span>Nova compra</span></a>
+  </div>
+
+  <div class="sidebar-nav">
+    <nav aria-label="Menu principal" class="nav flex-column">
+      <a href="{% url 'reports:dashboard' %}" aria-label="Início" title="Início" class="nav-link"{% if nav_active == 'dashboard' %} aria-current="page"{% endif %}><i data-lucide="house" aria-hidden="true"></i><span>Início</span></a>
+
+      <p class="nav-section">CATÁLOGO</p>
+      <a href="{% url 'catalog:product_list' %}" aria-label="Produtos" title="Produtos" class="nav-link"{% if nav_active == 'products' %} aria-current="page"{% endif %}><i data-lucide="package" aria-hidden="true"></i><span>Produtos</span></a>
+      <a href="{% url 'catalog:category_list' %}" aria-label="Categorias" title="Categorias" class="nav-link"{% if nav_active == 'categories' %} aria-current="page"{% endif %}><i data-lucide="tags" aria-hidden="true"></i><span>Categorias</span></a>
+      <a href="{% url 'catalog:supplier_list' %}" aria-label="Fornecedores" title="Fornecedores" class="nav-link"{% if nav_active == 'suppliers' %} aria-current="page"{% endif %}><i data-lucide="truck" aria-hidden="true"></i><span>Fornecedores</span></a>
+
+      <p class="nav-section">ESTOQUE</p>
+      <a href="{% url 'inventory:position' %}" aria-label="Posição de estoque" title="Posição de estoque" class="nav-link"{% if nav_active == 'position' %} aria-current="page"{% endif %}><i data-lucide="warehouse" aria-hidden="true"></i><span>Posição de estoque</span></a>
+      <a href="{% url 'inventory:purchase_list' %}" aria-label="Compras" title="Compras" class="nav-link"{% if nav_active == 'purchases' %} aria-current="page"{% endif %}><i data-lucide="shopping-bag" aria-hidden="true"></i><span>Compras</span></a>
+      <a href="{% url 'inventory:stock_out' %}" aria-label="Saídas" title="Saídas" class="nav-link"{% if nav_active == 'stock_out' %} aria-current="page"{% endif %}><i data-lucide="package-minus" aria-hidden="true"></i><span>Saídas</span></a>
+      <a href="{% url 'inventory:adjust' %}" aria-label="Ajustes" title="Ajustes" class="nav-link"{% if nav_active == 'adjust' %} aria-current="page"{% endif %}><i data-lucide="sliders-horizontal" aria-hidden="true"></i><span>Ajustes</span></a>
+      <a href="{% url 'inventory:movement_list' %}" aria-label="Movimentações" title="Movimentações" class="nav-link"{% if nav_active == 'movements' %} aria-current="page"{% endif %}><i data-lucide="history" aria-hidden="true"></i><span>Movimentações</span></a>
+      <a href="{% url 'inventory:replenishment' %}" aria-label="Reposição" title="Reposição" class="nav-link"{% if nav_active == 'replenishment' %} aria-current="page"{% endif %}><i data-lucide="clipboard-list" aria-hidden="true"></i><span>Reposição</span></a>
+      <a href="{% url 'inventory:inventory_list' %}" aria-label="Inventários" title="Inventários" class="nav-link"{% if nav_active == 'inventories' %} aria-current="page"{% endif %}><i data-lucide="clipboard-check" aria-hidden="true"></i><span>Inventários</span></a>
+
+      <p class="nav-section">VENDAS</p>
+      <a href="{% url 'sales:drafts' %}" aria-label="Rascunhos" title="Rascunhos" class="nav-link"{% if nav_active == 'drafts' %} aria-current="page"{% endif %}><i data-lucide="file-text" aria-hidden="true"></i><span>Rascunhos</span></a>
+      <a href="{% url 'sales:history' %}" aria-label="Histórico de vendas" title="Histórico de vendas" class="nav-link"{% if nav_active == 'sales' %} aria-current="page"{% endif %}><i data-lucide="receipt" aria-hidden="true"></i><span>Histórico de vendas</span></a>
+
+      <p class="nav-section">GESTÃO</p>
+      <a href="{% url 'reports:center' %}" aria-label="Relatórios" title="Relatórios" class="nav-link"{% if nav_active == 'reports' %} aria-current="page"{% endif %}><i data-lucide="chart-no-axes-column" aria-hidden="true"></i><span>Relatórios</span></a>
+      <a href="{% url 'accounts:preferences' %}" aria-label="Aparência" title="Aparência" class="nav-link"{% if nav_active == 'preferences' %} aria-current="page"{% endif %}><i data-lucide="settings-2" aria-hidden="true"></i><span>Aparência</span></a>
+    </nav>
+  </div>
 </aside>
+
 <div class="app-main">
-<header class="app-header">
- <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#navigation" aria-controls="navigation" aria-label="Abrir menu"><i data-lucide="menu" aria-hidden="true"></i></button>
- <span class="header-label">Seu salão, organizado.</span>
- <div class="header-account"><span>{{ request.user.get_short_name|default:request.user.username }}</span><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="btn btn-outline-secondary">Sair</button></form></div>
-</header>
-<main id="main-content" class="page-content" tabindex="-1">
-{% include 'components/messages.html' %}
-{% block content %}{% endblock %}
-</main>
-<footer class="page-footer">SALÃO MARISA <span>Gestão de produtos</span></footer>
-</div></div>
+  <header class="app-header">
+    <button class="btn btn-outline-secondary menu-toggle d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Abrir menu"><i data-lucide="menu" aria-hidden="true"></i></button>
+    <div class="header-context">
+      <span class="header-kicker">Salão Marisa</span>
+      <span class="header-section">{{ nav_active_label|default:"Painel" }}</span>
+    </div>
+    <div class="header-tools">
+      {% now "l, j \d\e F" as today %}<time class="header-date" datetime="{% now 'Y-m-d' %}">{{ today|lower }}</time>
+      <div class="dropdown">
+        <button class="account-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Conta de {{ request.user.get_short_name|default:request.user.username }}">
+          <span class="avatar" aria-hidden="true">{{ request.user.get_short_name|default:request.user.username|slice:":1"|upper }}</span>
+          <span class="account-name">{{ request.user.get_short_name|default:request.user.username }}</span>
+          <i data-lucide="chevron-down" aria-hidden="true"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><span class="dropdown-header">{{ request.user.get_full_name|default:request.user.username }}</span></li>
+          <li><a class="dropdown-item" href="{% url 'accounts:preferences' %}"><i data-lucide="sliders-horizontal" aria-hidden="true"></i>Preferências</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="dropdown-item"><i data-lucide="log-out" aria-hidden="true"></i>Sair</button></form></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+  <main id="main-content" class="page-content" tabindex="-1">
+    {% include 'components/messages.html' %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</div>
 {% endblock %}

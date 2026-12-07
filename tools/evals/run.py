@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 MODEL = "gpt-6.2-astra"
+SAFE_SUFFIXES = {".py", ".sh", ".yaml", ".yml", ".css", ".js", ".html", ".md", ".json", ".txt"}
 SCHEMA = {
     "type": "object",
     "properties": {
@@ -44,7 +45,7 @@ def evaluate(case, model=MODEL):
         sources = {}
         for name in case["source_paths"]:
             source = (project / name).resolve()
-            if not source.is_relative_to(project) or source.suffix not in (".py", ".sh", ".yaml"):
+            if not source.is_relative_to(project) or source.suffix not in SAFE_SUFFIXES:
                 raise ValueError("Unsafe source path")
             sources[name] = source.read_text()
         case["behavior"] = (

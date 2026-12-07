@@ -80,3 +80,34 @@ Jean autorizou o planejamento e a implementação da v0.7.0 na branch `feature/v
 - Sem entidade nova e sem migration de negócio; a fonte continua sendo models existentes.
 
 Merge, tag, produção e v0.8.0 dependem de autorização separada. Merge autorizado em 07/12/2026 e integrado na main em `8aca0e1`; tag, produção e v0.8.0 seguem pendentes.
+
+## Decisões de execução de 07/12/2026 — Design System 2.0
+
+Jean autorizou a criação de branch separada e a execução do refresh visual em 07/12/2026. A implementação está em `design/ui-refresh`, a partir de `d0b58d7` (v0.7.0). Não há merge, tag ou deploy de produção.
+
+- `DESIGN.md` na raiz é a especificação aprovada; `docs/09-ux-ui.md` foi alinhado e `AGENTS.md` passou a remeter ao documento.
+- A direção preserva os tokens aprovados, o logo original sobre branco, Playfair/Inter locais e os temas claro/escuro/automático. Dourado é acento, não preenchimento dominante.
+- O refresh usa somente Django Templates, Bootstrap 5.3.3, CSS próprio, JS nativo, Lucide 0.468.0 e Chart.js local. Nenhuma dependência de runtime foi adicionada.
+- O shell, componentes, dashboard, relatórios, catálogo, estoque, vendas, login, preferências e erros foram atualizados sem alterar modelos, migrações, cálculos, permissões, endpoints ou contratos de formulários.
+- Corrigido o gráfico que não renderizava por JSON serializado duas vezes; os oito gráficos agora têm alternativa textual e estado vazio.
+- A navegação atual passou a ser resolvida no servidor, com um único `aria-current`; o logo deixou de ser distorcido.
+- Gate determinístico `tests/gate/test_design_system.py` cobre tokens, contraste, fontes, logo, shell, gráficos e contratos HTMX. Casos de eval local em `tools/evals/design.json`.
+- Evidências, matriz e limitações em `docs/implementation/evidence/design-2.0/`. Homologação humana e decisão de merge continuam pendentes.
+
+## Decisões de execução de 07/12/2026 — valores, custos e revisão de venda
+
+- Custo unitário de compra continua aceitando até 6 casas; a preferência "Exibição dos custos" em Aparência alterna a visualização entre arredondar (2 casas, padrão) e mostrar completo (6 casas).
+- Exportações CSV e XLSX arredondam custos para 2 casas, junto com as telas.
+- Revisão de venda começa com uma linha de pagamento, valor total preenchido e forma de pagamento em branco.
+- Preço de venda e custo unitário aparecem juntos em produto, posição, venda e revisão; o detalhe do produto inclui lucro unitário.
+- Campos de dinheiro têm máscara de 2 casas; o custo unitário fica fora da máscara.
+- O resumo da venda é estimado em tempo real no navegador; o servidor continua sendo a autoridade do rateio e do total.
+
+## Decisões de execução de 07/12/2026 — linhas removíveis e troco
+
+- Compra começa com uma linha e permite adicionar e remover; a última linha visível não pode ser removida. O servidor ignora linhas marcadas para remoção e exige ao menos um item.
+- Venda segue o mesmo padrão, com remoção de itens e resumo recalculado sem as linhas removidas.
+- Pagamento em dinheiro pode registrar valor recebido e troco. `sale_payments` ganhou `received_amount` e `change_amount`, com constraints de par, cobertura e vínculo com CASH; migration `sales.0006`.
+- O troco é recebido menos o valor creditado; não altera o total da venda, aparece no detalhe e no relatório de pagamentos (colunas Recebido e Troco).
+- PIX, débito, crédito, transferência e outro não aceitam recebido nem troco.
+- Nenhuma aplicação em produção; o banco de demonstração recebeu a migration.

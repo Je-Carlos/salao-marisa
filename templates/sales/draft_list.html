@@ -1,3 +1,42 @@
-{% extends 'layouts/app.html' %}{% block content %}
-<h1>Rascunhos de venda</h1><a class="btn btn-primary" href="{% url 'sales:create' %}">Nova venda</a>
-<div class="table-responsive mt-3"><table class="table"><thead><tr><th>Venda</th><th>Comprador</th><th>Data comercial</th><th>Reservado</th><th>Total</th><th>Atualizado</th><th></th></tr></thead><tbody>{% for sale in object_list %}<tr><td>{{ sale.sale_number }}</td><td>{{ sale.customer_name|default:'Não informado' }}</td><td>{{ sale.sale_date }}</td><td>{{ sale.reserved_units|default:0 }} un.</td><td>R$ {{ sale.net_total|floatformat:2 }}</td><td>há {{ sale.updated_at|timesince }}</td><td><a href="{% url 'sales:edit' sale.pk %}">Retomar</a> · <a href="{% url 'sales:finalize' sale.pk %}">Finalizar</a> · <a href="{% url 'sales:discard' sale.pk %}">Descartar</a></td></tr>{% empty %}<tr><td colspan="7">Nenhum rascunho ativo.</td></tr>{% endfor %}</tbody></table></div>{% include 'inventory/pagination.html' %}{% endblock %}
+{% extends 'layouts/app.html' %}
+{% block title %}Rascunhos de venda · Salão Marisa{% endblock %}
+{% block content %}
+{% url 'sales:create' as create_url %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Vendas</p>
+    <h1>Rascunhos de venda</h1>
+    <p class="page-subtitle">Reservas ativas sem baixa física. Retome, finalize ou descarte com confirmação.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-primary" href="{% url 'sales:create' %}"><i data-lucide="plus" aria-hidden="true"></i>Nova venda</a></div>
+</div>
+
+<div class="section">
+{% if object_list %}
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="table data-table">
+        <caption>Rascunhos ativos</caption>
+        <thead><tr><th scope="col">Venda</th><th scope="col">Comprador</th><th scope="col">Data comercial</th><th scope="col" class="num">Reservado</th><th scope="col" class="num">Total</th><th scope="col">Atualizado</th><th scope="col">Ações</th></tr></thead>
+        <tbody>
+          {% for sale in object_list %}
+          <tr>
+            <td>{{ sale.sale_number }}</td>
+            <td>{{ sale.customer_name|default:'Não informado' }}</td>
+            <td>{{ sale.sale_date }}</td>
+            <td class="num">{{ sale.reserved_units|default:0 }} un.</td>
+            <td class="num">R$ {{ sale.net_total|floatformat:2 }}</td>
+            <td>há {{ sale.updated_at|timesince }}</td>
+            <td><a href="{% url 'sales:edit' sale.pk %}" aria-label="Retomar venda {{ sale.sale_number }}">Retomar</a> · <a href="{% url 'sales:finalize' sale.pk %}" aria-label="Finalizar venda {{ sale.sale_number }}">Finalizar</a> · <a href="{% url 'sales:discard' sale.pk %}" aria-label="Descartar venda {{ sale.sale_number }}">Descartar</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% include 'inventory/pagination.html' %}
+{% else %}
+  {% include 'components/empty_state.html' with icon="file-text" title="Nenhum rascunho ativo" message="Nenhum rascunho ativo." action_url=create_url action_label="Nova venda" %}
+{% endif %}
+</div>
+{% endblock %}

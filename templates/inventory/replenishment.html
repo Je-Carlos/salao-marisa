@@ -1,4 +1,45 @@
-{% extends 'layouts/app.html' %}{% block content %}<h1>Reposição sugerida</h1>
-<p>Produtos ativos e comercializáveis com disponível igual ou abaixo do mínimo. A sugestão não altera o estoque.</p>
-<form method="get"><label for="replenishment-search">Pesquisar SKU, nome ou marca</label><input class="form-control" id="replenishment-search" name="q" value="{{ request.GET.q }}"><button class="btn btn-outline-secondary mt-2">Pesquisar</button></form>
-<div class="table-responsive mt-3"><table class="table"><thead><tr><th>Produto</th><th>Físico</th><th>Reservado</th><th>Disponível</th><th>Mínimo</th><th>Desejado</th><th>Sugestão</th></tr></thead><tbody>{% for row in rows %}<tr><td><a href="{% url 'catalog:product_detail' row.balance.product_id %}">{{ row.balance.product.sku }} {{ row.balance.product.name }}</a>{% if row.balance.physical_quantity == 0 %}<small class="d-block">Físico zerado</small>{% elif row.balance.available_quantity == 0 %}<small class="d-block">Totalmente reservado</small>{% endif %}</td><td>{{ row.balance.physical_quantity }}</td><td>{{ row.balance.reserved_quantity }}</td><td>{{ row.balance.available_quantity }}</td><td>{{ row.balance.product.minimum_stock }}</td><td>{{ row.balance.product.target_stock }}</td><td>{{ row.suggestion }} un.</td></tr>{% empty %}<tr><td colspan="7">Nenhum produto precisa de reposição.</td></tr>{% endfor %}</tbody></table></div>{% include 'inventory/pagination.html' %}{% endblock %}
+{% extends 'layouts/app.html' %}
+{% block title %}Reposição sugerida · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Estoque</p>
+    <h1>Reposição sugerida</h1>
+    <p class="page-subtitle">Produtos ativos e comercializáveis com disponível igual ou abaixo do mínimo. A sugestão não altera o estoque.</p>
+  </div>
+</div>
+
+<form method="get" class="filter-bar" aria-label="Filtros de reposição">
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-md-6"><label class="form-label" for="replenishment-search">Pesquisar SKU, nome ou marca</label><input class="form-control" id="replenishment-search" name="q" value="{{ request.GET.q }}" type="search"></div>
+    <div class="col-12 col-md-3"><button class="btn btn-secondary w-100" type="submit">Pesquisar</button></div>
+  </div>
+</form>
+
+<div class="section">
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="table data-table">
+        <caption>Sugestão de reposição</caption>
+        <thead><tr><th scope="col">Produto</th><th scope="col" class="num">Físico</th><th scope="col" class="num">Reservado</th><th scope="col" class="num">Disponível</th><th scope="col" class="num">Mínimo</th><th scope="col" class="num">Desejado</th><th scope="col" class="num">Sugestão</th></tr></thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td><a href="{% url 'catalog:product_detail' row.balance.product_id %}">{{ row.balance.product.sku }} {{ row.balance.product.name }}</a>{% if row.balance.physical_quantity == 0 %}<span class="cell-meta">Físico zerado</span>{% elif row.balance.available_quantity == 0 %}<span class="cell-meta">Totalmente reservado</span>{% endif %}</td>
+            <td class="num">{{ row.balance.physical_quantity }}</td>
+            <td class="num">{{ row.balance.reserved_quantity }}</td>
+            <td class="num">{{ row.balance.available_quantity }}</td>
+            <td class="num">{{ row.balance.product.minimum_stock }}</td>
+            <td class="num">{{ row.balance.product.target_stock }}</td>
+            <td class="num">{{ row.suggestion }} un.</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="table-empty">Nenhum produto precisa de reposição.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% include 'inventory/pagination.html' %}
+</div>
+{% endblock %}

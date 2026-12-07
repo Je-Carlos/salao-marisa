@@ -1,2 +1,44 @@
-{% extends 'layouts/app.html' %}
-{% block content %}<h1>{{ title }}</h1>{% if kind == 'category' %}<a class="btn btn-primary" href="{% url 'catalog:category_create' %}">Nova categoria</a>{% else %}<a class="btn btn-primary" href="{% url 'catalog:supplier_create' %}">Novo fornecedor</a>{% endif %}<div class="table-responsive mt-3"><table class="table"><thead><tr><th>Nome</th><th>Ativo</th><th>Ações</th></tr></thead><tbody>{% for item in object_list %}<tr><td>{{ item.name }}</td><td>{{ item.is_active|yesno:'Sim,Não' }}</td><td>{% if kind == 'category' %}<a href="{% url 'catalog:category_update' item.pk %}">Editar</a> · <a href="{% url 'catalog:category_delete' item.pk %}">Excluir</a>{% else %}<a href="{% url 'catalog:supplier_update' item.pk %}">Editar</a> · <a href="{% url 'catalog:supplier_delete' item.pk %}">Excluir</a>{% endif %}</td></tr>{% empty %}<tr><td colspan="3">Nenhum cadastro encontrado.</td></tr>{% endfor %}</tbody></table></div>{% if is_paginated %}<nav aria-label="Paginação">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %} Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }} {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}</nav>{% endif %}{% endblock %}
+{% extends "layouts/app.html" %}
+{% block title %}{{ title }} · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Catálogo</p>
+    <h1>{{ title }}</h1>
+    <p class="page-subtitle">{% if kind == 'category' %}Organize os grupos usados no cadastro de produtos.{% else %}Contatos e origem das compras de estoque.{% endif %}</p>
+  </div>
+  <div class="page-actions">
+    {% if kind == 'category' %}<a class="btn btn-primary" href="{% url 'catalog:category_create' %}"><i data-lucide="plus" aria-hidden="true"></i>Nova categoria</a>{% else %}<a class="btn btn-primary" href="{% url 'catalog:supplier_create' %}"><i data-lucide="plus" aria-hidden="true"></i>Novo fornecedor</a>{% endif %}
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table data-table">
+      <caption>{{ page_obj.paginator.count }} cadastro{{ page_obj.paginator.count|pluralize }}</caption>
+      <thead><tr><th scope="col">Nome</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead>
+      <tbody>
+        {% for item in object_list %}
+        <tr>
+          <td><span class="cell-title">{{ item.name }}</span>{% if item.contact_name %}<span class="cell-meta">{{ item.contact_name }}</span>{% endif %}</td>
+          <td>{% if item.is_active %}{% include 'components/status_badge.html' with label="Ativo" tone="success" only %}{% else %}{% include 'components/status_badge.html' with label="Inativo" tone="neutral" only %}{% endif %}</td>
+          <td>{% if kind == 'category' %}<a href="{% url 'catalog:category_update' item.pk %}" aria-label="Editar {{ item.name }}">Editar</a> · <a href="{% url 'catalog:category_delete' item.pk %}" aria-label="Excluir {{ item.name }}">Excluir</a>{% else %}<a href="{% url 'catalog:supplier_update' item.pk %}" aria-label="Editar {{ item.name }}">Editar</a> · <a href="{% url 'catalog:supplier_delete' item.pk %}" aria-label="Excluir {{ item.name }}">Excluir</a>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="table-empty">Nenhum cadastro encontrado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if is_paginated %}
+<nav class="pagination-bar" aria-label="Paginação de {{ title|lower }}">
+  <span class="pagination-meta">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+  <div class="pagination-actions">
+    {% if page_obj.has_previous %}<a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+    {% if page_obj.has_next %}<a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}
+  </div>
+</nav>
+{% endif %}
+{% endblock %}

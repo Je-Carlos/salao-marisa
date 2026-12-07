@@ -1,0 +1,6 @@
+<div class="field">
+  <label class="form-label" for="{{ field.id_for_label }}">{{ label|default:field.label }}</label>
+  {{ field }}
+  {% if help_text %}<p class="field-help">{{ help_text }}</p>{% endif %}
+  {% for error in field.errors %}<p class="field-error" role="alert"><i data-lucide="circle-alert" aria-hidden="true"></i><span>{{ error }}</span></p>{% endfor %}
+</div>

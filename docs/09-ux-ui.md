@@ -1,6 +1,8 @@
 # UX/UI — identidade revisada e aprovada
 
-A guideline preta, branca e dourada substitui integralmente vinho/rosé e monograma conceitual. Usar SVG original em `static/images/marisa.svg`, sem distorção, sobre superfície branca inclusive no menu escuro. Playfair Display (institucional), Inter (operacional), Lucide, Bootstrap 5.3 e CSS próprio. Recursos locais WOFF2 e licenças a incorporar na implementação; não incluídos neste pacote. Elegância minimalista sem prejudicar eficiência. Favicon a definir.
+A guideline preta, branca e dourada substitui integralmente vinho/rosé e monograma conceitual. Usar SVG original em `static/images/marisa.svg`, sem distorção, sobre superfície branca inclusive no menu escuro. Playfair Display (institucional), Inter (operacional), Lucide, Bootstrap 5.3 e CSS próprio. Recursos locais WOFF2 e licenças a incorporar na implementação; não incluídos neste pacote. Elegância minimalista sem prejudicar eficiência.
+
+A evolução visual 2.0 está especificada em [DESIGN.md](../DESIGN.md) e implementada na branch `design/ui-refresh`: shell editorial, componentes de métrica/gráfico/estado vazio, tabelas com números alinhados, gráficos com alternativa textual e autenticação em dois painéis. Os tokens aprovados abaixo continuam sendo a fonte; nenhuma funcionalidade, cálculo ou contrato foi alterado. Favicon a definir.
 
 | Token | Claro | Escuro |
 | --- | --- | --- |
@@ -22,9 +24,13 @@ Tema claro, escuro e automático pelo dispositivo aprovados; persistir em users.
 
 Botões primário/secundário/destrutivo com confirmação, cards branco/escuro, tabelas com filtros e paginação, valores à direita, campos rotulados, quantidades inteiras, erros junto do campo, toasts para sucesso, alertas persistentes para bloqueios, modais curtos e páginas para formulários complexos. Espaçamentos 4/8/12/16/24/32 px, raio 8–12 px. Foco visível, teclado, leitores de tela, contraste WCAG 2.2 AA como objetivo, não certificado. Estados: carregando, sucesso, erro, vazio, conexão perdida, sessão expirada, conflito de edição/reserva, backup atrasado. Evitar duplo envio, preservar digitação quando viável, sem afirmar gravação antes do servidor confirmar.
 
+Os componentes reutilizáveis de apresentação ficam em `templates/components/`: `metric_card`, `chart_card`, `empty_state`, `status_badge`, `form_field` e `messages`. A navegação atual é resolvida no servidor por `nav_active` (um único `aria-current`), não por comparação de URL no JavaScript.
+
+Valores monetários aparecem com 2 casas. Custos detalhados respeitam a preferência "Arredondar" ou "Mostrar completo" em Aparência; o custo unitário de entrada continua com até 6 casas. Campos de dinheiro têm máscara de 2 casas; a venda mostra uma estimativa em tempo real, mas o servidor valida o total e o rateio.
+
 ## Navegação
 
-Menu lateral desktop fixo/recolhível; offcanvas no iPhone. Seções: visão geral (Dashboard); catálogo (Produtos, Categorias, Fornecedores); estoque (Posição, Compras/Entradas, Saídas/Ajustes, Movimentações, Inventários, Reposição); vendas (Nova venda, Rascunhos, Histórico); gestão (Relatórios, Configurações, Auditoria/Backups); perfil/sair. Dashboard com atalhos nova venda e entrada, 17 indicadores, oito gráficos, nove filtros. Estoque atual separado do período comercial.
+Menu lateral participa do fluxo da página e rola com o conteúdo no desktop, sem ficar fixo; offcanvas no tablet/iPhone. Recolhível em qualquer dispositivo, com preferência persistida e item atual correto. Seções: visão geral (Dashboard); catálogo (Produtos, Categorias, Fornecedores); estoque (Posição, Compras/Entradas, Saídas/Ajustes, Movimentações, Inventários, Reposição); vendas (Nova venda, Rascunhos, Histórico); gestão (Relatórios, Configurações, Auditoria/Backups); perfil/sair. Dashboard com atalhos nova venda e entrada, 17 indicadores, oito gráficos, nove filtros. Estoque atual separado do período comercial.
 
 ## Mapa de telas (37 referências)
 
@@ -70,19 +76,19 @@ Menu lateral desktop fixo/recolhível; offcanvas no iPhone. Seções: visão ger
 
 ## Fluxos
 
-- Compra: localizar/cadastrar produto → informar quantidade e custo → adicionar itens → revisar fornecedor e total → confirmar → atualizar saldo e média. Entrada individual usa o mesmo mecanismo.
-- Venda: selecionar produtos → quantidades/preços/descontos → salvar reserva ou finalizar → revisão/pagamentos → alerta abaixo do custo se necessário → confirmação atômica → resumo. Desktop seleção e resumo lado a lado; iPhone vertical. Rascunhos exibem idade e reserva, podem retomar ou descartar com confirmação; sem expiração.
+- Compra: começa com uma linha → localizar/cadastrar produto → informar quantidade e custo → adicionar ou remover itens → revisar fornecedor e total → confirmar → atualizar saldo e média. Entrada individual usa o mesmo mecanismo.
+- Venda: começa com um item → selecionar produtos, quantidades, preços e descontos → adicionar ou remover itens → resumo estimado em tempo real → salvar reserva ou finalizar → revisão com uma linha de pagamento (total preenchido, forma em branco) e saldo ao vivo → em dinheiro, valor recebido e troco → alerta abaixo do custo se necessário → confirmação atômica → resumo. Desktop seleção e resumo lado a lado; iPhone vertical. Preço de venda e custo unitário aparecem juntos no produto, na posição e na revisão. Rascunhos exibem idade e reserva, podem retomar ou descartar com confirmação; sem expiração.
 - Cancelar/trocar: consultar original → motivo → classificar retornados/mantidos/perdidos → novos itens quando aplicável → acerto financeiro (origem, complemento, restituição ou justificativa) → revisar consequências → confirmar. Sem processamento bancário.
 - Inventário: selecionar produtos → contar físico → comparar versão → reconferir se desatualizada → resolver conflitos com reservas → revisar ajustes → confirmar. Exibir pendentes/conferidos/divergentes.
 - Posição: mostrar F/R/A com distinção entre totalmente reservado e zerado físico. Reposição sugere compra, não altera estoque. Relatórios com filtros e exportação de todos os dados filtrados.
 
 ## Responsividade
 
-Bootstrap breakpoints 576/768/992/1200/1400 px; abaixo de 576 xs. Desktop múltiplas colunas, iPhone uma/duas colunas; cards para consultas operacionais móveis, rolagem horizontal localizada para tabelas de relatórios; sem scroll horizontal global. Toques importantes preferencialmente 44×44 px, foco e zoom preservados. Testar Safari físico, teclado, download XLSX/CSV, HTMX e ambos os temas.
+Bootstrap breakpoints 576/768/992/1200/1400 px; abaixo de 576 xs. Desktop múltiplas colunas, iPhone uma/duas colunas; cards para consultas operacionais móveis, rolagem horizontal localizada para tabelas de relatórios; sem scroll horizontal global. Toques importantes preferencialmente 44×44 px, foco e zoom preservados. Testar 320, Safari físico, teclado, download XLSX/CSV, HTMX e ambos os temas.
 
 ## Templates
 
-base.html, layouts/app.html e auth.html; components/sidebar, header, breadcrumb, pagination, metric_card, status_badge, form_field, empty_state, alerts, confirmation_modal; errors/403,404,500. Templates por módulo. static/css/tokens.css, themes.css, app.css; static/js/app.js, sales.js, charts.js quando necessário; assets locais em static/vendor e fonts. Não criar arquivos vazios antecipadamente.
+base.html, layouts/app.html, layouts/auth.html e components/{messages, metric_card, chart_card, empty_state, status_badge, form_field}; errors/403,404,500. Templates por módulo. static/css/tokens.css, themes.css, app.css; static/js/app.js, charts.js, theme.js; assets locais em static/vendor e fonts. Não criar arquivos vazios antecipadamente.
 
 ## Protótipos
 

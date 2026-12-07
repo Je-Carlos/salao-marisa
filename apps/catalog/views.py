@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
@@ -65,6 +65,12 @@ class ProductDetail(LoginRequiredMixin, DetailView):
             "-stock_version"
         )[:25]
         context["request_id"] = uuid.uuid4()
+        balance = self.object.stock_balance
+        context["unit_cost"] = balance.average_cost
+        if self.object.sale_price is not None and balance.average_cost is not None:
+            context["unit_margin"] = self.object.sale_price - balance.average_cost
+        else:
+            context["unit_margin"] = None
         return context
 
 
@@ -72,7 +78,7 @@ class ProductCreate(LoginRequiredMixin, CreateView):
     model = Product
     form_class = ProductCreateForm
     template_name = "catalog/form.html"
-    extra_context = {"title": "Novo produto"}
+    extra_context = {"title": "Novo produto", "cancel_url": reverse_lazy("catalog:product_list")}
 
     def get_initial(self):
         return {"request_id": uuid.uuid4()}
@@ -111,7 +117,7 @@ class ProductUpdate(LoginRequiredMixin, UpdateView):
     model = Product
     form_class = ProductForm
     template_name = "catalog/form.html"
-    extra_context = {"title": "Editar produto"}
+    extra_context = {"title": "Editar produto", "cancel_url": reverse_lazy("catalog:product_list")}
 
     def get_initial(self):
         return {"request_id": uuid.uuid4()}
@@ -161,7 +167,10 @@ class ProductDelete(LoginRequiredMixin, View):
         return render(
             request,
             self.template_name,
-            {"object": get_object_or_404(Product, pk=pk)},
+            {
+                "object": get_object_or_404(Product, pk=pk),
+                "cancel_url": reverse("catalog:product_detail", args=[pk]),
+            },
         )
 
     def post(self, request, pk):
@@ -229,14 +238,22 @@ class CategoryList(ReferenceList):
 class CategoryCreate(ReferenceSave, CreateView):
     form_class = CategoryForm
     success_url = reverse_lazy("catalog:category_list")
-    extra_context = {"title": "Nova categoria"}
+    extra_context = {
+        "title": "Nova categoria",
+        "cancel_url": reverse_lazy("catalog:category_list"),
+        "kind": "category",
+    }
 
 
 class CategoryUpdate(ReferenceSave, UpdateView):
     model = Category
     form_class = CategoryForm
     success_url = reverse_lazy("catalog:category_list")
-    extra_context = {"title": "Editar categoria"}
+    extra_context = {
+        "title": "Editar categoria",
+        "cancel_url": reverse_lazy("catalog:category_list"),
+        "kind": "category",
+    }
 
 
 class SupplierList(ReferenceList):
@@ -247,18 +264,31 @@ class SupplierList(ReferenceList):
 class SupplierCreate(ReferenceSave, CreateView):
     form_class = SupplierForm
     success_url = reverse_lazy("catalog:supplier_list")
-    extra_context = {"title": "Novo fornecedor"}
+    extra_context = {
+        "title": "Novo fornecedor",
+        "cancel_url": reverse_lazy("catalog:supplier_list"),
+        "kind": "supplier",
+    }
 
 
 class SupplierUpdate(ReferenceSave, UpdateView):
     model = Supplier
     form_class = SupplierForm
     success_url = reverse_lazy("catalog:supplier_list")
-    extra_context = {"title": "Editar fornecedor"}
+    extra_context = {
+        "title": "Editar fornecedor",
+        "cancel_url": reverse_lazy("catalog:supplier_list"),
+        "kind": "supplier",
+    }
 
 
 class ReferenceDelete(LoginRequiredMixin, DeleteView):
     template_name = "catalog/confirm_delete.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["cancel_url"] = self.success_url
+        return context
 
     def form_valid(self, form):
         try:

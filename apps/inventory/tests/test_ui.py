@@ -382,8 +382,12 @@ def test_position_purchase_and_movement_filters(inventory_client):
     )
     position = client.get(position_url, {"q": product.sku}, HTTP_HX_REQUEST="true")
     assert len(position.context["object_list"]) == 1
-    assert "R$ 3,000000" in position.content.decode()
+    assert "R$ 3,00" in position.content.decode()
     assert b"<html" not in position.content
+    actor.preferences = {"cost_display": "full"}
+    actor.save(update_fields=["preferences"])
+    full = client.get(position_url, {"q": product.sku}, HTTP_HX_REQUEST="true")
+    assert "R$ 3,000000" in full.content.decode()
     assert not client.get(position_url, {"q": "missing"}).context["object_list"]
     assert not client.get(position_url, {"status": "low"}).context["object_list"]
     purchase_url = reverse("inventory:purchase_list")
@@ -501,3 +505,27 @@ def test_catalog_form_accepts_optional_initial_balance_and_rolls_back(inventory_
     assert not Product.objects.filter(name=failed["name"]).exists()
     assert not OperationRequest.objects.filter(pk=failed["request_id"]).exists()
     assert StockMovement.objects.count() == before
+
+
+def test_purchase_form_starts_with_one_line_and_ignores_deleted_line(inventory_client):
+    client, actor, product = inventory_client
+    url = reverse("inventory:purchase_create")
+    response = client.get(url)
+    assert response.context["formset"].total_form_count() == 1
+    assert "Remover" in response.content.decode()
+    data = {
+        "request_id": str(uuid.uuid4()),
+        "purchase_date": "2026-12-01",
+        "items-TOTAL_FORMS": "2",
+        "items-INITIAL_FORMS": "0",
+        "items-0-product": product.pk,
+        "items-0-quantity": "2",
+        "items-0-unit_cost": "1.00",
+        "items-1-product": product.pk,
+        "items-1-quantity": "3",
+        "items-1-unit_cost": "1.00",
+        "items-1-DELETE": "on",
+    }
+    response = client.post(url, data)
+    assert response.status_code == 200
+    assert response.context["total"] == Decimal("2.00")

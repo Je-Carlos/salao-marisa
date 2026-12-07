@@ -75,7 +75,10 @@ def test_new_sale_starts_with_one_item_and_product_prices(sales_client):
     response = client.get(reverse("sales:create"))
     assert response.status_code == 200
     assert response.context["formset"].total_form_count() == 1
-    assert response.context["product_prices"][str(product.pk)] == "30.00"
+    assert response.context["product_prices"][str(product.pk)] == {
+        "price": "30.00",
+        "cost": "20.000000",
+    }
     assert b'id="add-sale-item"' in response.content
     assert b"id_items-1-product" not in response.content
 
@@ -475,3 +478,81 @@ def test_history_filters_and_status(sales_client):
     assert list(client.get(url, {"q": str(first.sale_number)}).context["object_list"]) == [first]
     assert list(client.get(url, {"status": "bogus"}).context["object_list"]) == [first]
     assert not client.get(url, {"from": "invalid"}).context["object_list"]
+
+
+def test_deleted_sale_item_is_ignored(sales_client):
+    client, actor, product = sales_client
+    data = form_data(product, 2)
+    data.update(
+        {
+            "items-TOTAL_FORMS": "2",
+            "items-1-product": product.pk,
+            "items-1-quantity": "1",
+            "items-1-unit_price": "30.00",
+            "items-1-discount_type": "NONE",
+            "items-1-discount_input": "",
+            "items-1-DELETE": "on",
+        }
+    )
+    response = client.post(reverse("sales:create"), data)
+    assert response.status_code == 302
+    sale = Sale.objects.get()
+    assert sale.items.count() == 1
+    assert sale.items.get().quantity == 2
+
+
+def test_finalize_records_cash_received_and_change(sales_client):
+    client, actor, product = sales_client
+    client.post(reverse("sales:create"), form_data(product, 2))
+    sale = Sale.objects.get()
+    url = reverse("sales:finalize", args=[sale.pk])
+    token = client.get(url).context["preview"]["review_token"]
+    response = client.post(
+        url,
+        {
+            "request_id": str(uuid.uuid4()),
+            "expected_version": str(sale.version),
+            "review_token": token,
+            "payments-TOTAL_FORMS": "1",
+            "payments-INITIAL_FORMS": "0",
+            "payments-0-payment_method": "CASH",
+            "payments-0-amount": "60.00",
+            "payments-0-received_amount": "100.00",
+        },
+    )
+    assert response.status_code == 302
+    payment = sale.payments.get()
+    assert payment.received_amount == Decimal("100.00")
+    assert payment.change_amount == Decimal("40.00")
+    detail = client.get(response.url).content.decode()
+    assert "recebidos R$ 100,00" in detail
+    assert "troco R$ 40,00" in detail
+
+
+def test_finalize_rejects_change_for_non_cash_and_short_received(sales_client):
+    client, actor, product = sales_client
+    client.post(reverse("sales:create"), form_data(product, 2))
+    sale = Sale.objects.get()
+    url = reverse("sales:finalize", args=[sale.pk])
+    token = client.get(url).context["preview"]["review_token"]
+    base = {
+        "request_id": str(uuid.uuid4()),
+        "expected_version": str(sale.version),
+        "review_token": token,
+        "payments-TOTAL_FORMS": "1",
+        "payments-INITIAL_FORMS": "0",
+        "payments-0-amount": "60.00",
+        "payments-0-received_amount": "100.00",
+    }
+    for method, message in (
+        ("PIX", "só se aplicam a pagamento em dinheiro"),
+        ("CASH", "não pode ser menor"),
+    ):
+        data = {**base, "payments-0-payment_method": method}
+        if method == "CASH":
+            data["payments-0-received_amount"] = "50.00"
+        response = client.post(url, data)
+        assert response.status_code == 200
+        assert message in response.content.decode()
+    sale.refresh_from_db()
+    assert sale.status == Sale.Status.DRAFT

@@ -1,8 +1,45 @@
-{% extends 'layouts/app.html' %}{% block content %}
-<h1>Relatórios</h1>
-<p>Consultas somente leitura. Exportação inclui todas as linhas filtradas.</p>
-<div class="row g-3">
-  <div class="col-lg-6"><div class="card p-3"><h2 class="h5">Estoque</h2><ul class="list-unstyled">{% for key, label in stock_reports.items %}<li><a href="{% url 'reports:stock' key %}">{{ label }}</a></li>{% endfor %}</ul></div></div>
-  <div class="col-lg-6"><div class="card p-3"><h2 class="h5">Comercial</h2><ul class="list-unstyled">{% for key, label in sales_reports.items %}<li><a href="{% url 'reports:sales' key %}">{{ label }}</a></li>{% endfor %}</ul></div></div>
+{% extends 'layouts/app.html' %}
+{% block title %}Relatórios · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Gestão</p>
+    <h1>Relatórios</h1>
+    <p class="page-subtitle">{{ stock_reports|length }} relatórios de estoque e {{ sales_reports|length }} comerciais, somente leitura. Cada consulta exporta todas as linhas filtradas.</p>
+  </div>
 </div>
+
+<div class="report-grid">
+  <section class="card report-group" aria-labelledby="stock-reports-title">
+    <div class="report-group-head">
+      <span class="report-icon" aria-hidden="true"><i data-lucide="warehouse"></i></span>
+      <div>
+        <h2 id="stock-reports-title">Estoque</h2>
+        <p class="report-count">{{ stock_reports|length }} relatórios</p>
+      </div>
+    </div>
+    <ul class="report-list">
+      {% for key, label in stock_reports.items %}
+      <li><a href="{% url 'reports:stock' key %}">{{ label }}<i data-lucide="chevron-right" aria-hidden="true"></i></a></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card report-group" aria-labelledby="sales-reports-title">
+    <div class="report-group-head">
+      <span class="report-icon" aria-hidden="true"><i data-lucide="receipt"></i></span>
+      <div>
+        <h2 id="sales-reports-title">Comercial</h2>
+        <p class="report-count">{{ sales_reports|length }} relatórios</p>
+      </div>
+    </div>
+    <ul class="report-list">
+      {% for key, label in sales_reports.items %}
+      <li><a href="{% url 'reports:sales' key %}">{{ label }}<i data-lucide="chevron-right" aria-hidden="true"></i></a></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<p class="filter-hint">Exportação em CSV e XLSX disponível em cada relatório, com o período e os filtros aplicados.</p>
 {% endblock %}

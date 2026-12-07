@@ -1,9 +1,21 @@
-{% extends 'layouts/app.html' %}{% block content %}
-<h1>Cancelar inventário #{{ session.pk }}</h1>
-<p>O cancelamento não altera o saldo físico nem os valores. As contagens permanecem no histórico.</p>
-<form method="post" class="card p-4">{% csrf_token %}
-<input type="hidden" name="expected_version" value="{{ session.version }}">
-{% include 'inventory/fields.html' with form=form %}
-<button class="btn btn-danger" type="submit">Cancelar inventário</button>
-<a class="btn btn-outline-secondary" href="{% url 'inventory:inventory_detail' session.pk %}">Voltar</a>
-</form>{% endblock %}
+{% extends 'layouts/app.html' %}
+{% block title %}Cancelar inventário #{{ session.pk }} · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Estoque</p>
+    <h1>Cancelar inventário #{{ session.pk }}</h1>
+    <p class="page-subtitle">O cancelamento não altera o saldo físico nem os valores. As contagens permanecem no histórico.</p>
+  </div>
+</div>
+<form method="post" class="card form-card">
+  {% csrf_token %}
+  <input type="hidden" name="expected_version" value="{{ session.version }}">
+  <div class="form-grid">{% include 'inventory/fields.html' with form=form %}</div>
+  <div class="alert alert-warning"><i data-lucide="triangle-alert" aria-hidden="true"></i><div>O inventário será cancelado sem aplicar ajustes de estoque.</div></div>
+  <div class="form-actions">
+    <button class="btn btn-danger" type="submit">Cancelar inventário</button>
+    <a class="btn btn-outline-secondary" href="{% url 'inventory:inventory_detail' session.pk %}">Voltar</a>
+  </div>
+</form>
+{% endblock %}

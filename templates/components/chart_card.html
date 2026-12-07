@@ -1,0 +1,44 @@
+<div class="chart-card{% if card.wide %} chart-card--wide{% endif %}">
+  <div class="chart-head">
+    <div>
+      <h3 class="chart-title">{{ card.title }}</h3>
+      {% if card.subtitle %}<p class="chart-subtitle">{{ card.subtitle }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="chart-canvas{% if card.wide %} is-wide{% endif %}">
+    <canvas id="{{ card.id }}" role="img" aria-label="{{ card.title }}"></canvas>
+    {% if not card.rows %}<div class="chart-empty-overlay">{{ card.empty_message|default:"Sem dados no período." }}</div>{% endif %}
+  </div>
+  {% if card.rows %}
+  <details class="chart-data">
+    <summary>Ver dados de {{ card.title|lower }}</summary>
+    <table>
+      <caption class="visually-hidden">{{ card.title }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ card.label_header|default:"Item" }}</th>
+          {% if card.flow %}
+          <th scope="col" class="num">Entradas</th>
+          <th scope="col" class="num">Saídas</th>
+          {% else %}
+          <th scope="col" class="num">{{ card.value_label }}</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in card.rows %}
+        <tr>
+          <td>{{ row.label }}</td>
+          {% if card.flow %}
+          <td class="num">{{ row.entries }}</td>
+          <td class="num">{{ row.exits }}</td>
+          {% else %}
+          <td class="num">{{ row.value }}</td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+  {% endif %}
+</div>

@@ -5,7 +5,10 @@ from django.contrib.auth import get_user_model, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.db import transaction
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .context_processors import DEFAULT_PREFERENCES
@@ -55,13 +58,38 @@ def home(request):
 
 
 @login_required
+@require_POST
+def toggle_sidebar(request):
+    next_url = request.POST.get("next") or reverse("reports:dashboard")
+    if not url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        next_url = reverse("reports:dashboard")
+    with transaction.atomic():
+        user = get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        preferences = dict(user.preferences) if isinstance(user.preferences, dict) else {}
+        preferences["sidebar_collapsed"] = not preferences.get("sidebar_collapsed", False)
+        user.preferences = preferences
+        user.save(update_fields=["preferences"])
+        audit_event(user, "preferences.sidebar_toggled")
+    if request.headers.get("x-requested-with") == "XMLHttpRequest":
+        return JsonResponse({"collapsed": preferences["sidebar_collapsed"]})
+    return redirect(next_url)
+
+
+@login_required
 def preferences(request):
     initial = DEFAULT_PREFERENCES | (request.user.preferences or {})
     form = PreferencesForm(request.POST if request.method == "POST" else None, initial=initial)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             user = get_user_model().objects.select_for_update().get(pk=request.user.pk)
-            user.preferences = (user.preferences or {}) | form.cleaned_data
+            cleaned = dict(form.cleaned_data)
+            if not cleaned.get("cost_display"):
+                cleaned.pop("cost_display", None)
+            user.preferences = (user.preferences or {}) | cleaned
             user.save(update_fields=["preferences"])
             audit_event(user, "preferences.updated")
         messages.success(request, "Preferências salvas.")

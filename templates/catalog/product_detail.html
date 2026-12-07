@@ -1,2 +1,63 @@
-{% extends 'layouts/app.html' %}
-{% block content %}<h1>{{ object.name }}</h1><p>{{ object.sku }}{% if not object.is_active %} · <span class="badge text-bg-secondary">Inativo</span>{% endif %}</p><a class="btn btn-primary" href="{% url 'catalog:product_update' object.pk %}">Editar produto</a><form method="post" action="{% url 'catalog:product_status' object.pk %}" class="d-inline">{% csrf_token %}<input type="hidden" name="request_id" value="{{ request_id }}"><input type="hidden" name="active" value="{{ object.is_active|yesno:'false,true' }}"><button class="btn btn-outline-secondary" type="submit">{% if object.is_active %}Inativar{% else %}Reativar{% endif %}</button></form><a class="btn btn-outline-danger" href="{% url 'catalog:product_delete' object.pk %}">Excluir produto</a><dl class="card p-4 mt-3"><dt>Categoria</dt><dd>{{ object.category }}</dd><dt>Marca</dt><dd>{{ object.brand|default:'Não informada' }}</dd><dt>Fornecedor preferencial</dt><dd>{{ object.preferred_supplier|default:'Não informado' }}</dd><dt>Descrição</dt><dd>{{ object.description|default:'Não informada' }}</dd><dt>Comercializável</dt><dd>{{ object.is_sellable|yesno:'Sim,Não' }}</dd><dt>Preço</dt><dd>{{ object.sale_price|default_if_none:'Não informado' }}</dd><dt>Mínimo / Desejado</dt><dd>{{ object.minimum_stock }} / {{ object.target_stock }}</dd><dt>Físico / Reservado / Disponível</dt><dd>{{ object.stock_balance.physical_quantity }} / {{ object.stock_balance.reserved_quantity }} / {{ object.stock_balance.available_quantity }}</dd><dt>Observações</dt><dd>{{ object.notes|default:'Nenhuma' }}</dd></dl><p>Valor de custo: R$ {{ object.stock_balance.stock_value|floatformat:2 }}. Custo médio: {{ object.stock_balance.average_cost|default_if_none:'Indisponível' }}.</p><a class="btn btn-outline-secondary" href="{% url 'inventory:initial' %}?product={{ object.pk }}">Registrar saldo inicial</a><h2 class="h4 mt-4">Últimas movimentações</h2>{% include 'inventory/movement_rows.html' with object_list=movements %}<a href="{% url 'inventory:movement_list' %}?product={{ object.pk }}">Ver histórico completo</a>{% endblock %}
+{% extends "layouts/app.html" %}
+{% block title %}{{ object.name }} · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Catálogo</p>
+    <h1>{{ object.name }}</h1>
+    <p class="page-subtitle">{{ object.sku }} {% if object.is_active %}{% include 'components/status_badge.html' with label="Ativo" tone="success" only %}{% else %}{% include 'components/status_badge.html' with label="Inativo" tone="neutral" only %}{% endif %}</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'catalog:product_update' object.pk %}"><i data-lucide="pencil" aria-hidden="true"></i>Editar produto</a>
+    <form method="post" action="{% url 'catalog:product_status' object.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="request_id" value="{{ request_id }}"><input type="hidden" name="active" value="{{ object.is_active|yesno:'false,true' }}"><button class="btn btn-outline-secondary" type="submit">{% if object.is_active %}Inativar{% else %}Reativar{% endif %}</button></form>
+    <a class="btn btn-outline-danger" href="{% url 'catalog:product_delete' object.pk %}">Excluir produto</a>
+  </div>
+</div>
+
+<div class="detail-layout">
+  <div class="detail-main">
+    <section class="panel" aria-labelledby="product-info-title">
+      <div class="panel-head"><h2 id="product-info-title">Informações</h2></div>
+      <dl class="detail-list">
+        <div><dt>Categoria</dt><dd>{{ object.category }}</dd></div>
+        <div><dt>Marca</dt><dd>{{ object.brand|default:'Não informada' }}</dd></div>
+        <div><dt>Fornecedor preferencial</dt><dd>{{ object.preferred_supplier|default:'Não informado' }}</dd></div>
+        <div><dt>Comercializável</dt><dd>{{ object.is_sellable|yesno:'Sim,Não' }}</dd></div>
+        <div><dt>Mínimo / Desejado</dt><dd>{{ object.minimum_stock }} / {{ object.target_stock }}</dd></div>
+        <div><dt>Descrição</dt><dd>{{ object.description|default:'Não informada' }}</dd></div>
+        <div><dt>Observações</dt><dd>{{ object.notes|default:'Nenhuma' }}</dd></div>
+      </dl>
+    </section>
+  </div>
+  <aside class="detail-aside">
+    <section class="panel" aria-labelledby="product-price-title">
+      <div class="panel-head"><h2 id="product-price-title">Preços</h2></div>
+      <div class="price-pair">
+        <div><span>Preço de venda</span><strong>{% if object.sale_price != None %}R$ {{ object.sale_price|floatformat:2 }}{% else %}Não informado{% endif %}</strong></div>
+        <div><span>Preço de custo</span><strong>{% if unit_cost is not None %}R$ {{ unit_cost|floatformat:cost_precision }}{% else %}Indisponível{% endif %}</strong></div>
+        <div><span>Lucro un.</span><strong>{% if unit_margin is not None %}R$ {{ unit_margin|floatformat:2 }}{% else %}Indisponível{% endif %}</strong></div>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="product-stock-title">
+      <div class="panel-head"><h2 id="product-stock-title">Estoque</h2></div>
+      <div class="stock-triplet">
+        <div><span>Físico</span><strong>{{ object.stock_balance.physical_quantity }}</strong></div>
+        <div><span>Reservado</span><strong>{{ object.stock_balance.reserved_quantity }}</strong></div>
+        <div><span>Disponível</span><strong>{{ object.stock_balance.available_quantity }}</strong></div>
+      </div>
+      <dl class="detail-list">
+        <div><dt>Valor de custo</dt><dd>R$ {{ object.stock_balance.stock_value|floatformat:2 }}</dd></div>
+      </dl>
+      <a class="btn btn-outline-secondary w-100 mt-3" href="{% url 'inventory:initial' %}?product={{ object.pk }}">Registrar saldo inicial</a>
+    </section>
+  </aside>
+</div>
+
+<section class="section" aria-labelledby="movements-title">
+  <div class="section-head">
+    <div><h2 id="movements-title">Últimas movimentações</h2><p>Histórico recente de entradas, saídas e ajustes.</p></div>
+    <a class="btn btn-link" href="{% url 'inventory:movement_list' %}?product={{ object.pk }}">Ver histórico completo</a>
+  </div>
+  {% include 'inventory/movement_rows.html' with object_list=movements %}
+</section>
+{% endblock %}

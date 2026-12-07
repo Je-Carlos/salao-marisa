@@ -1,1 +1,24 @@
-<div class="table-responsive mt-3"><table class="table"><thead><tr><th>Produto</th><th>Físico</th><th>Reservado</th><th>Disponível</th><th>Valor de custo</th><th>Custo médio</th></tr></thead><tbody>{% for balance in object_list %}<tr><td><a href="{% url 'catalog:product_detail' balance.product_id %}">{{ balance.product.sku }} {{ balance.product.name }}</a>{% if balance.physical_quantity == 0 %}<small class="d-block">Físico zerado</small>{% elif balance.available_quantity == 0 %}<small class="d-block">Totalmente reservado</small>{% endif %}</td><td>{{ balance.physical_quantity }}</td><td>{{ balance.reserved_quantity }}</td><td>{{ balance.available_quantity }}</td><td>R$ {{ balance.stock_value|floatformat:2 }}</td><td>{% if balance.average_cost is not None %}R$ {{ balance.average_cost|floatformat:6 }}{% else %}Indisponível{% endif %}</td></tr>{% empty %}<tr><td colspan="6">Nenhum produto encontrado.</td></tr>{% endfor %}</tbody></table></div>{% include 'inventory/pagination.html' %}
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table data-table">
+      <caption>Posição atual de estoque</caption>
+      <thead><tr><th scope="col">Produto</th><th scope="col" class="num">Físico</th><th scope="col" class="num">Reservado</th><th scope="col" class="num">Disponível</th><th scope="col" class="num">Valor de custo</th><th scope="col" class="num">Custo un.</th><th scope="col" class="num">Preço</th></tr></thead>
+      <tbody>
+        {% for balance in object_list %}
+        <tr>
+          <td><a href="{% url 'catalog:product_detail' balance.product_id %}">{{ balance.product.sku }} {{ balance.product.name }}</a>{% if balance.physical_quantity == 0 %}<span class="cell-meta">Físico zerado</span>{% elif balance.available_quantity == 0 %}<span class="cell-meta">Totalmente reservado</span>{% endif %}</td>
+          <td class="num">{{ balance.physical_quantity }}</td>
+          <td class="num">{{ balance.reserved_quantity }}</td>
+          <td class="num">{{ balance.available_quantity }}</td>
+          <td class="num">R$ {{ balance.stock_value|floatformat:2 }}</td>
+          <td class="num">{% if balance.average_cost is not None %}R$ {{ balance.average_cost|floatformat:cost_precision }}{% else %}Indisponível{% endif %}</td>
+          <td class="num">{% if balance.product.sale_price != None %}R$ {{ balance.product.sale_price|floatformat:2 }}{% else %}—{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="table-empty">Nenhum produto encontrado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'inventory/pagination.html' %}

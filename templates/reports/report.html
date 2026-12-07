@@ -1,20 +1,56 @@
-{% extends 'layouts/app.html' %}{% block content %}
-<h1>{{ title }}</h1>
-<p>{{ period_label }} · {{ start }} a {{ end }} · {{ row_count }} linha(s)</p>
-<form method="get" class="card p-3 mb-3">
-  <div class="row g-3 align-items-end">
-    <div class="col-md-3"><label class="form-label" for="periodo">Período</label><select class="form-select" id="periodo" name="periodo">{% for value, label in period_choices %}<option value="{{ value }}" {% if value == period %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
-    <div class="col-md-3"><label class="form-label" for="de">De</label><input class="form-control" type="date" id="de" name="de" value="{{ request.GET.de }}"></div>
-    <div class="col-md-3"><label class="form-label" for="ate">Até</label><input class="form-control" type="date" id="ate" name="ate" value="{{ request.GET.ate }}"></div>
-    {% if kind == 'parados' %}<div class="col-md-2"><label class="form-label" for="dias">Dias</label><select class="form-select" id="dias" name="dias"><option value="15" {% if days == '15' %}selected{% endif %}>15</option><option value="30" {% if days == '30' %}selected{% endif %}>30</option><option value="60" {% if days == '60' %}selected{% endif %}>60</option><option value="90" {% if days == '90' %}selected{% endif %}>90</option><option value="180" {% if days == '180' %}selected{% endif %}>180</option></select></div>{% endif %}
-    <div class="col-md-3"><button class="btn btn-primary" type="submit">Aplicar</button></div>
+{% extends 'layouts/app.html' %}
+{% block title %}{{ title }} · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Relatório</p>
+    <h1>{{ title }}</h1>
+    <p class="page-subtitle">{{ period_label }} · {{ start|date:"d/m/Y" }} a {{ end|date:"d/m/Y" }} · {{ row_count }} linha{{ row_count|pluralize }}</p>
   </div>
+  <div class="page-actions">
+    <a class="btn btn-outline-secondary" href="?{{ query }}&exportar=csv"><i data-lucide="download" aria-hidden="true"></i>CSV</a>
+    <a class="btn btn-outline-secondary" href="?{{ query }}&exportar=xlsx"><i data-lucide="file-spreadsheet" aria-hidden="true"></i>XLSX</a>
+    <a class="btn btn-link" href="{% url 'reports:center' %}">Voltar</a>
+  </div>
+</div>
+
+<form method="get" class="filter-bar" data-period-form>
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-md-3">
+      <label class="form-label" for="periodo">Período</label>
+      <select class="form-select" id="periodo" name="periodo">{% for value, label in period_choices %}<option value="{{ value }}" {% if value == period %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="de">De</label>
+      <input class="form-control" type="date" id="de" name="de" value="{{ start|date:'Y-m-d' }}">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="ate">Até</label>
+      <input class="form-control" type="date" id="ate" name="ate" value="{{ end|date:'Y-m-d' }}">
+    </div>
+    {% if kind == 'parados' %}<div class="col-12 col-md-2"><label class="form-label" for="dias">Dias</label><select class="form-select" id="dias" name="dias"><option value="15" {% if days == '15' %}selected{% endif %}>15</option><option value="30" {% if days == '30' %}selected{% endif %}>30</option><option value="60" {% if days == '60' %}selected{% endif %}>60</option><option value="90" {% if days == '90' %}selected{% endif %}>90</option><option value="180" {% if days == '180' %}selected{% endif %}>180</option></select></div>{% endif %}
+    <div class="col-12 col-md-3">
+      <div class="filter-actions"><button class="btn btn-primary" type="submit">Aplicar</button><a class="btn btn-link" href="{% url 'reports:center' %}">Relatórios</a></div>
+    </div>
+  </div>
+  <p class="filter-hint">As datas são usadas quando o período é personalizado.</p>
 </form>
-<div class="d-flex gap-2 mb-3"><a class="btn btn-outline-secondary" href="?{{ query }}&exportar=csv">Exportar CSV</a><a class="btn btn-outline-secondary" href="?{{ query }}&exportar=xlsx">Exportar XLSX</a></div>
+
+<div class="section">
 {% if rows %}
-<div class="table-responsive"><table class="table"><thead><tr>{% for key, label, kind in columns %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody>{% for row in rows %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table data-table">
+      <caption class="visually-hidden">{{ title }} — {{ row_count }} linha{{ row_count|pluralize }}</caption>
+      <thead><tr>{% for key, label, kind in columns %}<th scope="col"{% if kind == 'int' or kind == 'money' or kind == 'cost' %} class="num"{% endif %}>{{ label }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in rows %}<tr>{% for cell in row %}<td{% if cell.kind == 'int' or cell.kind == 'money' or cell.kind == 'cost' %} class="num"{% endif %}>{{ cell.value }}</td>{% endfor %}</tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% else %}
-<div class="alert alert-info" role="status">Nenhum dado para o período e filtros selecionados. Ajuste o período ou registre operações para este relatório.</div>
+  {% include 'components/empty_state.html' with icon="chart-no-axes-column" title="Nenhum dado para este recorte" message="Nenhum dado para o período e filtros selecionados. Ajuste o período ou registre operações para este relatório." action_url=request.path action_label="Limpar filtros" %}
 {% endif %}
-<p><a class="btn btn-outline-secondary" href="{% url 'reports:center' %}">Voltar aos relatórios</a></p>
+</div>
 {% endblock %}

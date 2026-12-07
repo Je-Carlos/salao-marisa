@@ -1,1 +1,46 @@
-{% extends 'layouts/app.html' %}{% block content %}<h1>Compra {{ object.pk }}</h1><p>Data da compra: {{ object.purchase_date }}. Registro: {{ object.created_at }}.</p><p>Fornecedor: {{ object.supplier_name_snapshot|default:'Não informado' }}. Documento: {{ object.document_number|default:'Não informado' }}.</p><p>Total: R$ {{ object.total_cost|floatformat:2 }}</p><p>{{ object.notes }}</p><div class="table-responsive"><table class="table"><thead><tr><th>Item de origem</th><th>Produto</th><th>Quantidade</th><th>Custo unitário informado</th><th>Total incorporado</th></tr></thead><tbody>{% for item in object.items.all %}<tr><td>{{ item.pk }}</td><td>{{ item.sku_snapshot }} {{ item.product_name_snapshot }}</td><td>{{ item.quantity }}</td><td>{{ item.unit_cost|floatformat:6 }}</td><td>{{ item.total_cost|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div><a href="{% url 'inventory:movement_list' %}">Consultar movimentações e correções</a>{% endblock %}
+{% extends 'layouts/app.html' %}
+{% block title %}Compra {{ object.pk }} · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Estoque</p>
+    <h1>Compra {{ object.pk }}</h1>
+    <p class="page-subtitle">Data da compra {{ object.purchase_date }} · Registro {{ object.created_at }}.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-outline-secondary" href="{% url 'inventory:purchase_list' %}">Voltar às compras</a>
+    <a class="btn btn-primary" href="{% url 'inventory:purchase_create' %}"><i data-lucide="package-plus" aria-hidden="true"></i>Nova compra</a>
+  </div>
+</div>
+
+<div class="detail-layout">
+  <div class="detail-main">
+    <section class="panel" aria-labelledby="purchase-items-title">
+      <div class="panel-head"><h2 id="purchase-items-title">Itens</h2></div>
+      <div class="table-responsive">
+        <table class="table data-table">
+          <caption>Itens da compra {{ object.pk }}</caption>
+          <thead><tr><th scope="col">Item de origem</th><th scope="col">Produto</th><th scope="col" class="num">Quantidade</th><th scope="col" class="num">Custo unitário</th><th scope="col" class="num">Total incorporado</th></tr></thead>
+          <tbody>
+            {% for item in object.items.all %}
+            <tr><td>{{ item.pk }}</td><td>{{ item.sku_snapshot }} {{ item.product_name_snapshot }}</td><td class="num">{{ item.quantity }}</td><td class="num">R$ {{ item.unit_cost|floatformat:cost_precision }}</td><td class="num">R$ {{ item.total_cost|floatformat:2 }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <aside class="detail-aside">
+    <section class="panel" aria-labelledby="purchase-summary-title">
+      <div class="panel-head"><h2 id="purchase-summary-title">Resumo</h2></div>
+      <dl class="detail-list">
+        <div><dt>Fornecedor</dt><dd>{{ object.supplier_name_snapshot|default:'Não informado' }}</dd></div>
+        <div><dt>Documento</dt><dd>{{ object.document_number|default:'Não informado' }}</dd></div>
+        <div><dt>Total</dt><dd>R$ {{ object.total_cost|floatformat:2 }}</dd></div>
+        <div><dt>Observações</dt><dd>{{ object.notes|default:'Nenhuma' }}</dd></div>
+      </dl>
+      <a class="btn btn-outline-secondary w-100 mt-3" href="{% url 'inventory:movement_list' %}">Consultar movimentações</a>
+    </section>
+  </aside>
+</div>
+{% endblock %}

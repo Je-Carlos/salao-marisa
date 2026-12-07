@@ -1,31 +1,56 @@
-{% extends 'layouts/app.html' %}{% block content %}
-<h1>Troca vinculada da venda {{ sale.sale_number }}</h1>
-<p>Comprador: {{ sale.customer_name|default:'Não informado' }} · Total original: R$ {{ sale.net_total|floatformat:2 }} · Versão {{ sale.version }}</p>
-{% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
-<div class="alert alert-info" role="alert">A troca cancela a venda original e cria uma substituta. Unidades mantidas não sofrem nova baixa. Unidades novas usam o custo atual. O complemento recebe somente a diferença.</div>
-<form method="post" class="card p-4" data-prevent-double-submit>{% csrf_token %}
-<input type="hidden" name="request_id" value="{{ request_id }}">
-<input type="hidden" name="expected_version" value="{{ expected_version }}">
-<div class="row"><div class="col-md-6 mb-3"><label class="form-label" for="trade-date">Data da troca</label><input class="form-control" id="trade-date" type="date" name="sale_date" value="{{ sale_date }}"></div></div>
-{{ formset.management_form }}{{ formset.non_form_errors }}
-<h2 class="h4">Itens da venda original</h2>
-<div class="table-responsive"><table class="table"><thead><tr><th>Produto</th><th>Quantidade</th><th>Retornado/perdido</th></tr></thead><tbody>
-{% for row in rows %}<tr><td>{{ row.1.product_name_snapshot }}<small class="d-block text-secondary">{{ row.1.sku_snapshot }} · R$ {{ row.1.net_total|floatformat:2 }}</small></td><td>{{ row.1.quantity }}</td><td>{% include 'inventory/fields.html' with form=row.0 %}</td></tr>{% endfor %}
-</tbody></table></div>
-<h2 class="h4">Itens novos ou acrescentados</h2>
-{{ new_items.management_form }}{{ new_items.non_form_errors }}
-<div id="new-item-lines">{% for line in new_items %}<fieldset class="border rounded p-3 mb-3"><legend class="h6">Item novo {{ forloop.counter }}</legend>{% include 'inventory/fields.html' with form=line %}</fieldset>{% endfor %}</div>
-<template id="new-item-empty-line"><fieldset class="border rounded p-3 mb-3"><legend class="h6">Novo item</legend>{% include 'inventory/fields.html' with form=new_items.empty_form %}</fieldset></template>
-<button type="button" class="btn btn-outline-secondary mb-3" data-add-formset-line data-prefix="new_items" data-template="new-item-empty-line" data-target="new-item-lines" data-max="100">Adicionar item novo</button>
-<h2 class="h4">Complemento recebido</h2>
-<p>Informe apenas o valor adicional. Pagamentos reaproveitados preservam a forma original.</p>
-{{ complement.management_form }}{{ complement.non_form_errors }}
-<div id="complement-lines">{% for line in complement %}<fieldset class="border rounded p-3 mb-3"><legend class="h6">Complemento {{ forloop.counter }}</legend>{% include 'inventory/fields.html' with form=line %}</fieldset>{% endfor %}</div>
-<template id="complement-empty-line"><fieldset class="border rounded p-3 mb-3"><legend class="h6">Novo complemento</legend>{% include 'inventory/fields.html' with form=complement.empty_form %}</fieldset></template>
-<button type="button" class="btn btn-outline-secondary mb-3" data-add-formset-line data-prefix="complement" data-template="complement-empty-line" data-target="complement-lines" data-max="10">Adicionar complemento</button>
-<div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="below-cost-confirmed" name="below_cost_confirmed"><label class="form-check-label" for="below-cost-confirmed">Confirmo itens novos abaixo do custo</label></div>
-<div class="mb-3"><label class="form-label" for="trade-reason">Motivo da troca</label><textarea class="form-control" id="trade-reason" name="reason" rows="2" required>{{ reason }}</textarea></div>
-<div class="mb-3"><label class="form-label" for="trade-refund">Observação sobre diferença devolvida</label><textarea class="form-control" id="trade-refund" name="refund_justification" rows="2">{{ refund_justification }}</textarea></div>
-<button class="btn btn-primary" type="submit">Registrar troca</button>
-<a class="btn btn-outline-secondary" href="{% url 'sales:detail' sale.pk %}">Voltar</a>
-</form>{% endblock %}
+{% extends 'layouts/app.html' %}
+{% block title %}Troca vinculada da venda {{ sale.sale_number }} · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Vendas</p>
+    <h1>Troca vinculada da venda {{ sale.sale_number }}</h1>
+    <p class="page-subtitle">Comprador: {{ sale.customer_name|default:'Não informado' }} · Total original: R$ {{ sale.net_total|floatformat:2 }} · Versão {{ sale.version }}</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-outline-secondary" href="{% url 'sales:detail' sale.pk %}">Voltar à venda</a></div>
+</div>
+
+{% if error %}<div class="alert alert-danger" role="alert"><i data-lucide="circle-alert" aria-hidden="true"></i><div>{{ error }}</div></div>{% endif %}
+<div class="alert alert-info" role="alert"><i data-lucide="info" aria-hidden="true"></i><div>A troca cancela a venda original e cria uma substituta. Unidades mantidas não sofrem nova baixa. Unidades novas usam o custo atual. O complemento recebe somente a diferença.</div></div>
+
+<form method="post" class="card form-card" data-prevent-double-submit>
+  {% csrf_token %}
+  <input type="hidden" name="request_id" value="{{ request_id }}">
+  <input type="hidden" name="expected_version" value="{{ expected_version }}">
+  <div class="row g-3">
+    <div class="col-12 col-md-4"><label class="form-label" for="trade-date">Data da troca</label><input class="form-control" id="trade-date" type="date" name="sale_date" value="{{ sale_date }}"></div>
+  </div>
+
+  <div class="section-head mt-4"><div><h2>Itens da venda original</h2><p>Informe o que retorna e o que foi perdido.</p></div></div>
+  {{ formset.management_form }}{{ formset.non_form_errors }}
+  <div class="table-responsive">
+    <table class="table data-table">
+      <caption>Itens da venda original</caption>
+      <thead><tr><th scope="col">Produto</th><th scope="col" class="num">Quantidade</th><th scope="col">Retornado/perdido</th></tr></thead>
+      <tbody>
+        {% for row in rows %}<tr><td>{{ row.1.product_name_snapshot }}<span class="cell-meta">{{ row.1.sku_snapshot }} · R$ {{ row.1.net_total|floatformat:2 }}</span></td><td class="num">{{ row.1.quantity }}</td><td>{% include 'inventory/fields.html' with form=row.0 %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-head mt-4"><div><h2>Itens novos ou acrescentados</h2><p>Produtos que entram na venda substituta.</p></div></div>
+  {{ new_items.management_form }}{{ new_items.non_form_errors }}
+  <div id="new-item-lines">{% for line in new_items %}<fieldset class="formset-item"><legend>Item novo {{ forloop.counter }}</legend><div class="form-grid">{% include 'inventory/fields.html' with form=line %}</div></fieldset>{% endfor %}</div>
+  <template id="new-item-empty-line"><fieldset class="formset-item"><legend>Novo item</legend><div class="form-grid">{% include 'inventory/fields.html' with form=new_items.empty_form %}</div></fieldset></template>
+  <button type="button" class="btn btn-outline-secondary mt-3" data-add-formset-line data-prefix="new_items" data-template="new-item-empty-line" data-target="new-item-lines" data-max="100">Adicionar item novo</button>
+
+  <div class="section-head mt-4"><div><h2>Complemento recebido</h2><p>Informe apenas o valor adicional. Pagamentos reaproveitados preservam a forma original.</p></div></div>
+  {{ complement.management_form }}{{ complement.non_form_errors }}
+  <div id="complement-lines">{% for line in complement %}<fieldset class="formset-item"><legend>Complemento {{ forloop.counter }}</legend><div class="form-grid">{% include 'inventory/fields.html' with form=line %}</div></fieldset>{% endfor %}</div>
+  <template id="complement-empty-line"><fieldset class="formset-item"><legend>Novo complemento</legend><div class="form-grid">{% include 'inventory/fields.html' with form=complement.empty_form %}</div></fieldset></template>
+  <button type="button" class="btn btn-outline-secondary mt-3" data-add-formset-line data-prefix="complement" data-template="complement-empty-line" data-target="complement-lines" data-max="10">Adicionar complemento</button>
+
+  <div class="form-check my-4"><input class="form-check-input" type="checkbox" id="below-cost-confirmed" name="below_cost_confirmed"><label class="form-check-label" for="below-cost-confirmed">Confirmo itens novos abaixo do custo</label></div>
+  <div class="field"><label class="form-label" for="trade-reason">Motivo da troca</label><textarea class="form-control" id="trade-reason" name="reason" rows="2" required>{{ reason }}</textarea></div>
+  <div class="field"><label class="form-label" for="trade-refund">Observação sobre diferença devolvida</label><textarea class="form-control" id="trade-refund" name="refund_justification" rows="2">{{ refund_justification }}</textarea></div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Registrar troca</button>
+    <a class="btn btn-outline-secondary" href="{% url 'sales:detail' sale.pk %}">Voltar</a>
+  </div>
+</form>
+{% endblock %}

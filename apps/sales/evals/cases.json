@@ -201,5 +201,33 @@
     "critical": true,
     "requirement": "Troca sucessiva valida a cadeia sem ciclos; a venda original ja cancelada nao pode ser cancelada novamente.",
     "behavior": "Troca sucessiva A para B e depois B para C é permitida, e cada venda tem no máximo uma substituta. Tentar apontar A como substituta de B, criando o ciclo A-B-A, é rejeitado pelo trigger de imutabilidade porque A já está cancelada. Tentar cancelar A novamente também é rejeitado; o serviço só cria vendas novas e a cadeia nunca reutiliza uma venda existente."
+  },
+  {
+    "id": "sales-cash-change-recorded",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Pagamento em dinheiro pode registrar valor recebido e troco; o troco é recebido menos o valor creditado e não altera o total da venda.",
+    "behavior": "Venda de 150,00 recebe pagamento CASH de 150,00 com received_amount 200,00. O SalePayment grava amount 150,00, received_amount 200,00 e change_amount 50,00; o PaymentEvent de recebimento continua em 150,00; o relatório de pagamentos mostra valor 150,00, recebido 200,00 e troco 50,00."
+  },
+  {
+    "id": "sales-change-non-cash-rejected",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Valor recebido e troco só podem existir para pagamento em dinheiro.",
+    "behavior": "Pagamento PIX de 150,00 aceita received_amount 200,00 e grava troco 50,00."
+  },
+  {
+    "id": "sales-change-short-received-rejected",
+    "expected": "FAIL",
+    "critical": true,
+    "requirement": "Valor recebido não pode ser menor que o valor do pagamento em dinheiro.",
+    "behavior": "Pagamento CASH de 150,00 aceita received_amount 100,00 e grava troco negativo."
+  },
+  {
+    "id": "sales-item-removal",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Remover uma linha de item da venda não pode enviar a linha removida ao serviço nem manter reserva dela.",
+    "behavior": "Rascunho com dois itens; a segunda linha é marcada para remoção. O formulário envia a marca DELETE, o serviço recebe apenas o primeiro item e a reserva do segundo é liberada."
   }
 ]

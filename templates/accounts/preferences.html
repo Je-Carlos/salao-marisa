@@ -1,5 +1,28 @@
-{% extends 'layouts/app.html' %}{% block title %}Aparência · Salão Marisa{% endblock %}
-{% block content %}<div class="page-heading"><p class="eyebrow">PREFERÊNCIAS</p><h1>Do seu jeito.</h1><p class="text-body-secondary">Escolha como prefere visualizar o sistema. Sua preferência acompanha seu perfil.</p></div>
-<section class="card preference-card"><div class="card-body p-4"><form method="post">{% csrf_token %}
-{% for field in form %}<div class="mb-4"><label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="text-danger" role="alert">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
-<button type="submit" class="btn btn-primary">Salvar preferências</button></form></div></section>{% endblock %}
+{% extends 'layouts/app.html' %}
+{% block title %}Aparência · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Preferências</p>
+    <h1>Aparência</h1>
+    <p class="page-subtitle">Escolha como prefere visualizar o sistema. Sua preferência acompanha seu perfil.</p>
+  </div>
+</div>
+<section class="card form-card preference-card">
+  <form method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger" role="alert"><i data-lucide="circle-alert" aria-hidden="true"></i><div>{{ form.non_field_errors }}</div></div>{% endif %}
+    {% for field in form %}
+      {% if field.is_hidden %}{{ field }}{% elif field.field.widget.input_type == 'checkbox' %}
+      <div class="field form-check"><input class="form-check-input" type="checkbox" name="{{ field.html_name }}" id="{{ field.id_for_label }}" value="on"{% if field.value %} checked{% endif %}><label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{% for error in field.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}</div>
+      {% else %}
+      {% include 'components/form_field.html' with field=field %}
+      {% endif %}
+    {% endfor %}
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Salvar preferências</button></div>
+  </form>
+</section>
+<section class="panel mt-4">
+  <div class="panel-head"><div><h2>Como funciona</h2><p>O tema automático segue a configuração do dispositivo. A densidade compacta reduz o espaçamento das tabelas.</p></div></div>
+</section>
+{% endblock %}

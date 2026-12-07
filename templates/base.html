@@ -1,19 +1,26 @@
 {% load static %}<!doctype html>
 <html lang="pt-BR" data-theme-preference="{{ visual_preferences.theme }}" data-density="{{ visual_preferences.density }}" data-sidebar-collapsed="{{ visual_preferences.sidebar_collapsed|yesno:'true,false' }}">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Gestão de estoque, vendas e relatórios do Salão Marisa.">
+  <meta name="theme-color" content="#F5F5F5">
   <title>{% block title %}Salão Marisa{% endblock %}</title>
   <script src="{% static 'js/theme.js' %}"></script>
   <link rel="icon" type="image/svg+xml" href="{% static 'images/marisa.svg' %}">
+  <link rel="preload" href="{% static 'fonts/inter-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/playfair-display-latin-600-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=0.7.0">
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=2.0">
+  <link rel="stylesheet" href="{% static 'css/themes.css' %}?v=2.0">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=2.0">
   <script defer src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
   <script defer src="{% static 'vendor/htmx.min.js' %}"></script>
   <script defer src="{% static 'vendor/lucide.min.js' %}"></script>
-  <script defer src="{% static 'js/app.js' %}?v=0.7.0"></script>
+  <script defer src="{% static 'js/app.js' %}?v=2.0"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Ir para o conteúdo</a>
 {% block body %}{% endblock %}
-<div class="connection-status alert alert-danger" id="connection-status" role="alert" hidden>Não foi possível concluir a solicitação. Verifique a conexão e tente novamente.</div>
+<div class="connection-status alert alert-danger" id="connection-status" role="alert" aria-live="assertive" hidden>Não foi possível concluir a solicitação. Verifique a conexão e tente novamente.</div>
 </body></html>

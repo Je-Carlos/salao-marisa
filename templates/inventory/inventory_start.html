@@ -1,8 +1,20 @@
-{% extends 'layouts/app.html' %}{% block content %}
-<h1>Iniciar inventário</h1>
-<form method="post" class="card p-4">{% csrf_token %}
-{% include 'inventory/fields.html' with form=form %}
-<p class="text-secondary">O inventário completo inclui todos os produtos com saldo. O selecionado permite escolher os produtos. A contagem captura a versão física do momento.</p>
-<button class="btn btn-primary" type="submit">Iniciar</button>
-<a class="btn btn-outline-secondary" href="{% url 'inventory:inventory_list' %}">Voltar</a>
-</form>{% endblock %}
+{% extends 'layouts/app.html' %}
+{% block title %}Iniciar inventário · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Estoque</p>
+    <h1>Iniciar inventário</h1>
+    <p class="page-subtitle">Escolha o escopo da contagem. O inventário completo inclui todos os produtos com saldo; o selecionado permite escolher os produtos.</p>
+  </div>
+</div>
+<form method="post" class="card form-card">
+  {% csrf_token %}
+  <div class="form-grid">{% include 'inventory/fields.html' with form=form %}</div>
+  <div class="alert alert-info"><i data-lucide="info" aria-hidden="true"></i><div>A contagem captura a versão física do momento. Se o saldo mudar, o sistema exige reconferência antes de confirmar.</div></div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Iniciar</button>
+    <a class="btn btn-outline-secondary" href="{% url 'inventory:inventory_list' %}">Voltar</a>
+  </div>
+</form>
+{% endblock %}

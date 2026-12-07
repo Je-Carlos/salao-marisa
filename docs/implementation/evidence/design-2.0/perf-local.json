@@ -1,0 +1,460 @@
+{
+  "login-light-1440": {
+    "domContentLoaded": 133,
+    "load": 136,
+    "cls": 0,
+    "lcp": 0,
+    "resourceCount": 13,
+    "decodedBytes": 940641,
+    "transferBytes": 944541,
+    "external": [],
+    "domNodes": 46,
+    "imagesWithoutAlt": 0,
+    "imagesWithoutDimensions": 0,
+    "brokenImages": 0,
+    "canvases": [],
+    "chartTables": 0,
+    "currentItems": 0,
+    "interLoaded": true,
+    "playfairLoaded": true,
+    "lucideSvgs": 0,
+    "horizontalScroll": false
+  },
+  "dashboard-light-1440": {
+    "domContentLoaded": 166,
+    "load": 175,
+    "cls": 0.001,
+    "lcp": 172,
+    "resourceCount": 15,
+    "decodedBytes": 1153712,
+    "transferBytes": 0,
+    "external": [],
+    "domNodes": 559,
+    "imagesWithoutAlt": 0,
+    "imagesWithoutDimensions": 0,
+    "brokenImages": 0,
+    "canvases": [
+      {
+        "id": "chart-revenue",
+        "width": 1074,
+        "height": 300
+      },
+      {
+        "id": "chart-profit",
+        "width": 511,
+        "height": 230
+      },
+      {
+        "id": "chart-methods",
+        "width": 511,
+        "height": 230
+      },
+      {
+        "id": "chart-products",
+        "width": 511,
+        "height": 230
+      },
+      {
+        "id": "chart-categories",
+        "width": 511,
+        "height": 230
+      },
+      {
+        "id": "chart-product-profit",
+        "width": 511,
+        "height": 230
+      },
+      {
+        "id": "chart-stock-category",
+        "width": 511,
+        "height": 230
+      },
+      {
+        "id": "chart-flow",
+        "width": 1074,
+        "height": 300
+      }
+    ],
+    "chartTables": 8,
+    "currentItems": 1,
+    "interLoaded": true,
+    "playfairLoaded": true,
+    "lucideSvgs": 23,
+    "horizontalScroll": false
+  },
+  "products-light-1440": {
+    "domContentLoaded": 70,
+    "load": 72,
+    "cls": 0,
+    "lcp": 84,
+    "resourceCount": 13,
+    "decodedBytes": 940641,
+    "transferBytes": 0,
+    "external": [],
+    "domNodes": 344,
+    "imagesWithoutAlt": 0,
+    "imagesWithoutDimensions": 0,
+    "brokenImages": 0,
+    "canvases": [],
+    "chartTables": 0,
+    "currentItems": 1,
+    "interLoaded": true,
+    "playfairLoaded": true,
+    "lucideSvgs": 22,
+    "horizontalScroll": false
+  },
+  "sale-new-light-1440": {
+    "domContentLoaded": 68,
+    "load": 73,
+    "cls": 0,
+    "lcp": 84,
+    "resourceCount": 13,
+    "decodedBytes": 940641,
+    "transferBytes": 0,
+    "external": [],
+    "domNodes": 311,
+    "imagesWithoutAlt": 0,
+    "imagesWithoutDimensions": 0,
+    "brokenImages": 0,
+    "canvases": [],
+    "chartTables": 0,
+    "currentItems": 1,
+    "interLoaded": true,
+    "playfairLoaded": true,
+    "lucideSvgs": 23,
+    "horizontalScroll": false
+  },
+  "reports-light-1440": {
+    "domContentLoaded": 48,
+    "load": 48,
+    "cls": 0.0009,
+    "lcp": 48,
+    "resourceCount": 13,
+    "decodedBytes": 940641,
+    "transferBytes": 0,
+    "external": [],
+    "domNodes": 359,
+    "imagesWithoutAlt": 0,
+    "imagesWithoutDimensions": 0,
+    "brokenImages": 0,
+    "canvases": [],
+    "chartTables": 0,
+    "currentItems": 1,
+    "interLoaded": true,
+    "playfairLoaded": true,
+    "lucideSvgs": 23,
+    "horizontalScroll": false
+  },
+  "dashboard-light-390": {
+    "domContentLoaded": 148,
+    "load": 157,
+    "cls": 0,
+    "lcp": 164,
+    "resourceCount": 15,
+    "decodedBytes": 1153712,
+    "transferBytes": 0,
+    "external": [],
+    "domNodes": 559,
+    "imagesWithoutAlt": 0,
+    "imagesWithoutDimensions": 0,
+    "brokenImages": 0,
+    "canvases": [
+      {
+        "id": "chart-revenue",
+        "width": 320,
+        "height": 300
+      },
+      {
+        "id": "chart-profit",
+        "width": 320,
+        "height": 230
+      },
+      {
+        "id": "chart-methods",
+        "width": 320,
+        "height": 230
+      },
+      {
+        "id": "chart-products",
+        "width": 320,
+        "height": 230
+      },
+      {
+        "id": "chart-categories",
+        "width": 320,
+        "height": 230
+      },
+      {
+        "id": "chart-product-profit",
+        "width": 320,
+        "height": 230
+      },
+      {
+        "id": "chart-stock-category",
+        "width": 320,
+        "height": 230
+      },
+      {
+        "id": "chart-flow",
+        "width": 320,
+        "height": 300
+      }
+    ],
+    "chartTables": 8,
+    "currentItems": 1,
+    "interLoaded": true,
+    "playfairLoaded": true,
+    "lucideSvgs": 23,
+    "horizontalScroll": false
+  },
+  "products-light-390": {
+    "domContentLoaded": 64,
+    "load": 67,
+    "cls": 0,
+    "lcp": 72,
+    "resourceCount": 13,
+    "decodedBytes": 940641,
+    "transferBytes": 0,
+    "external": [],
+    "domNodes": 344,
+    "imagesWithoutAlt": 0,
+    "imagesWithoutDimensions": 0,
+    "brokenImages": 0,
+    "canvases": [],
+    "chartTables": 0,
+    "currentItems": 1,
+    "interLoaded": true,
+    "playfairLoaded": true,
+    "lucideSvgs": 22,
+    "horizontalScroll": false
+  },
+  "login-dark-1440": {
+    "domContentLoaded": 124,
+    "load": 165,
+    "cls": 0,
+    "lcp": 136,
+    "resourceCount": 13,
+    "decodedBytes": 940641,
+    "transferBytes": 944541,
+    "external": [],
+    "domNodes": 46,
+    "imagesWithoutAlt": 0,
+    "imagesWithoutDimensions": 0,
+    "brokenImages": 0,
+    "canvases": [],
+    "chartTables": 0,
+    "currentItems": 0,
+    "interLoaded": true,
+    "playfairLoaded": true,
+    "lucideSvgs": 0,
+    "horizontalScroll": false
+  },
+  "dashboard-dark-1440": {
+    "domContentLoaded": 163,
+    "load": 173,
+    "cls": 0.001,
+    "lcp": 168,
+    "resourceCount": 15,
+    "decodedBytes": 1153712,
+    "transferBytes": 0,
+    "external": [],
+    "domNodes": 559,
+    "imagesWithoutAlt": 0,
+    "imagesWithoutDimensions": 0,
+    "brokenImages": 0,
+    "canvases": [
+      {
+        "id": "chart-revenue",
+        "width": 1074,
+        "height": 300
+      },
+      {
+        "id": "chart-profit",
+        "width": 511,
+        "height": 230
+      },
+      {
+        "id": "chart-methods",
+        "width": 511,
+        "height": 230
+      },
+      {
+        "id": "chart-products",
+        "width": 511,
+        "height": 230
+      },
+      {
+        "id": "chart-categories",
+        "width": 511,
+        "height": 230
+      },
+      {
+        "id": "chart-product-profit",
+        "width": 511,
+        "height": 230
+      },
+      {
+        "id": "chart-stock-category",
+        "width": 511,
+        "height": 230
+      },
+      {
+        "id": "chart-flow",
+        "width": 1074,
+        "height": 300
+      }
+    ],
+    "chartTables": 8,
+    "currentItems": 1,
+    "interLoaded": true,
+    "playfairLoaded": true,
+    "lucideSvgs": 23,
+    "horizontalScroll": false
+  },
+  "products-dark-1440": {
+    "domContentLoaded": 74,
+    "load": 76,
+    "cls": 0,
+    "lcp": 88,
+    "resourceCount": 13,
+    "decodedBytes": 940641,
+    "transferBytes": 0,
+    "external": [],
+    "domNodes": 344,
+    "imagesWithoutAlt": 0,
+    "imagesWithoutDimensions": 0,
+    "brokenImages": 0,
+    "canvases": [],
+    "chartTables": 0,
+    "currentItems": 1,
+    "interLoaded": true,
+    "playfairLoaded": true,
+    "lucideSvgs": 22,
+    "horizontalScroll": false
+  },
+  "sale-new-dark-1440": {
+    "domContentLoaded": 80,
+    "load": 84,
+    "cls": 0,
+    "lcp": 96,
+    "resourceCount": 13,
+    "decodedBytes": 940641,
+    "transferBytes": 0,
+    "external": [],
+    "domNodes": 311,
+    "imagesWithoutAlt": 0,
+    "imagesWithoutDimensions": 0,
+    "brokenImages": 0,
+    "canvases": [],
+    "chartTables": 0,
+    "currentItems": 1,
+    "interLoaded": true,
+    "playfairLoaded": true,
+    "lucideSvgs": 23,
+    "horizontalScroll": false
+  },
+  "reports-dark-1440": {
+    "domContentLoaded": 63,
+    "load": 66,
+    "cls": 0,
+    "lcp": 76,
+    "resourceCount": 13,
+    "decodedBytes": 940641,
+    "transferBytes": 0,
+    "external": [],
+    "domNodes": 359,
+    "imagesWithoutAlt": 0,
+    "imagesWithoutDimensions": 0,
+    "brokenImages": 0,
+    "canvases": [],
+    "chartTables": 0,
+    "currentItems": 1,
+    "interLoaded": true,
+    "playfairLoaded": true,
+    "lucideSvgs": 23,
+    "horizontalScroll": false
+  },
+  "dashboard-dark-390": {
+    "domContentLoaded": 159,
+    "load": 166,
+    "cls": 0,
+    "lcp": 172,
+    "resourceCount": 15,
+    "decodedBytes": 1153712,
+    "transferBytes": 0,
+    "external": [],
+    "domNodes": 559,
+    "imagesWithoutAlt": 0,
+    "imagesWithoutDimensions": 0,
+    "brokenImages": 0,
+    "canvases": [
+      {
+        "id": "chart-revenue",
+        "width": 320,
+        "height": 300
+      },
+      {
+        "id": "chart-profit",
+        "width": 320,
+        "height": 230
+      },
+      {
+        "id": "chart-methods",
+        "width": 320,
+        "height": 230
+      },
+      {
+        "id": "chart-products",
+        "width": 320,
+        "height": 230
+      },
+      {
+        "id": "chart-categories",
+        "width": 320,
+        "height": 230
+      },
+      {
+        "id": "chart-product-profit",
+        "width": 320,
+        "height": 230
+      },
+      {
+        "id": "chart-stock-category",
+        "width": 320,
+        "height": 230
+      },
+      {
+        "id": "chart-flow",
+        "width": 320,
+        "height": 300
+      }
+    ],
+    "chartTables": 8,
+    "currentItems": 1,
+    "interLoaded": true,
+    "playfairLoaded": true,
+    "lucideSvgs": 23,
+    "horizontalScroll": false
+  },
+  "products-dark-390": {
+    "domContentLoaded": 67,
+    "load": 70,
+    "cls": 0,
+    "lcp": 76,
+    "resourceCount": 13,
+    "decodedBytes": 940641,
+    "transferBytes": 0,
+    "external": [],
+    "domNodes": 344,
+    "imagesWithoutAlt": 0,
+    "imagesWithoutDimensions": 0,
+    "brokenImages": 0,
+    "canvases": [],
+    "chartTables": 0,
+    "currentItems": 1,
+    "interLoaded": true,
+    "playfairLoaded": true,
+    "lucideSvgs": 22,
+    "horizontalScroll": false
+  }
+}

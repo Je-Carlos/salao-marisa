@@ -39,6 +39,7 @@ Registro consolidado dos IDs RN-001–079; RN-040 foi superada pela aprovação 
 | RN-033 | Múltiplas modalidades de pagamento. |
 | RN-034 | Soma de pagamentos comerciais igual ao total da venda. |
 | RN-035 | Sem pagamento pendente em venda concluída. |
+| RN-080 | Dinheiro pode registrar valor recebido e troco; o troco é recebido menos o valor creditado e não altera o total da venda. |
 | RN-036 | Descontos por item e geral, valor ou percentual. |
 | RN-037 | Descontos não geram valores negativos; total zero não é venda. |
 | RN-038 | Preço negociado não altera cadastro. |
@@ -98,7 +99,7 @@ Valores comerciais/pagamentos 2 casas; custos unitários e V/CMV 6; percentuais 
 
 ## Vendas e pagamentos
 
-DRAFT -> COMPLETED ou DISCARDED; COMPLETED -> CANCELLED. Rascunhos editáveis, sem expiração de reserva; DISCARDED preservado, sem saldo reservado. Revalidar preços negociados preservados e sinalizar mudanças de preço cadastrado, custo, comercialização e saldo na conclusão. Desconto individual sobre total da linha, depois geral sobre subtotal; ratear proporcionalmente aos valores líquidos de descontos individuais. Valores não negativos e total final >0. Brindes registrados como saída GIFT. Alerta abaixo do custo por linha após rateio e por venda; confirmação vinculada aos valores validados, repetir se mudarem. Seis modalidades: CASH, PIX, DEBIT_CARD, CREDIT_CARD, BANK_TRANSFER, OTHER. Soma dos pagamentos = total; dinheiro registra valor da compra, não troco. Cartão registra aprovação declarada, sem parcela ou integração. Nome livre opcional. Data comercial anterior permitida; baixa e CMV no momento real da conclusão; não recalcular passado.
+DRAFT -> COMPLETED ou DISCARDED; COMPLETED -> CANCELLED. Rascunhos editáveis, sem expiração de reserva; DISCARDED preservado, sem saldo reservado. Revalidar preços negociados preservados e sinalizar mudanças de preço cadastrado, custo, comercialização e saldo na conclusão. Desconto individual sobre total da linha, depois geral sobre subtotal; ratear proporcionalmente aos valores líquidos de descontos individuais. Valores não negativos e total final >0. Brindes registrados como saída GIFT. Alerta abaixo do custo por linha após rateio e por venda; confirmação vinculada aos valores validados, repetir se mudarem. Seis modalidades: CASH, PIX, DEBIT_CARD, CREDIT_CARD, BANK_TRANSFER, OTHER. Soma dos pagamentos = total. Dinheiro pode registrar valor recebido e troco; o troco é a diferença entre recebido e valor creditado, não altera o total e fica registrado no pagamento e no relatório de pagamentos. As demais modalidades não aceitam recebido nem troco. Cartão registra aprovação declarada, sem parcela ou integração. Nome livre opcional. Data comercial anterior permitida; baixa e CMV no momento real da conclusão; não recalcular passado.
 
 ## Cancelamentos e trocas
 
