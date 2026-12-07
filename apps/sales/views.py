@@ -218,6 +218,7 @@ class SaleFinalize(LoginRequiredMixin, View):
                 {
                     "payment_method": row["payment_method"],
                     "amount": row["amount"],
+                    "received_amount": row.get("received_amount") or None,
                     "notes": row.get("notes", ""),
                 }
                 for row in formset.cleaned_data

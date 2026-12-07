@@ -33,6 +33,8 @@
 - [x] Campos de dinheiro com máscara de 2 casas; custo unitário mantém 6.
 - [x] Revisão de venda mobile sem overflow, uma linha de pagamento e saldo ao vivo.
 - [x] Resumo da venda atualiza em tempo real; servidor valida o total.
+- [x] Compra e venda começam com uma linha; adicionar e remover; última linha protegida.
+- [x] Troco em dinheiro registrado, exibido no detalhe e no relatório de pagamentos; demais formas rejeitam recebido.
 
 ## Critérios de aceitação relacionados
 
@@ -64,7 +66,7 @@
 ## Gate e evals
 
 - [x] Gate determinístico de design: 34 testes de tokens, contraste, fontes, logo, shell, gráficos e contratos.
-- [x] Gate completo: 80 PASS em 0,35 s.
+- [x] Gate completo: 82 PASS em 0,37 s.
 - [x] Casos de eval em `tools/evals/design.json` e allowlist de fontes ampliada com teste.
 - [x] Primeira rodada de eval independente executada; 4 achados corrigidos.
 - [ ] Segunda rodada de eval independente: BLOCKED por cota do Codex CLI.

@@ -229,5 +229,12 @@
     "critical": true,
     "requirement": "Confirmar inventario aplica todos os ajustes em uma transacao ou nenhum; cancelar nao altera saldo.",
     "behavior": "Duas contagens geram dois ajustes no mesmo commit. Uma falha injetada reverte ambos. Cancelar um inventario com contagem divergente nao cria movimento nem altera fisico ou valor."
+  },
+  {
+    "id": "purchase-line-removal",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Remover uma linha da compra não pode incorporar a linha removida ao estoque nem ao total.",
+    "behavior": "Compra começa com uma linha; uma segunda linha é adicionada e marcada para remoção. O total considera apenas a linha ativa e o estoque recebe somente a quantidade ativa."
   }
 ]

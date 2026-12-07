@@ -47,9 +47,17 @@ def test_grouped_purchase_position_history_out_and_correction(
     expect(page).to_have_url(f"{live_server.url}/")
     page.goto(f"{live_server.url}{reverse('inventory:purchase_create')}")
     for index, product in enumerate(products):
+        if index:
+            page.get_by_role("button", name="Adicionar item", exact=True).click()
         page.locator(f"#id_items-{index}-product").select_option(str(product.pk))
         page.locator(f"#id_items-{index}-quantity").fill("10")
         page.locator(f"#id_items-{index}-unit_cost").fill(str(20 + index * 10))
+    page.get_by_role("button", name="Adicionar item", exact=True).click()
+    expect(page.locator("#id_items-2-product")).to_be_visible()
+    page.locator("fieldset:has(#id_items-2-product)").get_by_role(
+        "button", name="Remover", exact=True
+    ).click()
+    expect(page.locator("#id_items-2-product")).to_be_hidden()
     page.get_by_role("button", name="Revisar compra", exact=True).click()
     expect(page.get_by_role("status")).to_contain_text("500,00")
     assert not Purchase.objects.exists()

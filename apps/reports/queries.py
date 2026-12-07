@@ -553,6 +553,8 @@ def sales_report(kind, start, end):
                 "data": payment.sale.sale_date,
                 "forma": payment.get_payment_method_display(),
                 "valor": payment.amount,
+                "recebido": payment.received_amount,
+                "troco": payment.change_amount,
             }
             for payment in SalePayment.objects.select_related("sale")
             .filter(sale__in=sales)
@@ -562,6 +564,8 @@ def sales_report(kind, start, end):
             ("data", "Data comercial", "date"),
             ("forma", "Forma", "text"),
             ("valor", "Valor", "money"),
+            ("recebido", "Recebido", "money"),
+            ("troco", "Troco", "money"),
         ]
         return "Resumo diário por forma de pagamento", columns, rows
     if kind in ("produtos", "lucratividade_produto"):

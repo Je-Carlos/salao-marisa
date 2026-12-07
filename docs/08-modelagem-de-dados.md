@@ -288,7 +288,9 @@ Composição comercial do pagamento. Módulo `sales`.
 | id | BIGINT | PK |
 | sale_id | BIGINT | FK sales |
 | payment_method | VARCHAR(25) | enum |
-| amount | NUMERIC(18,2) | >0 |
+| amount | NUMERIC(18,2) | >0, valor creditado |
+| received_amount | NUMERIC(18,2) | opcional; apenas CASH; >= amount |
+| change_amount | NUMERIC(18,2) | opcional; recebido - amount |
 | notes | TEXT | opcional |
 | created_at | TIMESTAMPTZ | Obrigatório |
 
@@ -490,7 +492,7 @@ Acrescenta `sales`, `sale_items`, `sale_payments`, `payment_events`, `stock_rese
 
 - `stock_reservations` é única por venda/produto, quantidade positiva e persistente. Reserva altera apenas `reserved_quantity`; não altera físico, valor ou versão.
 - `sale_items` guarda preço de catálogo, preço negociado, snapshots de nome/SKU/categoria e custo histórico preenchido na conclusão. Descontos individual e rateado são gravados em centavos.
-- `sale_payments` registra a composição comercial; `payment_events` registra recebimento efetivo com data comercial e operação idempotente. A soma dos pagamentos deve igualar o total na conclusão.
+- `sale_payments` registra a composição comercial; `payment_events` registra recebimento efetivo com data comercial e operação idempotente. A soma dos pagamentos deve igualar o total na conclusão. Em dinheiro, `received_amount` e `change_amount` registram valor entregue e troco, sem alterar `amount` nem o total.
 - Triggers PostgreSQL impedem alterar ou excluir venda concluída/descartada e seus itens, pagamentos e eventos. Rascunhos podem ser editados; descarte preserva o documento.
 - A reconciliação verifica também `R` contra a soma das reservas ativas, além de físico, valor, versão e cadeia de movimentos.
 

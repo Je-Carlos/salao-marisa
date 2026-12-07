@@ -9,6 +9,7 @@
 | Shell/sidebar | claro, escuro | 1440, 1024, 768, 390, 320 | rola com a página, recolhe/expande em qualquer viewport, preferência persistida, foco e títulos | [ajuste-sidebar.md](ajuste-sidebar.md), capturas `after-sidebar-*` |
 | UI-001 `/login/` | claro, escuro, automático | 1440, 1024, 768, 390, 320 | válido, inválido, foco, autocomplete, logo quadrado, assets locais | capturas `before-login`/`after-login`, e2e de contas |
 | UI-002 `/` dashboard | claro, escuro, automático | 1440, 1024, 768, 390, 320 | com dados, 17 indicadores, 8 gráficos, 8 tabelas de dados, período, estoque atual | capturas after, e2e de relatórios, perf local |
+| Linhas e troco | claro, escuro | 1440, 1024, 768, 390 | adicionar/remover linhas, última protegida, troco em dinheiro, relatório Recebido/Troco | [ajuste-linhas-troco.md](ajuste-linhas-troco.md), capturas `after-purchase-*`, `after-finalize-cash-*`, `after-report-payments-*` |
 | Valores e custos | claro, escuro | 1440, 1024, 768, 390, 320 | preço x custo, lucro un., preferência 2/6 casas, máscara, resumo ao vivo, uma linha de pagamento | [ajuste-vendas-custos.md](ajuste-vendas-custos.md), capturas `after-product-*`, `after-sale-*`, `after-finalize-*` |
 | UI-003 `/produtos/` | claro, escuro | 1440, 1024, 768, 390, 320 | com produtos, busca HTMX, vazio, rolagem local | capturas after, e2e de catálogo |
 | UI-004 `/produtos/novo/` | claro, escuro | 1440, 390 | formulário, erro de validação, grid | e2e de catálogo, template revisado |
@@ -72,9 +73,9 @@ As capturas completas (104 arquivos, 2 temas, 1440/1024/768/390) ficam fora do r
 | Formatação | `uv run ruff format --check .` | PASS |
 | Django check | `uv run python manage.py check` | PASS |
 | Sem drift de migration | `uv run python manage.py makemigrations --check --dry-run` | PASS, sem alterações |
-| Unidade/integração | `uv run pytest -m "not e2e"` | 399 PASS, 1 falha ambiental do teste do script de migration |
-| Gate limpo | `env -u POSTGRES_MIGRATOR_PASSWORD uv run pytest -m gate` | 80 PASS em 0,35 s |
-| E2E Chromium + Firefox | `uv run pytest -m e2e --browser chromium --browser firefox` | 102 PASS (51 testes × 2 navegadores) |
+| Unidade/integração | `uv run pytest -m "not e2e"` | 406 PASS, 1 falha ambiental do teste do script de migration |
+| Gate limpo | `env -u POSTGRES_MIGRATOR_PASSWORD uv run pytest -m gate` | 82 PASS em 0,37 s |
+| E2E Chromium + Firefox | `uv run pytest -m e2e --browser chromium --browser firefox` | 106 PASS (53 testes × 2 navegadores) |
 | E2E WebKit | `uv run pytest -m e2e --browser webkit` | BLOCKED: host sem `libicu74`, `libjpeg-turbo8`, `gstreamer1.0-libav` |
 | Eval de design, 1ª rodada | `uv run python tools/evals/run.py --cases tools/evals/design.json` | 4 FAIL; achados corrigidos |
 | Eval de design, 2ª rodada | idem | BLOCKED: cota do Codex CLI esgotada (`gpt-6.2-astra`) |

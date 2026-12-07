@@ -181,8 +181,8 @@ class PurchaseCreate(LoginRequiredMixin, View):
                     "quantity": line["quantity"],
                     "unit_cost": line["unit_cost"],
                 }
-                for line in lines.cleaned_data
-                if line
+                for line, line_form in zip(lines.cleaned_data, lines.forms, strict=False)
+                if line and not line_form.cleaned_data.get("DELETE")
             ]
             try:
                 context["total"] = decimal_value(

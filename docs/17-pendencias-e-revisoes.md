@@ -102,3 +102,12 @@ Jean autorizou a criação de branch separada e a execução do refresh visual e
 - Preço de venda e custo unitário aparecem juntos em produto, posição, venda e revisão; o detalhe do produto inclui lucro unitário.
 - Campos de dinheiro têm máscara de 2 casas; o custo unitário fica fora da máscara.
 - O resumo da venda é estimado em tempo real no navegador; o servidor continua sendo a autoridade do rateio e do total.
+
+## Decisões de execução de 07/12/2026 — linhas removíveis e troco
+
+- Compra começa com uma linha e permite adicionar e remover; a última linha visível não pode ser removida. O servidor ignora linhas marcadas para remoção e exige ao menos um item.
+- Venda segue o mesmo padrão, com remoção de itens e resumo recalculado sem as linhas removidas.
+- Pagamento em dinheiro pode registrar valor recebido e troco. `sale_payments` ganhou `received_amount` e `change_amount`, com constraints de par, cobertura e vínculo com CASH; migration `sales.0006`.
+- O troco é recebido menos o valor creditado; não altera o total da venda, aparece no detalhe e no relatório de pagamentos (colunas Recebido e Troco).
+- PIX, débito, crédito, transferência e outro não aceitam recebido nem troco.
+- Nenhuma aplicação em produção; o banco de demonstração recebeu a migration.

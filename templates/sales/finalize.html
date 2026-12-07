@@ -39,10 +39,10 @@
       {{ formset.management_form }}{{ formset.non_form_errors }}
       <div id="payment-lines">
         {% for line in formset %}
-        <fieldset class="formset-item"><legend>Pagamento {{ forloop.counter }}</legend><div class="form-grid">{% include 'inventory/fields.html' with form=line %}</div></fieldset>
+        <fieldset class="formset-item" data-payment-line><legend>Pagamento {{ forloop.counter }}</legend><div class="form-grid form-grid--3">{% include 'inventory/fields.html' with form=line %}</div><p class="field-help" data-troco-hint hidden></p></fieldset>
         {% endfor %}
       </div>
-      <template id="payment-empty-line"><fieldset class="formset-item"><legend>Novo pagamento</legend><div class="form-grid">{% include 'inventory/fields.html' with form=formset.empty_form %}</div></fieldset></template>
+      <template id="payment-empty-line"><fieldset class="formset-item" data-payment-line><legend>Novo pagamento</legend><div class="form-grid form-grid--3">{% include 'inventory/fields.html' with form=formset.empty_form %}</div><p class="field-help" data-troco-hint hidden></p></fieldset></template>
       <button type="button" class="btn btn-outline-secondary mt-3" id="add-sale-payment" aria-controls="payment-lines"><i data-lucide="plus" aria-hidden="true"></i>Adicionar pagamento</button>
       <p class="small-muted mt-3" data-payment-balance aria-live="polite">Pagamentos conferem com o total.</p>
       <div class="form-actions">

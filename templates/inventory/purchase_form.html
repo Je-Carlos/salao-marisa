@@ -15,13 +15,16 @@
   {{ formset.management_form }}{{ formset.non_form_errors }}
   <div id="purchase-lines">
     {% for line in formset %}
-    <fieldset class="formset-item">
-      <legend>Item {{ forloop.counter }}</legend>
+    <fieldset class="formset-item" data-formset-line>
+      <legend class="formset-legend">
+        <span class="formset-legend-title">Item {{ forloop.counter }}</span>
+        <button type="button" class="formset-remove" data-remove-line><i data-lucide="trash-2" aria-hidden="true"></i>Remover</button>
+      </legend>
       <div class="form-grid form-grid--3">{% include 'inventory/fields.html' with form=line %}</div>
     </fieldset>
     {% endfor %}
   </div>
-  <template id="purchase-empty-line"><fieldset class="formset-item"><legend>Novo item</legend><div class="form-grid form-grid--3">{% include 'inventory/fields.html' with form=formset.empty_form %}</div></fieldset></template>
+  <template id="purchase-empty-line"><fieldset class="formset-item" data-formset-line><legend class="formset-legend"><span class="formset-legend-title">Novo item</span><button type="button" class="formset-remove" data-remove-line><i data-lucide="trash-2" aria-hidden="true"></i>Remover</button></legend><div class="form-grid form-grid--3">{% include 'inventory/fields.html' with form=formset.empty_form %}</div></fieldset></template>
   <button type="button" class="btn btn-outline-secondary" id="add-purchase-item" aria-controls="purchase-lines"><i data-lucide="plus" aria-hidden="true"></i>Adicionar item</button>
   {% if review %}<div class="alert alert-info mt-4" role="status"><i data-lucide="info" aria-hidden="true"></i><div>Revise os itens. Total a incorporar: R$ {{ total|floatformat:2 }}.</div></div>{% endif %}
   <div class="form-actions">

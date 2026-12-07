@@ -274,3 +274,38 @@ def test_sale_form_has_live_summary_cost_hint_and_money_mask():
     assert "data-money" in script
     views = read(ROOT / "apps" / "sales" / "views.py")
     assert '"cost": str(average_cost)' in views
+
+
+def test_purchase_and_sale_lines_can_be_removed_safely():
+    purchase_forms = read(ROOT / "apps" / "inventory" / "forms.py")
+    sale_forms = read(ROOT / "apps" / "sales" / "forms.py")
+    assert "extra=0" in purchase_forms
+    assert "can_delete=True" in purchase_forms
+    assert "can_delete=True" in sale_forms
+    purchase = read(TEMPLATES / "inventory" / "purchase_form.html")
+    sale = read(TEMPLATES / "sales" / "form.html")
+    assert "data-remove-line" in purchase
+    assert "data-remove-line" in sale
+    fields = read(TEMPLATES / "inventory" / "fields.html")
+    assert "field.name == 'DELETE'" in fields
+    script = read(ROOT / "static" / "js" / "app.js")
+    assert "refreshFormset" in script
+    assert "is-removed" in script
+    assert 'input[name$="-DELETE"]' in script
+
+
+def test_cash_change_contract_is_wired():
+    model = read(ROOT / "apps" / "sales" / "models.py")
+    service = read(ROOT / "apps" / "sales" / "services.py")
+    queries = read(ROOT / "apps" / "reports" / "queries.py")
+    finalize = read(TEMPLATES / "sales" / "finalize.html")
+    detail = read(TEMPLATES / "sales" / "detail.html")
+    assert "received_amount" in model
+    assert "change_amount" in model
+    assert "sale_payment_change_matches" in model
+    assert "Valor recebido e troco só se aplicam" in service
+    assert '"recebido"' in queries
+    assert '"troco"' in queries
+    assert 'name$="-received_amount"' not in finalize
+    assert "data-troco-hint" in finalize
+    assert "recebidos R$" in detail

@@ -43,8 +43,12 @@
         {% if formset.non_form_errors %}<div class="alert alert-danger" role="alert"><i data-lucide="circle-alert" aria-hidden="true"></i><div>{{ formset.non_form_errors }}</div></div>{% endif %}
         <div id="sale-lines">
           {% for line in formset %}
-          <fieldset class="formset-item" data-sale-item>
-            <legend>Item {{ forloop.counter }}</legend>
+          <fieldset class="formset-item" data-sale-item data-formset-line>
+            <legend class="formset-legend">
+              <span class="formset-legend-title">Item {{ forloop.counter }}</span>
+              <button type="button" class="formset-remove" data-remove-line><i data-lucide="trash-2" aria-hidden="true"></i>Remover</button>
+            </legend>
+            <span class="visually-hidden">{{ line.DELETE }}</span>
             <div class="row g-3 align-items-start">
               <div class="col-12 col-lg-4">
                 <label class="form-label" for="{{ line.product.id_for_label }}">Produto</label>
@@ -80,7 +84,7 @@
           </fieldset>
           {% endfor %}
         </div>
-        <template id="sale-empty-line"><fieldset class="formset-item" data-sale-item><legend>Novo item</legend><div class="row g-3 align-items-start"><div class="col-12 col-lg-4"><label class="form-label" for="{{ formset.empty_form.product.id_for_label }}">Produto</label>{{ formset.empty_form.product }}</div><div class="col-6 col-lg-1"><label class="form-label" for="{{ formset.empty_form.quantity.id_for_label }}">Qtd.</label>{{ formset.empty_form.quantity }}</div><div class="col-6 col-lg-2"><label class="form-label" for="{{ formset.empty_form.unit_price.id_for_label }}">Preço un.</label>{{ formset.empty_form.unit_price }}</div><div class="col-6 col-lg-2"><label class="form-label" for="{{ formset.empty_form.discount_type.id_for_label }}">Desconto</label>{{ formset.empty_form.discount_type }}</div><div class="col-6 col-lg-2"><label class="form-label" for="{{ formset.empty_form.discount_input.id_for_label }}">Valor/%</label>{{ formset.empty_form.discount_input }}</div><div class="col-12 col-lg-1"><span class="form-label d-block">Subtotal</span><output class="form-control-plaintext fw-bold num sale-line-total" data-sale-line-total>R$ 0,00</output></div></div></fieldset></template>
+        <template id="sale-empty-line"><fieldset class="formset-item" data-sale-item data-formset-line><legend class="formset-legend"><span class="formset-legend-title">Novo item</span><button type="button" class="formset-remove" data-remove-line><i data-lucide="trash-2" aria-hidden="true"></i>Remover</button></legend><span class="visually-hidden">{{ formset.empty_form.DELETE }}</span><div class="row g-3 align-items-start"><div class="col-12 col-lg-4"><label class="form-label" for="{{ formset.empty_form.product.id_for_label }}">Produto</label>{{ formset.empty_form.product }}</div><div class="col-6 col-lg-1"><label class="form-label" for="{{ formset.empty_form.quantity.id_for_label }}">Qtd.</label>{{ formset.empty_form.quantity }}</div><div class="col-6 col-lg-2"><label class="form-label" for="{{ formset.empty_form.unit_price.id_for_label }}">Preço un.</label>{{ formset.empty_form.unit_price }}</div><div class="col-6 col-lg-2"><label class="form-label" for="{{ formset.empty_form.discount_type.id_for_label }}">Desconto</label>{{ formset.empty_form.discount_type }}</div><div class="col-6 col-lg-2"><label class="form-label" for="{{ formset.empty_form.discount_input.id_for_label }}">Valor/%</label>{{ formset.empty_form.discount_input }}</div><div class="col-12 col-lg-1"><span class="form-label d-block">Subtotal</span><output class="form-control-plaintext fw-bold num sale-line-total" data-sale-line-total>R$ 0,00</output></div></div></fieldset></template>
         <button type="button" class="btn btn-outline-secondary mt-3" id="add-sale-item" aria-controls="sale-lines"><i data-lucide="plus" aria-hidden="true"></i>Adicionar item</button>
       </section>
 

@@ -44,7 +44,13 @@ class PurchaseLineForm(forms.Form):
 
 
 PurchaseLines = formset_factory(
-    PurchaseLineForm, extra=3, min_num=1, validate_min=True, max_num=100, validate_max=True
+    PurchaseLineForm,
+    extra=0,
+    min_num=1,
+    validate_min=True,
+    max_num=100,
+    validate_max=True,
+    can_delete=True,
 )
 
 

@@ -60,7 +60,7 @@
 
     <section class="panel" aria-labelledby="payments-title">
       <div class="panel-head"><h2 id="payments-title">Pagamentos</h2></div>
-      {% for payment in payments %}<p class="mb-2">{{ payment.get_payment_method_display }}: R$ {{ payment.amount|floatformat:2 }} {{ payment.notes }}</p>{% empty %}<p class="muted">Nenhum pagamento registrado.</p>{% endfor %}
+      {% for payment in payments %}<p class="mb-2">{{ payment.get_payment_method_display }}: R$ {{ payment.amount|floatformat:2 }}{% if payment.received_amount is not None %} · recebidos R$ {{ payment.received_amount|floatformat:2 }} · troco R$ {{ payment.change_amount|floatformat:2 }}{% endif %} {{ payment.notes }}</p>{% empty %}<p class="muted">Nenhum pagamento registrado.</p>{% endfor %}
     </section>
 
     <section class="panel" aria-labelledby="payment-events-title">

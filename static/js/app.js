@@ -93,7 +93,7 @@
     let subtotal = 0;
     let itemDiscounts = 0;
     let netAfterItems = 0;
-    document.querySelectorAll('[data-sale-item]').forEach(row => {
+    document.querySelectorAll('[data-sale-item]:not(.is-removed)').forEach(row => {
       const totals = lineTotals(row);
       subtotal += totals.base;
       itemDiscounts += totals.discount;
@@ -167,11 +167,43 @@
   toggleDiscount(generalType, generalInput);
   document.querySelectorAll('[data-sale-item]').forEach(bindSaleLine);
   updateSaleSummary();
+  const formsetLines = container =>
+    Array.from(container.children).filter(child => child.matches('[data-formset-line]'));
+  const refreshFormset = container => {
+    const lines = formsetLines(container);
+    const visible = lines.filter(line => !line.classList.contains('is-removed'));
+    visible.forEach((line, index) => {
+      const title = line.querySelector('.formset-legend-title');
+      if (title) title.textContent = `Item ${index + 1}`;
+    });
+    lines.forEach(line => {
+      const remove = line.querySelector('[data-remove-line]');
+      if (remove) remove.disabled = visible.length <= 1;
+    });
+  };
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-remove-line]');
+    if (!button || button.disabled) return;
+    const line = button.closest('[data-formset-line]');
+    const container = line?.parentElement;
+    if (!line || !container) return;
+    const deleteInput = line.querySelector('input[name$="-DELETE"]');
+    if (deleteInput) deleteInput.checked = true;
+    line.classList.add('is-removed');
+    refreshFormset(container);
+    if (container.querySelector('[data-sale-item]')) updateSaleSummary();
+  });
+  const purchaseLines = document.getElementById('purchase-lines');
+  const saleLines = document.getElementById('sale-lines');
+  if (purchaseLines) refreshFormset(purchaseLines);
+  if (saleLines) refreshFormset(saleLines);
   document.getElementById('add-purchase-item')?.addEventListener('click', () => {
     const total = document.getElementById('id_items-TOTAL_FORMS');
     if (Number(total.value) >= 100) return;
     const html = document.getElementById('purchase-empty-line').innerHTML.replaceAll('__prefix__', total.value);
-    document.getElementById('purchase-lines').insertAdjacentHTML('beforeend', html);
+    const lines = document.getElementById('purchase-lines');
+    lines.insertAdjacentHTML('beforeend', html);
+    refreshFormset(lines);
     total.value = String(Number(total.value) + 1);
   });
   document.getElementById('add-sale-item')?.addEventListener('click', () => {
@@ -181,17 +213,53 @@
     const lines = document.getElementById('sale-lines');
     lines.insertAdjacentHTML('beforeend', html);
     const added = lines.lastElementChild;
-    added.querySelector('legend').textContent = `Item ${Number(total.value) + 1}`;
     const addedDiscount = added.querySelector('.sale-item-discount-type');
     if (addedDiscount) addedDiscount.value = '';
     bindSaleLine(added);
+    refreshFormset(lines);
+    updateSaleSummary();
     total.value = String(Number(total.value) + 1);
   });
+  const bindPaymentLine = line => {
+    const method = line.querySelector('select[name$="-payment_method"]');
+    const amount = line.querySelector('input[name$="-amount"]');
+    const received = line.querySelector('input[name$="-received_amount"]');
+    const hint = line.querySelector('[data-troco-hint]');
+    if (!method || !amount || !received) return;
+    const receivedField = received.closest('.field');
+    const update = () => {
+      const isCash = method.value === 'CASH';
+      if (receivedField) receivedField.hidden = !isCash;
+      if (!isCash) {
+        received.value = '';
+        if (hint) hint.hidden = true;
+        return;
+      }
+      if (!received.value.trim()) {
+        if (hint) hint.hidden = true;
+        return;
+      }
+      const change = Number(received.value) - Number(amount.value || 0);
+      if (!hint) return;
+      hint.hidden = false;
+      hint.textContent =
+        change < -0.005
+          ? 'Valor recebido menor que o valor do pagamento.'
+          : `Troco: R$ ${money(Math.max(change, 0))}`;
+    };
+    method.addEventListener('change', update);
+    amount.addEventListener('input', update);
+    received.addEventListener('input', update);
+    update();
+  };
+  document.querySelectorAll('[data-payment-line]').forEach(bindPaymentLine);
   document.getElementById('add-sale-payment')?.addEventListener('click', () => {
     const total = document.getElementById('id_payments-TOTAL_FORMS');
     if (Number(total.value) >= 10) return;
     const html = document.getElementById('payment-empty-line').innerHTML.replaceAll('__prefix__', total.value);
-    document.getElementById('payment-lines').insertAdjacentHTML('beforeend', html);
+    const lines = document.getElementById('payment-lines');
+    lines.insertAdjacentHTML('beforeend', html);
+    bindPaymentLine(lines.lastElementChild);
     total.value = String(Number(total.value) + 1);
   });
   const paymentsForm = document.querySelector('[data-sale-payments]');

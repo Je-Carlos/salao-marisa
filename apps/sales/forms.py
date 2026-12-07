@@ -106,7 +106,13 @@ class SaleItemForm(forms.Form):
 
 
 SaleItems = formset_factory(
-    SaleItemForm, extra=0, min_num=1, validate_min=True, max_num=100, validate_max=True
+    SaleItemForm,
+    extra=0,
+    min_num=1,
+    validate_min=True,
+    max_num=100,
+    validate_max=True,
+    can_delete=True,
 )
 
 
@@ -136,8 +142,21 @@ class PaymentForm(forms.Form):
             )
 
 
+class FinalizePaymentForm(PaymentForm):
+    received_amount = forms.DecimalField(
+        label="Valor recebido (dinheiro)",
+        required=False,
+        min_value=0,
+        max_digits=18,
+        decimal_places=2,
+        widget=forms.NumberInput(
+            attrs={"step": "0.01", "inputmode": "decimal", "data-money": "true"}
+        ),
+    )
+
+
 FinalizePayments = formset_factory(
-    PaymentForm, extra=0, min_num=1, validate_min=True, max_num=10, validate_max=True
+    FinalizePaymentForm, extra=0, min_num=1, validate_min=True, max_num=10, validate_max=True
 )
 OptionalPayments = formset_factory(
     PaymentForm, extra=1, min_num=0, validate_min=False, max_num=10, validate_max=True
@@ -229,8 +248,8 @@ def sale_data(form, formset):
                 "discount_type": row.get("discount_type") or "NONE",
                 "discount_input": row.get("discount_input") or 0,
             }
-            for row in formset.cleaned_data
-            if row
+            for row, form in zip(formset.cleaned_data, formset.forms, strict=False)
+            if row and not form.cleaned_data.get("DELETE")
         ],
     }
     return data

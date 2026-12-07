@@ -84,7 +84,7 @@ Os tokens vivem em `static/css/tokens.css` e `static/css/themes.css`. Os pares d
 ### Formulários
 
 - Rótulo sempre visível e associado; erro junto do campo com `role="alert"`; ajuda em texto secundário.
-- Formsets usam `formset-item` com divisória, não caixas dentro de caixas.
+- Formsets usam `formset-item` com divisória, não caixas dentro de caixas. Compra e venda começam com uma linha e permitem adicionar e remover; a última linha não pode ser removida.
 - Ações no fim do formulário; em venda, painel de resumo fixo no desktop e empilhado no mobile. O resumo declara que o servidor valida o total.
 
 ### Alertas, estados vazios e status
@@ -98,7 +98,7 @@ Os tokens vivem em `static/css/tokens.css` e `static/css/themes.css`. Os pares d
 - Preço de venda e custo unitário aparecem juntos em produto, posição, revisão e detalhe da venda. O detalhe do produto destaca venda, custo e lucro unitário.
 - Campos de dinheiro usam `inputmode="decimal"`, limitam a 2 casas ao digitar e formatam ao sair. Custo unitário mantém até 6 casas.
 - O resumo da venda é uma estimativa no navegador, atualizada a cada tecla: subtotal, descontos dos itens, desconto geral e total. O servidor continua sendo a autoridade do rateio e do total.
-- Revisão de venda começa com uma linha de pagamento, valor total preenchido e forma em branco; o saldo de pagamentos atualiza em tempo real.
+- Revisão de venda começa com uma linha de pagamento, valor total preenchido e forma em branco; o saldo de pagamentos atualiza em tempo real. Em dinheiro, o campo "Valor recebido" calcula o troco; o troco não altera o total e aparece no detalhe e no relatório de pagamentos.
 
 ### Gráficos
 
@@ -116,8 +116,8 @@ Os tokens vivem em `static/css/tokens.css` e `static/css/themes.css`. Os pares d
 - **Dashboard:** filtro de período com datas resolvidas, 17 indicadores, 8 gráficos, estoque atual separado do período comercial. Atalhos para nova venda e nova compra.
 - **Relatórios:** central com 18 relatórios agrupados; filtros, contagem de linhas, tabela com tipos, exportação CSV/XLSX e estado vazio explicativo. Nenhum recorte ou cálculo alterado.
 - **Catálogo:** busca/filtros em barra única, tabela com preço de venda e custo unitário, detalhe com bloco de preços, estoque e movimentações. Formulários com rótulos e erros contextuais.
-- **Estoque:** posição com F/R/A, preço e custo unitário; compras, saídas, ajustes, movimentações, reposição e inventários. Operações, confirmações e HTMX preservados.
-- **Vendas:** formulário em dois painéis no desktop, resumo estimado em tempo real e ações; revisão com uma linha de pagamento, saldo ao vivo, custos unitários e totais do servidor; detalhe, cancelamento e troca mantêm decomposição, reembolso e vínculos.
+- **Estoque:** posição com F/R/A, preço e custo unitário; compras começam com uma linha, permitem adicionar e remover, e mantêm revisão e confirmação; saídas, ajustes, movimentações, reposição e inventários preservados.
+- **Vendas:** formulário em dois painéis no desktop, resumo estimado em tempo real, itens adicionáveis e removíveis; revisão com uma linha de pagamento, saldo ao vivo, valor recebido/troco em dinheiro, custos unitários e totais do servidor; detalhe, cancelamento e troca mantêm decomposição, reembolso e vínculos.
 - **Aparência:** tema, densidade e menu recolhido com persistência no perfil.
 
 ## 7. Acessibilidade e movimento

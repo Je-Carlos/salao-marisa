@@ -410,9 +410,28 @@ def _validate_payments(payments, net_total):
         amount = decimal_value(payment.get("amount"), places=2)
         if amount <= 0:
             raise ValidationError("Cada pagamento deve ser positivo.")
+        received = payment.get("received_amount")
+        change = None
+        if received is not None:
+            if method != SalePayment.Method.CASH:
+                raise ValidationError(
+                    "Valor recebido e troco só se aplicam a pagamento em dinheiro."
+                )
+            received = decimal_value(received, places=2)
+            if received < amount:
+                raise ValidationError(
+                    "O valor recebido não pode ser menor que o valor do pagamento."
+                )
+            change = received - amount
         total += amount
         clean.append(
-            {"payment_method": method, "amount": amount, "notes": payment.get("notes", "")}
+            {
+                "payment_method": method,
+                "amount": amount,
+                "received_amount": received,
+                "change_amount": change,
+                "notes": payment.get("notes", ""),
+            }
         )
     if total != net_total:
         raise ValidationError(
@@ -429,6 +448,11 @@ def finalize_sale(*, actor, request_id, sale_id, expected_version, payments, rev
             {
                 "payment_method": payment.get("payment_method"),
                 "amount": str(payment.get("amount")),
+                "received_amount": (
+                    str(payment.get("received_amount"))
+                    if payment.get("received_amount") is not None
+                    else None
+                ),
                 "notes": payment.get("notes", ""),
             }
             for payment in payments
@@ -517,6 +541,18 @@ def finalize_sale(*, actor, request_id, sale_id, expected_version, payments, rev
                 "status": sale.status,
                 "net_total": str(sale.net_total),
                 "cost_total": str(sale.cost_total),
+                "received_total": str(
+                    sum(
+                        (payment["received_amount"] or Decimal("0") for payment in clean_payments),
+                        Decimal("0"),
+                    )
+                ),
+                "change_total": str(
+                    sum(
+                        (payment["change_amount"] or Decimal("0") for payment in clean_payments),
+                        Decimal("0"),
+                    )
+                ),
                 "below_cost": below_cost,
                 "version": sale.version,
             },

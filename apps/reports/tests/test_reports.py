@@ -379,3 +379,49 @@ def test_export_csv_rounds_cost_columns_to_cents(client, actor, catalog):
     text = response.content.decode("utf-8-sig")
     assert "200,000000" not in text
     assert "200,00" in text
+
+
+def test_payment_report_includes_received_and_change(client, actor, catalog):
+    product = catalog[1]
+    sale = services.create_draft(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        data={
+            "sale_date": timezone.localdate(),
+            "items": [
+                {
+                    "product_id": product.pk,
+                    "quantity": 2,
+                    "unit_price": Decimal("30"),
+                    "discount_type": "NONE",
+                    "discount_input": Decimal("0"),
+                }
+            ],
+        },
+    )
+    preview = services.completion_preview(sale=sale, actor=actor)
+    services.finalize_sale(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        sale_id=sale.pk,
+        expected_version=sale.version,
+        payments=[
+            {
+                "payment_method": "CASH",
+                "amount": sale.net_total,
+                "received_amount": Decimal("100.00"),
+            }
+        ],
+        review_token=preview["review_token"],
+    )
+    today = timezone.localdate()
+    _, columns, rows = queries.sales_report("pagamentos", today, today)
+    assert ("recebido", "Recebido", "money") in columns
+    assert ("troco", "Troco", "money") in columns
+    assert rows[0]["recebido"] == Decimal("100.00")
+    assert rows[0]["troco"] == Decimal("40.00")
+    client.force_login(actor)
+    response = client.get(reverse("reports:sales", args=["pagamentos"]), {"exportar": "csv"})
+    text = response.content.decode("utf-8-sig")
+    assert "Recebido;Troco" in text
+    assert "100,00;40,00" in text

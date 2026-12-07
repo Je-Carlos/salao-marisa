@@ -36,9 +36,9 @@ O caso original de 2 × R$ 69,90 com custo R$ 140,000000 era matematicamente cor
 | Verificação | Resultado |
 |---|---|
 | Ruff e formatação | PASS |
-| Suíte não E2E | 399 PASS; permanece a falha ambiental do script de migration |
-| Gate | 80 PASS em 0,35 s |
-| E2E Chromium + Firefox | 102 PASS (51 testes × 2 navegadores) |
+| Suíte não E2E | 406 PASS; permanece a falha ambiental do script de migration |
+| Gate | 82 PASS em 0,37 s |
+| E2E Chromium + Firefox | 106 PASS (53 testes × 2 navegadores) |
 | Revisão de venda em 390 | sem scroll global; uma linha de pagamento; forma vazia; total preenchido; saldo correto |
 | Resumo ao vivo | 2 × R$ 149,90 = R$ 299,80; desconto de 10% = R$ 269,82; desconto geral de R$ 9,82 = R$ 260,00 |
 | Máscara | 9,999 vira 10,00 ao sair do campo |
