@@ -2,7 +2,7 @@
 
 Aplicação web self-hosted para gestão de estoque e comercialização de produtos de um salão de beleza. Baseline funcional 1.0, arquitetura e modelagem aprovadas; identidade visual revisada e planejamento aprovado em 24/11/2026 (America/Sao_Paulo).
 
-**Estado:** v0.7.0 candidata em `feature/v0.7.0-relatorios` com dashboard, indicadores, relatórios e exportação somente leitura; merge, tag e deploy pendentes. A v0.6.0 segue integrada na main pelo merge `060323a`, com hotfix `c406e71`. Contratos em [reports](apps/reports/README.md), [sales](apps/sales/README.md) e [inventory](apps/inventory/README.md); evidências em `docs/implementation/evidence/v0.7.0/`.
+**Estado:** v0.7.0 aprovada por Jean em 07/12/2026, integrada na main pelo merge `8aca0e1`; tag pendente de autorização separada; sem deploy de produção. Inclui dashboard gerencial, 17 indicadores, 18 relatórios e export CSV/XLSX. A v0.6.0 segue na main com hotfix `c406e71`. Contratos em [reports](apps/reports/README.md), [sales](apps/sales/README.md) e [inventory](apps/inventory/README.md); evidências em `docs/implementation/evidence/v0.7.0/`.
 
 ## Executar em desenvolvimento
 

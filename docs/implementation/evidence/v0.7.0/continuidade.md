@@ -24,5 +24,5 @@ US-048 a US-054, autorizadas por Jean em 07/12/2026. Design e plano em
 
 ## Próxima ação
 
-Concluir E2E e CI, revisar e pedir autorização de merge. Tag, produção e v0.8.0
-dependem de autorização separada.
+Merge autorizado por Jean e integrado na main em `8aca0e1`; tag, produção e v0.8.0
+seguem pendentes de autorização separada.

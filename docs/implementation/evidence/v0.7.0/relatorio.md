@@ -40,4 +40,5 @@ download em iPhone físico dependem da CI/homologação.
 
 ## Recomendação
 
-APTO PARA REVISÃO HUMANA. Merge, tag e produção dependem de Jean.
+**Decisão de Jean:** merge autorizado em 07/12/2026; integrado na main em `8aca0e1`.
+Tag e produção dependem de nova autorização.

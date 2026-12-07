@@ -13,8 +13,9 @@ Referências: [relatório](relatorio.md), [matriz](matriz-local.md), [revisão](
 - [x] Regressão não-E2E 316 PASS e cobertura 92%; reports 91%.
 - [x] Evals reports 7/7, 100%, zero falso aceite crítico.
 - [x] E2E local completo em Chromium e Firefox (94 PASS, incluindo dashboard e relatórios).
-- [ ] CI completa e smoke Compose.
-- [ ] Revisão humana e autorização de merge/tag.
+- [ ] CI completa e smoke Compose: pendente de execução da CI; não é declarado PASS.
+- [x] Jean autorizou o merge; integrado na main em `8aca0e1`.
+- [ ] Tag de release autorizada separadamente.
 
 Pendências futuras não são PASS: iPhone físico, Safari, acessibilidade manual, VPN,
 backup externo, homologação e produção.

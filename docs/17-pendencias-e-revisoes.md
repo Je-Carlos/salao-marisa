@@ -79,4 +79,4 @@ Jean autorizou o planejamento e a implementação da v0.7.0 na branch `feature/v
 - Dashboard passa a ser a rota `/`; estoque atual não sofre filtro temporal.
 - Sem entidade nova e sem migration de negócio; a fonte continua sendo models existentes.
 
-Merge, tag, produção e v0.8.0 dependem de autorização separada.
+Merge, tag, produção e v0.8.0 dependem de autorização separada. Merge autorizado em 07/12/2026 e integrado na main em `8aca0e1`; tag, produção e v0.8.0 seguem pendentes.
