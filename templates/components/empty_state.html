@@ -1,0 +1,6 @@
+<div class="empty-state">
+  <span class="empty-state-icon" aria-hidden="true"><i data-lucide="{{ icon|default:'inbox' }}"></i></span>
+  <h2>{{ title }}</h2>
+  <p>{{ message }}</p>
+  {% if action_url %}<a class="btn btn-outline-secondary" href="{{ action_url }}">{{ action_label|default:"Continuar" }}</a>{% endif %}
+</div>

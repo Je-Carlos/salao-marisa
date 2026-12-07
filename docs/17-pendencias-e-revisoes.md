@@ -80,3 +80,16 @@ Jean autorizou o planejamento e a implementação da v0.7.0 na branch `feature/v
 - Sem entidade nova e sem migration de negócio; a fonte continua sendo models existentes.
 
 Merge, tag, produção e v0.8.0 dependem de autorização separada. Merge autorizado em 07/12/2026 e integrado na main em `8aca0e1`; tag, produção e v0.8.0 seguem pendentes.
+
+## Decisões de execução de 07/12/2026 — Design System 2.0
+
+Jean autorizou a criação de branch separada e a execução do refresh visual em 07/12/2026. A implementação está em `design/ui-refresh`, a partir de `d0b58d7` (v0.7.0). Não há merge, tag ou deploy de produção.
+
+- `DESIGN.md` na raiz é a especificação aprovada; `docs/09-ux-ui.md` foi alinhado e `AGENTS.md` passou a remeter ao documento.
+- A direção preserva os tokens aprovados, o logo original sobre branco, Playfair/Inter locais e os temas claro/escuro/automático. Dourado é acento, não preenchimento dominante.
+- O refresh usa somente Django Templates, Bootstrap 5.3.3, CSS próprio, JS nativo, Lucide 0.468.0 e Chart.js local. Nenhuma dependência de runtime foi adicionada.
+- O shell, componentes, dashboard, relatórios, catálogo, estoque, vendas, login, preferências e erros foram atualizados sem alterar modelos, migrações, cálculos, permissões, endpoints ou contratos de formulários.
+- Corrigido o gráfico que não renderizava por JSON serializado duas vezes; os oito gráficos agora têm alternativa textual e estado vazio.
+- A navegação atual passou a ser resolvida no servidor, com um único `aria-current`; o logo deixou de ser distorcido.
+- Gate determinístico `tests/gate/test_design_system.py` cobre tokens, contraste, fontes, logo, shell, gráficos e contratos HTMX. Casos de eval local em `tools/evals/design.json`.
+- Evidências, matriz e limitações em `docs/implementation/evidence/design-2.0/`. Homologação humana e decisão de merge continuam pendentes.

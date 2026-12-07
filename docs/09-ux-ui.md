@@ -1,6 +1,8 @@
 # UX/UI — identidade revisada e aprovada
 
-A guideline preta, branca e dourada substitui integralmente vinho/rosé e monograma conceitual. Usar SVG original em `static/images/marisa.svg`, sem distorção, sobre superfície branca inclusive no menu escuro. Playfair Display (institucional), Inter (operacional), Lucide, Bootstrap 5.3 e CSS próprio. Recursos locais WOFF2 e licenças a incorporar na implementação; não incluídos neste pacote. Elegância minimalista sem prejudicar eficiência. Favicon a definir.
+A guideline preta, branca e dourada substitui integralmente vinho/rosé e monograma conceitual. Usar SVG original em `static/images/marisa.svg`, sem distorção, sobre superfície branca inclusive no menu escuro. Playfair Display (institucional), Inter (operacional), Lucide, Bootstrap 5.3 e CSS próprio. Recursos locais WOFF2 e licenças a incorporar na implementação; não incluídos neste pacote. Elegância minimalista sem prejudicar eficiência.
+
+A evolução visual 2.0 está especificada em [DESIGN.md](../DESIGN.md) e implementada na branch `design/ui-refresh`: shell editorial, componentes de métrica/gráfico/estado vazio, tabelas com números alinhados, gráficos com alternativa textual e autenticação em dois painéis. Os tokens aprovados abaixo continuam sendo a fonte; nenhuma funcionalidade, cálculo ou contrato foi alterado. Favicon a definir.
 
 | Token | Claro | Escuro |
 | --- | --- | --- |
@@ -21,6 +23,8 @@ Tema claro, escuro e automático pelo dispositivo aprovados; persistir em users.
 ## Componentes
 
 Botões primário/secundário/destrutivo com confirmação, cards branco/escuro, tabelas com filtros e paginação, valores à direita, campos rotulados, quantidades inteiras, erros junto do campo, toasts para sucesso, alertas persistentes para bloqueios, modais curtos e páginas para formulários complexos. Espaçamentos 4/8/12/16/24/32 px, raio 8–12 px. Foco visível, teclado, leitores de tela, contraste WCAG 2.2 AA como objetivo, não certificado. Estados: carregando, sucesso, erro, vazio, conexão perdida, sessão expirada, conflito de edição/reserva, backup atrasado. Evitar duplo envio, preservar digitação quando viável, sem afirmar gravação antes do servidor confirmar.
+
+Os componentes reutilizáveis de apresentação ficam em `templates/components/`: `metric_card`, `chart_card`, `empty_state`, `status_badge`, `form_field` e `messages`. A navegação atual é resolvida no servidor por `nav_active` (um único `aria-current`), não por comparação de URL no JavaScript.
 
 ## Navegação
 
@@ -78,11 +82,11 @@ Menu lateral desktop fixo/recolhível; offcanvas no iPhone. Seções: visão ger
 
 ## Responsividade
 
-Bootstrap breakpoints 576/768/992/1200/1400 px; abaixo de 576 xs. Desktop múltiplas colunas, iPhone uma/duas colunas; cards para consultas operacionais móveis, rolagem horizontal localizada para tabelas de relatórios; sem scroll horizontal global. Toques importantes preferencialmente 44×44 px, foco e zoom preservados. Testar Safari físico, teclado, download XLSX/CSV, HTMX e ambos os temas.
+Bootstrap breakpoints 576/768/992/1200/1400 px; abaixo de 576 xs. Desktop múltiplas colunas, iPhone uma/duas colunas; cards para consultas operacionais móveis, rolagem horizontal localizada para tabelas de relatórios; sem scroll horizontal global. Toques importantes preferencialmente 44×44 px, foco e zoom preservados. Testar 320, Safari físico, teclado, download XLSX/CSV, HTMX e ambos os temas.
 
 ## Templates
 
-base.html, layouts/app.html e auth.html; components/sidebar, header, breadcrumb, pagination, metric_card, status_badge, form_field, empty_state, alerts, confirmation_modal; errors/403,404,500. Templates por módulo. static/css/tokens.css, themes.css, app.css; static/js/app.js, sales.js, charts.js quando necessário; assets locais em static/vendor e fonts. Não criar arquivos vazios antecipadamente.
+base.html, layouts/app.html, layouts/auth.html e components/{messages, metric_card, chart_card, empty_state, status_badge, form_field}; errors/403,404,500. Templates por módulo. static/css/tokens.css, themes.css, app.css; static/js/app.js, charts.js, theme.js; assets locais em static/vendor e fonts. Não criar arquivos vazios antecipadamente.
 
 ## Protótipos
 

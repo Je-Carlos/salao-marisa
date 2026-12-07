@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% load static %}
+{% block body %}
+<main id="main-content" class="auth-page">
+  <div class="auth-shell">
+    <aside class="auth-brand">
+      <a class="auth-brand-logo" href="{% url 'accounts:login' %}" aria-label="Salão Marisa">
+        <img src="{% static 'images/marisa.svg' %}" alt="Salão Marisa" width="291" height="291">
+      </a>
+      <div>
+        {% block auth_brand %}
+        <h2>Cuidar do salão começa pela organização.</h2>
+        <p>Estoque, vendas e relatórios em um só lugar, com a clareza que a rotina pede.</p>
+        {% endblock %}
+        <div class="auth-brand-rule" aria-hidden="true"></div>
+      </div>
+    </aside>
+    <section class="auth-card" aria-labelledby="auth-title">
+      {% block auth_content %}{% endblock %}
+    </section>
+  </div>
+</main>
+{% endblock %}

@@ -1,10 +1,36 @@
 {% extends "layouts/app.html" %}
+{% block title %}Produtos · Salão Marisa{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center"><h1>Produtos</h1><a href="{% url 'catalog:product_create' %}" class="btn btn-primary">Novo produto</a></div>
-<form method="get" action="{% url 'catalog:product_list' %}" class="row g-2 my-3" hx-get="{% url 'catalog:product_list' %}" hx-target="#product-results" hx-push-url="true" hx-trigger="submit, input changed delay:350ms from:input, change from:select">
-<div class="col-md-6"><label for="q" class="form-label">Pesquisar SKU, nome, marca ou categoria</label><input id="q" name="q" value="{{ request.GET.q }}" class="form-control" type="search"></div>
-<div class="col-md-3"><label for="category" class="form-label">Categoria</label><select id="category" name="category" class="form-select"><option value="">Todas</option>{% for category in categories %}<option value="{{ category.pk }}" {% if request.GET.category == category.pk|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></div>
-<div class="col-md-3"><label for="sellable" class="form-label">Finalidade</label><select name="sellable" id="sellable" class="form-select"><option value="">Todas</option><option value="yes" {% if request.GET.sellable == 'yes' %}selected{% endif %}>Comercializável</option><option value="no" {% if request.GET.sellable == 'no' %}selected{% endif %}>Uso interno</option></select></div>
-<div><button class="btn btn-secondary" type="submit">Pesquisar</button></div></form>
-<div id="product-results" aria-live="polite">{% include 'catalog/product_results.html' %}</div>
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Catálogo</p>
+    <h1>Produtos</h1>
+    <p class="page-subtitle">Cadastro, preços e saldo físico, reservado e disponível.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'catalog:product_create' %}" class="btn btn-primary"><i data-lucide="plus" aria-hidden="true"></i>Novo produto</a>
+  </div>
+</div>
+
+<form method="get" action="{% url 'catalog:product_list' %}" class="filter-bar" hx-get="{% url 'catalog:product_list' %}" hx-target="#product-results" hx-push-url="true" hx-trigger="submit, input changed delay:350ms from:input, change from:select" aria-label="Filtros de produtos">
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-md-5">
+      <label for="q" class="form-label">Pesquisar SKU, nome, marca ou categoria</label>
+      <input id="q" name="q" value="{{ request.GET.q }}" class="form-control" type="search">
+    </div>
+    <div class="col-12 col-md-3">
+      <label for="category" class="form-label">Categoria</label>
+      <select id="category" name="category" class="form-select"><option value="">Todas</option>{% for category in categories %}<option value="{{ category.pk }}" {% if request.GET.category == category.pk|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select>
+    </div>
+    <div class="col-12 col-md-2">
+      <label for="sellable" class="form-label">Finalidade</label>
+      <select name="sellable" id="sellable" class="form-select"><option value="">Todas</option><option value="yes" {% if request.GET.sellable == 'yes' %}selected{% endif %}>Comercializável</option><option value="no" {% if request.GET.sellable == 'no' %}selected{% endif %}>Uso interno</option></select>
+    </div>
+    <div class="col-12 col-md-2">
+      <button class="btn btn-secondary w-100" type="submit">Pesquisar</button>
+    </div>
+  </div>
+</form>
+
+<div id="product-results" aria-live="polite" class="section">{% include 'catalog/product_results.html' %}</div>
 {% endblock %}

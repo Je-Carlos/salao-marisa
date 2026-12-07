@@ -1,12 +1,15 @@
-{% extends 'base.html' %}{% load static %}
+{% extends 'layouts/auth.html' %}
 {% block title %}Entrar · Salão Marisa{% endblock %}
-{% block body %}<main id="main-content" class="auth-page">
-<section class="auth-card" aria-labelledby="login-title"><div class="auth-logo"><img src="{% static 'images/marisa.svg' %}" alt="Salão Marisa" width="230" height="120"></div>
-<p class="eyebrow">GESTÃO DO SALÃO</p><h1 id="login-title">Bem-vinda.</h1><p class="text-body-secondary">Entre para cuidar dos produtos do seu salão.</p>
-<form method="post">{% csrf_token %}
-{% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
-{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="text-danger" role="alert">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
-{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-<button type="submit" class="btn btn-primary w-100">Entrar</button></form>
-<p class="auth-help">Esqueceu sua senha? Solicite a recuperação ao responsável técnico.</p></section>
-</main>{% endblock %}
+{% block auth_content %}
+<p class="eyebrow">Gestão do salão</p>
+<h1 id="auth-title">Acesse sua conta</h1>
+<p class="auth-subtitle">Entre para cuidar dos produtos do seu salão.</p>
+{% if form.non_field_errors %}<div class="alert alert-danger" role="alert"><i data-lucide="circle-alert" aria-hidden="true"></i><div>{{ form.non_field_errors }}</div></div>{% endif %}
+<form method="post">
+  {% csrf_token %}
+  {% for field in form %}{% include 'components/form_field.html' with field=field %}{% endfor %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  <button type="submit" class="btn btn-primary">Entrar</button>
+</form>
+<p class="auth-help">Esqueceu sua senha? Solicite a recuperação ao responsável técnico.</p>
+{% endblock %}

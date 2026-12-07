@@ -1,1 +1,23 @@
-{% extends 'layouts/app.html' %}{% block content %}<h1>Movimentações</h1><form method="get" class="mb-3"><label for="movement-product">ID do produto</label><input id="movement-product" type="number" min="1" name="product" value="{{ request.GET.product }}"><label for="movement-type">Tipo</label><input id="movement-type" name="type" value="{{ request.GET.type }}"><label for="movement-from">De</label><input id="movement-from" type="date" name="from" value="{{ request.GET.from }}"><label for="movement-to">Até</label><input id="movement-to" type="date" name="to" value="{{ request.GET.to }}"><button class="btn btn-outline-secondary">Filtrar</button></form>{% include 'inventory/movement_rows.html' %}{% include 'inventory/pagination.html' %}{% endblock %}
+{% extends 'layouts/app.html' %}
+{% block title %}Movimentações · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Estoque</p>
+    <h1>Movimentações</h1>
+    <p class="page-subtitle">Histórico de entradas, saídas, ajustes e correções do estoque.</p>
+  </div>
+</div>
+
+<form method="get" class="filter-bar" aria-label="Filtros de movimentações">
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-md-3"><label class="form-label" for="movement-product">ID do produto</label><input class="form-control" id="movement-product" type="number" min="1" name="product" value="{{ request.GET.product }}"></div>
+    <div class="col-12 col-md-3"><label class="form-label" for="movement-type">Tipo</label><input class="form-control" id="movement-type" name="type" value="{{ request.GET.type }}"></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="movement-from">De</label><input class="form-control" id="movement-from" type="date" name="from" value="{{ request.GET.from }}"></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="movement-to">Até</label><input class="form-control" id="movement-to" type="date" name="to" value="{{ request.GET.to }}"></div>
+    <div class="col-12 col-md-2"><button class="btn btn-secondary w-100" type="submit">Filtrar</button></div>
+  </div>
+</form>
+
+<div class="section">{% include 'inventory/movement_rows.html' %}{% include 'inventory/pagination.html' %}</div>
+{% endblock %}

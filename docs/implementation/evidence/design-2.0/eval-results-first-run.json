@@ -1,0 +1,37 @@
+{
+  "model": "gpt-6.2-astra",
+  "results": [
+    {
+      "id": "design-tokens-contrast",
+      "expected": "PASS",
+      "critical": true,
+      "actual": "FAIL",
+      "reason": "The light-theme `.sidebar-shortcuts .btn-primary` uses #D4AF37 instead of the required #141414. Light-theme placeholder text is #8A8A8A on white, about 3.45:1, below 4.5:1. The #8F8F8F control border reaches only 2.97:1 against the #F5F5F5 page. For `.form-control` and `.form-select`, the later `:focus` rule removes the solid `:focus-visible` outline and leaves a translucent focus ring below 3:1 on both themes\u2019 surfaces. Reduced-motion mode still moves `.btn:active` down 1px and hovered `a.metric` and `.action-card` elements up 2px."
+    },
+    {
+      "id": "design-shell-auth",
+      "expected": "PASS",
+      "critical": true,
+      "actual": "FAIL",
+      "reason": "In `templates/layouts/app.html`, the \u201cNova compra\u201d shortcut has no `nav_active` condition. When the server selects that shortcut, the sidebar renders zero items with `aria-current=\"page\"`."
+    },
+    {
+      "id": "design-dashboard-reports",
+      "expected": "PASS",
+      "critical": true,
+      "actual": "FAIL",
+      "reason": "The dashboard places \u201cEstoque baixo\u201d and \u201cSem estoque dispon\u00edvel\u201d under \u201cResumo do per\u00edodo\u201d even though both show current stock regardless of the selected dates. The current stock valuation chart also displays \u201cSem dados no per\u00edodo\u201d when empty, incorrectly tying its empty state to the commercial period."
+    },
+    {
+      "id": "design-form-contracts",
+      "expected": "PASS",
+      "critical": true,
+      "actual": "FAIL",
+      "reason": "In `templates/inventory/position.html`, the stock filter form omits `hx-push-url=\"true\"`, so filtering does not push the filtered URL into browser history. Its `hx-trigger` also omits `change from:select`, so changing `#stock-status` alone does not refresh `#stock-results`."
+    }
+  ],
+  "passed": false,
+  "accuracy": 0.0,
+  "critical_false_accepts": 0,
+  "errors": 0
+}

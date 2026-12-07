@@ -150,3 +150,19 @@ def test_inventory_count_and_confirm_in_browser(page, live_server, django_user_m
     assert session.status == InventorySession.Status.COMPLETED
     assert StockBalance.objects.get(product=product).physical_quantity == 8
     assert StockMovement.objects.filter(movement_type="INVENTORY_ADJUSTMENT").count() == 1
+
+
+@pytest.mark.e2e
+@pytest.mark.django_db(transaction=True)
+def test_position_filter_reacts_to_select_and_pushes_url(page, live_server, django_user_model):
+    django_user_model.objects.create_user(
+        username="browser-position-filter", password="Browser-Position-Filter-2026!"
+    )
+    page.goto(f"{live_server.url}/login/")
+    page.get_by_label("Usuário").fill("browser-position-filter")
+    page.get_by_label("Senha", exact=True).fill("Browser-Position-Filter-2026!")
+    page.get_by_role("button", name="Entrar").click()
+    page.goto(f"{live_server.url}/estoque/")
+    page.get_by_label("Situação").select_option("low")
+    page.wait_for_url(re.compile(r"/estoque/\?.*status=low"))
+    expect(page.locator("#stock-results")).to_contain_text("Nenhum produto encontrado.")

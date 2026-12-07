@@ -61,6 +61,11 @@ The context window is your only control surface over the model. Treat it as a de
 - For cross-cutting concerns (eval harness, prompt library, vision utilities, observability, SEO, schema validation, etc.) grep GitHub in parallel for top candidates. Rank by stars, recency of last commit, issue responsiveness, and real user feedback (HN, Reddit, production write-ups). Return the best option with reasoning, not a list. Example: "for SEO in this project, use X because [stars, last commit 2 weeks ago, 48 issues closed in last month]. Second choice Y. Rejected Z because [last commit 14 months ago]."
 - If two options are equally viable, name the trade-off explicitly and ask Jean. Confusion Protocol applies.
 
+### Visual changes — follow DESIGN.md
+
+- UI/UX changes follow [DESIGN.md](DESIGN.md), preserving the functional baseline, ADR-003 and the approved identity. Visual work ships with the deterministic design gate and evidence; it does not add runtime dependencies or invent data.
+- The design system is a specification, not a release. Merge, tag and deploy remain separate authorizations.
+
 ### Search before building
 
 Three layers, in order:

@@ -1,4 +1,48 @@
-{% extends 'layouts/app.html' %}{% block content %}
-<h1>Histórico de vendas</h1>
-<form method="get" class="my-3"><label for="sale-query">Comprador ou número</label><input id="sale-query" name="q" value="{{ request.GET.q }}"><label for="sale-from">De</label><input id="sale-from" type="date" name="from" value="{{ request.GET.from }}"><label for="sale-to">Até</label><input id="sale-to" type="date" name="to" value="{{ request.GET.to }}"><label for="sale-status">Situação</label><select id="sale-status" name="status"><option value="COMPLETED" {% if request.GET.status != 'DISCARDED' and request.GET.status != 'CANCELLED' and request.GET.status != 'all' %}selected{% endif %}>Concluídas</option><option value="CANCELLED" {% if request.GET.status == 'CANCELLED' %}selected{% endif %}>Canceladas</option><option value="DISCARDED" {% if request.GET.status == 'DISCARDED' %}selected{% endif %}>Descartadas</option><option value="all" {% if request.GET.status == 'all' %}selected{% endif %}>Todas</option></select><button class="btn btn-outline-secondary">Filtrar</button></form>
-<div class="table-responsive"><table class="table"><thead><tr><th>Venda</th><th>Data comercial</th><th>Comprador</th><th>Situação</th><th>Total</th><th>Custo</th></tr></thead><tbody>{% for sale in object_list %}<tr><td><a href="{% url 'sales:detail' sale.pk %}">{{ sale.sale_number }}</a></td><td>{{ sale.sale_date }}</td><td>{{ sale.customer_name|default:'Não informado' }}</td><td>{{ sale.get_status_display }}</td><td>R$ {{ sale.net_total|floatformat:2 }}</td><td>R$ {{ sale.cost_total|floatformat:6 }}</td></tr>{% empty %}<tr><td colspan="6">Nenhuma venda encontrada.</td></tr>{% endfor %}</tbody></table></div>{% include 'inventory/pagination.html' %}{% endblock %}
+{% extends 'layouts/app.html' %}
+{% block title %}Histórico de vendas · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Vendas</p>
+    <h1>Histórico de vendas</h1>
+    <p class="page-subtitle">Vendas concluídas, canceladas e descartadas, com data comercial e valores históricos.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-primary" href="{% url 'sales:create' %}"><i data-lucide="plus" aria-hidden="true"></i>Nova venda</a></div>
+</div>
+
+<form method="get" class="filter-bar" aria-label="Filtros de vendas">
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-md-4"><label class="form-label" for="sale-query">Comprador ou número</label><input class="form-control" id="sale-query" name="q" value="{{ request.GET.q }}" type="search"></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="sale-from">De</label><input class="form-control" id="sale-from" type="date" name="from" value="{{ request.GET.from }}"></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="sale-to">Até</label><input class="form-control" id="sale-to" type="date" name="to" value="{{ request.GET.to }}"></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="sale-status">Situação</label><select class="form-select" id="sale-status" name="status"><option value="COMPLETED" {% if request.GET.status != 'DISCARDED' and request.GET.status != 'CANCELLED' and request.GET.status != 'all' %}selected{% endif %}>Concluídas</option><option value="CANCELLED" {% if request.GET.status == 'CANCELLED' %}selected{% endif %}>Canceladas</option><option value="DISCARDED" {% if request.GET.status == 'DISCARDED' %}selected{% endif %}>Descartadas</option><option value="all" {% if request.GET.status == 'all' %}selected{% endif %}>Todas</option></select></div>
+    <div class="col-6 col-md-2"><button class="btn btn-secondary w-100" type="submit">Filtrar</button></div>
+  </div>
+</form>
+
+<div class="section">
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="table data-table">
+        <caption>Vendas registradas</caption>
+        <thead><tr><th scope="col">Venda</th><th scope="col">Data comercial</th><th scope="col">Comprador</th><th scope="col">Situação</th><th scope="col" class="num">Total</th><th scope="col" class="num">Custo</th></tr></thead>
+        <tbody>
+          {% for sale in object_list %}
+          <tr>
+            <td><a href="{% url 'sales:detail' sale.pk %}">{{ sale.sale_number }}</a></td>
+            <td>{{ sale.sale_date }}</td>
+            <td>{{ sale.customer_name|default:'Não informado' }}</td>
+            <td>{% if sale.status == 'COMPLETED' %}{% include 'components/status_badge.html' with label=sale.get_status_display tone="success" only %}{% elif sale.status == 'CANCELLED' %}{% include 'components/status_badge.html' with label=sale.get_status_display tone="danger" only %}{% else %}{% include 'components/status_badge.html' with label=sale.get_status_display tone="neutral" only %}{% endif %}</td>
+            <td class="num">R$ {{ sale.net_total|floatformat:2 }}</td>
+            <td class="num">R$ {{ sale.cost_total|floatformat:6 }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="table-empty">Nenhuma venda encontrada.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% include 'inventory/pagination.html' %}
+</div>
+{% endblock %}

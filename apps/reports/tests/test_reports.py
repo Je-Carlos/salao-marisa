@@ -310,3 +310,50 @@ def test_empty_report_explains_absence_of_data(client, actor):
     )
     assert response.status_code == 200
     assert "Nenhum dado" in response.content.decode()
+
+
+def test_dashboard_keeps_all_indicators_and_accessible_chart_data(client, actor, catalog):
+    make_sale(actor, catalog[1], 2, Decimal("30"))
+    client.force_login(actor)
+    response = client.get(reverse("reports:dashboard"))
+    assert response.status_code == 200
+    content = response.content.decode()
+    labels = (
+        "Produtos ativos",
+        "Unidades em estoque",
+        "Estoque baixo",
+        "Sem estoque disponível",
+        "Valor de custo",
+        "Valor potencial de venda",
+        "Lucro potencial",
+        "Faturamento bruto",
+        "Faturamento válido",
+        "Vendas válidas",
+        "Unidades vendidas",
+        "CMV",
+        "Lucro bruto",
+        "Margem bruta",
+        "Ticket médio",
+        "Descontos concedidos",
+        "Vendas canceladas",
+    )
+    assert all(label in content for label in labels)
+    assert isinstance(response.context["charts"], dict)
+    assert len(response.context["chart_cards"]) == 8
+    assert content.count('class="metric ') + content.count('class="metric"') == 17
+    assert content.count('class="chart-data"') == 8
+    assert content.count('id="chart-') == 8
+    assert '\\"revenue\\"' not in content
+    assert "Ver dados de evolução do faturamento" in content
+
+
+def test_report_rows_carry_column_kind_for_numeric_alignment(client, actor, catalog):
+    client.force_login(actor)
+    response = client.get(reverse("reports:stock", args=["posicao"]))
+    assert response.status_code == 200
+    first_row = response.context["rows"][0]
+    assert set(first_row[0]) == {"value", "kind"}
+    assert first_row[-1]["kind"] == "cost"
+    content = response.content.decode()
+    assert 'class="num"' in content
+    assert "<caption" in content

@@ -70,8 +70,13 @@ def test_dashboard_and_reports_render_in_browser(page, live_server, theme):
     page.get_by_role("button", name="Entrar").click()
     expect(page).to_have_url(f"{live_server.url}/")
     expect(page.get_by_role("heading", name="Dashboard", exact=True)).to_be_visible()
+    expect(page.locator(".metric")).to_have_count(17)
+    expect(page.locator("details.chart-data")).to_have_count(8)
+    assert page.locator('[aria-current="page"]').count() == 1
     for chart in ("chart-revenue", "chart-flow"):
         expect(page.locator(f"#{chart}")).to_be_visible()
+        box = page.locator(f"#{chart}").bounding_box()
+        assert box and box["height"] >= 200
     expect(page.locator("html")).to_have_attribute("data-theme-preference", theme)
     page.get_by_role("link", name="Relatórios", exact=True).click()
     expect(page.get_by_role("heading", name="Relatórios", exact=True)).to_be_visible()

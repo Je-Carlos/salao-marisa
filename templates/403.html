@@ -1,1 +1,8 @@
-{% extends 'base.html' %}{% block title %}Solicitação indisponível · Salão Marisa{% endblock %}{% block body %}<main id="main-content" class="auth-page"><section class="auth-card"><p class="eyebrow">403</p><h1>Não foi possível abrir esta página.</h1><p>Volte ao início e tente novamente. Se o problema continuar, fale com o responsável técnico.</p><a class="btn btn-primary" href="/">Ir para o início</a></section></main>{% endblock %}
+{% extends 'layouts/auth.html' %}
+{% block title %}Acesso não permitido · Salão Marisa{% endblock %}
+{% block auth_content %}
+<p class="auth-code">403</p>
+<h1 id="auth-title">Acesso não permitido</h1>
+<p class="auth-subtitle">Sua sessão não tem permissão para abrir esta página. Volte ao início ou entre novamente.</p>
+<div class="auth-actions"><a class="btn btn-primary" href="/">Ir para o início</a><a class="btn btn-outline-secondary" href="{% url 'accounts:login' %}">Entrar</a></div>
+{% endblock %}

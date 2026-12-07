@@ -1,1 +1,40 @@
-{% extends 'layouts/app.html' %}{% block content %}<h1>Compras</h1><a class="btn btn-primary" href="{% url 'inventory:purchase_create' %}">Nova compra</a><form method="get" class="my-3"><label for="purchase-from">De</label><input id="purchase-from" type="date" name="from" value="{{ request.GET.from }}"><label for="purchase-to">Até</label><input id="purchase-to" type="date" name="to" value="{{ request.GET.to }}"><label for="supplier-filter">ID do fornecedor</label><input id="supplier-filter" type="number" name="supplier" min="1" value="{{ request.GET.supplier }}"><button class="btn btn-outline-secondary">Filtrar</button></form><div class="table-responsive"><table class="table"><thead><tr><th>Compra</th><th>Data</th><th>Fornecedor</th><th>Total</th></tr></thead><tbody>{% for purchase in object_list %}<tr><td><a href="{% url 'inventory:purchase_detail' purchase.pk %}">Compra {{ purchase.pk }}</a></td><td>{{ purchase.purchase_date }}</td><td>{{ purchase.supplier_name_snapshot|default:'Não informado' }}</td><td>R$ {{ purchase.total_cost|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="4">Nenhuma compra encontrada.</td></tr>{% endfor %}</tbody></table></div>{% include 'inventory/pagination.html' %}{% endblock %}
+{% extends 'layouts/app.html' %}
+{% block title %}Compras · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Estoque</p>
+    <h1>Compras</h1>
+    <p class="page-subtitle">Entradas de estoque registradas por fornecedor e data da compra.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-primary" href="{% url 'inventory:purchase_create' %}"><i data-lucide="package-plus" aria-hidden="true"></i>Nova compra</a></div>
+</div>
+
+<form method="get" class="filter-bar" aria-label="Filtros de compras">
+  <div class="row g-3 align-items-end">
+    <div class="col-6 col-md-3"><label class="form-label" for="purchase-from">De</label><input class="form-control" id="purchase-from" type="date" name="from" value="{{ request.GET.from }}"></div>
+    <div class="col-6 col-md-3"><label class="form-label" for="purchase-to">Até</label><input class="form-control" id="purchase-to" type="date" name="to" value="{{ request.GET.to }}"></div>
+    <div class="col-12 col-md-3"><label class="form-label" for="supplier-filter">ID do fornecedor</label><input class="form-control" id="supplier-filter" type="number" name="supplier" min="1" value="{{ request.GET.supplier }}"></div>
+    <div class="col-12 col-md-3"><button class="btn btn-secondary w-100" type="submit">Filtrar</button></div>
+  </div>
+</form>
+
+<div class="section">
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="table data-table">
+        <caption>Compras registradas</caption>
+        <thead><tr><th scope="col">Compra</th><th scope="col">Data</th><th scope="col">Fornecedor</th><th scope="col" class="num">Total</th></tr></thead>
+        <tbody>
+          {% for purchase in object_list %}
+          <tr><td><a href="{% url 'inventory:purchase_detail' purchase.pk %}">Compra {{ purchase.pk }}</a></td><td>{{ purchase.purchase_date }}</td><td>{{ purchase.supplier_name_snapshot|default:'Não informado' }}</td><td class="num">R$ {{ purchase.total_cost|floatformat:2 }}</td></tr>
+          {% empty %}
+          <tr><td colspan="4" class="table-empty">Nenhuma compra encontrada.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% include 'inventory/pagination.html' %}
+</div>
+{% endblock %}

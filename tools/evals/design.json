@@ -1,0 +1,59 @@
+[
+  {
+    "id": "design-tokens-contrast",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Review the actual design tokens and component CSS. The approved identity must be preserved: page #F5F5F5 light and #121212 dark, surface #FFFFFF/#1E1E1E, ink #252525/#F5F5F5, institutional gold #D4AF37, readable gold text #806018 on white, menu #141414, primary action #141414 light and #D4AF37 dark. Body text, muted text, gold links and primary button labels must meet at least WCAG 2.2 AA contrast (4.5:1) in both themes; focus rings and form-control boundaries must meet at least 3:1. Semantic colors must not be the only signal. Violet or lavender must not be used as the product accent; the reserve purple may exist only as a semantic state. The CSS must not use transition: all, and prefers-reduced-motion must disable motion. Identify concrete violations only.",
+    "behavior": "The evaluator receives the actual tokens.css, themes.css and app.css snapshots.",
+    "source_paths": [
+      "static/css/tokens.css",
+      "static/css/themes.css",
+      "static/css/app.css"
+    ]
+  },
+  {
+    "id": "design-shell-auth",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Review the actual base, app shell and auth templates. The page must load local Bootstrap, tokens, themes and app CSS in that order, plus local fonts and scripts, with no external http or https asset URLs. The base must provide a skip link, theme-color, font preloads and the authenticated theme preference. The original square logo must keep its intrinsic ratio, remain on a white plate, and never be redrawn. The sidebar must mark exactly one current item from server-side context, include the existing modules plus shortcuts for new sale and new purchase, and keep an accessible mobile menu button. The account menu must be keyboard reachable. The auth layout must keep visible labels for username and password and useful errors. Identify concrete violations only.",
+    "behavior": "The evaluator receives the actual base.html, layouts/app.html, layouts/auth.html, accounts/login.html and components/form_field.html snapshots.",
+    "source_paths": [
+      "templates/base.html",
+      "templates/layouts/app.html",
+      "templates/layouts/auth.html",
+      "templates/accounts/login.html",
+      "templates/components/form_field.html"
+    ]
+  },
+  {
+    "id": "design-dashboard-reports",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Review the actual dashboard, report center, report page, chart card and report view. All 17 existing indicators and all 8 chart ids must remain visible, with current stock separated from the commercial period. Chart JSON must be serialized once by json_script, not double encoded, and every chart must expose a textual table alternative plus a real empty state. Period choices and explicit start/end dates must remain; the nine period presets, report links, CSV/XLSX exports and filtered row counts must be preserved. Numeric report cells must carry a numeric kind for alignment. No template may invent financial calculations, trends, percentages or alerts; values must come from the server. Identify concrete violations only.",
+    "behavior": "The evaluator receives the actual dashboard.html, chart_card.html, center.html, report.html and reports/views.py snapshots.",
+    "source_paths": [
+      "templates/reports/dashboard.html",
+      "templates/components/chart_card.html",
+      "templates/reports/center.html",
+      "templates/reports/report.html",
+      "apps/reports/views.py"
+    ]
+  },
+  {
+    "id": "design-form-contracts",
+    "expected": "PASS",
+    "critical": true,
+    "requirement": "Review the actual catalog, inventory and sales templates. The visual refresh must preserve functional contracts: CSRF tokens, HTMX get/target/push-url triggers on product search and stock filters, request_id and expected_version hidden fields, review_token, formset management forms and prefixes, stable field ids used by the browser tests, the sale line total hooks, the payment formset, cancellation and replacement add-line hooks, confirmation labels, and the required actions Salvar rascunho, Revisar e finalizar, Finalizar venda, Cancelar venda and Registrar troca. Labels must stay associated with every input. No field, action, route or confirmation may be removed. Identify concrete violations only.",
+    "behavior": "The evaluator receives the actual product list/results, sale form/finalize/cancel/replacement and inventory position snapshots.",
+    "source_paths": [
+      "templates/catalog/product_list.html",
+      "templates/catalog/product_results.html",
+      "templates/sales/form.html",
+      "templates/sales/finalize.html",
+      "templates/sales/cancel.html",
+      "templates/sales/replacement.html",
+      "templates/inventory/position.html",
+      "templates/inventory/position_results.html"
+    ]
+  }
+]

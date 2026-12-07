@@ -1,15 +1,98 @@
-{% extends 'layouts/app.html' %}{% block content %}
-<h1>Venda {{ object.sale_number }}</h1>
-<p>{{ object.get_status_display }} · Data comercial {{ object.sale_date }} · Comprador {{ object.customer_name|default:'Não informado' }}</p>
-<dl class="card p-4"><dt>Subtotal</dt><dd>R$ {{ object.gross_total|floatformat:2 }}</dd><dt>Descontos dos itens</dt><dd>R$ {{ object.item_discount_total|floatformat:2 }}</dd><dt>Desconto geral ({{ object.get_general_discount_type_display }})</dt><dd>R$ {{ object.general_discount_total|floatformat:2 }}</dd><dt>Total</dt><dd>R$ {{ object.net_total|floatformat:2 }}</dd><dt>Custo total</dt><dd>R$ {{ object.cost_total|floatformat:6 }}</dd><dt>Observações</dt><dd>{{ object.notes|default:'Nenhuma' }}</dd>{% if object.completed_at %}<dt>Concluída em</dt><dd>{{ object.completed_at }} por {{ object.completed_by }}</dd>{% endif %}{% if object.below_cost_confirmed_at %}<dt>Abaixo do custo confirmado</dt><dd>{{ object.below_cost_confirmed_at }} por {{ object.below_cost_confirmed_by }}</dd>{% endif %}</dl>
-{% if object.status == 'DRAFT' %}<div class="d-flex flex-wrap gap-2 mb-3"><a class="btn btn-primary" href="{% url 'sales:edit' object.pk %}">Editar rascunho</a><a class="btn btn-outline-secondary" href="{% url 'sales:finalize' object.pk %}">Revisar e finalizar</a><a class="btn btn-outline-danger" href="{% url 'sales:discard' object.pk %}">Descartar</a></div>{% endif %}
-{% if object.status == 'COMPLETED' %}<div class="d-flex flex-wrap gap-2 mb-3"><a class="btn btn-outline-danger" href="{% url 'sales:cancel' object.pk %}">Cancelar venda</a><a class="btn btn-outline-secondary" href="{% url 'sales:replacement' object.pk %}">Registrar troca</a></div>{% endif %}
-{% if object.status == 'CANCELLED' %}<div class="alert alert-secondary" role="status"><p class="mb-1"><strong>Cancelada em</strong> {{ object.cancelled_at }} por {{ object.cancelled_by }}.</p><p class="mb-1"><strong>Motivo:</strong> {{ object.cancellation_reason }}</p>{% if object.refund_justification %}<p class="mb-0"><strong>Reembolso:</strong> {{ object.refund_justification }}</p>{% endif %}</div>{% endif %}
-{% if cancellation_items %}<h2 class="h4">Decomposição do cancelamento</h2><div class="table-responsive"><table class="table"><thead><tr><th>Item</th><th>Retornado</th><th>Mantido</th><th>Perdido</th><th>Custo retornado</th><th>Custo perdido</th></tr></thead><tbody>{% for detail in cancellation_items %}<tr><td>{{ detail.sale_item.product_name_snapshot }}</td><td>{{ detail.returned_quantity }}</td><td>{{ detail.kept_quantity }}</td><td>{{ detail.lost_quantity }}</td><td>R$ {{ detail.returned_cost|floatformat:6 }}</td><td>R$ {{ detail.lost_cost|floatformat:6 }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
-{% if replacement %}<div class="alert alert-info" role="status">Substituta vinculada: <a href="{% url 'sales:detail' replacement.pk %}">venda {{ replacement.sale_number }}</a>, R$ {{ replacement.net_total|floatformat:2 }}.</div>{% endif %}
-{% if object.replacement_of %}<div class="alert alert-info" role="status">Esta venda substitui a <a href="{% url 'sales:detail' object.replacement_of.pk %}">venda {{ object.replacement_of.sale_number }}</a>.</div>{% endif %}
-<h2 class="h4">Itens</h2><div class="table-responsive"><table class="table"><thead><tr><th>Produto</th><th>SKU</th><th>Categoria histórica</th><th>Qtd.</th><th>Preço</th><th>Desconto</th><th>Rateio geral</th><th>Líquido</th><th>Custo</th></tr></thead><tbody>{% for item in items %}<tr><td>{{ item.product_name_snapshot }}</td><td>{{ item.sku_snapshot }}</td><td>{{ item.category_name_snapshot }}</td><td>{{ item.quantity }}</td><td>R$ {{ item.unit_price|floatformat:2 }}</td><td>R$ {{ item.discount_total|floatformat:2 }}</td><td>R$ {{ item.allocated_discount|floatformat:2 }}</td><td>R$ {{ item.net_total|floatformat:2 }}</td><td>{% if item.cost_total is not None %}R$ {{ item.cost_total|floatformat:6 }}{% else %}Pendente{% endif %}</td></tr>{% empty %}<tr><td colspan="9">Nenhum item.</td></tr>{% endfor %}</tbody></table></div>
-<h2 class="h4">Pagamentos</h2>{% for payment in payments %}<p>{{ payment.get_payment_method_display }}: R$ {{ payment.amount|floatformat:2 }} {{ payment.notes }}</p>{% empty %}<p>Nenhum pagamento registrado.</p>{% endfor %}
-<h2 class="h4">Recebimentos e reembolsos</h2>{% if payment_events %}<div class="table-responsive"><table class="table"><thead><tr><th>Tipo</th><th>Forma</th><th>Valor</th><th>Data efetiva</th><th>Observação</th></tr></thead><tbody>{% for event in payment_events %}<tr><td>{{ event.get_event_type_display }}</td><td>{{ event.get_payment_method_display }}</td><td>R$ {{ event.amount|floatformat:2 }}</td><td>{{ event.effective_date }}</td><td>{{ event.notes|default:'-' }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p>Nenhum evento de pagamento registrado.</p>{% endif %}
-{% if reservations %}<h2 class="h4">Reservas ativas</h2>{% for reservation in reservations %}<p>{{ reservation.product.name }}: {{ reservation.quantity }} un.</p>{% endfor %}{% endif %}
+{% extends 'layouts/app.html' %}
+{% block title %}Venda {{ object.sale_number }} · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Vendas</p>
+    <h1>Venda {{ object.sale_number }}</h1>
+    <p class="page-subtitle">{% if object.status == 'COMPLETED' %}{% include 'components/status_badge.html' with label=object.get_status_display tone="success" only %}{% elif object.status == 'CANCELLED' %}{% include 'components/status_badge.html' with label=object.get_status_display tone="danger" only %}{% else %}{% include 'components/status_badge.html' with label=object.get_status_display tone="info" only %}{% endif %} · Data comercial {{ object.sale_date }} · Comprador {{ object.customer_name|default:'Não informado' }}</p>
+  </div>
+  <div class="page-actions">
+    {% if object.status == 'DRAFT' %}
+    <a class="btn btn-primary" href="{% url 'sales:edit' object.pk %}">Editar rascunho</a>
+    <a class="btn btn-outline-secondary" href="{% url 'sales:finalize' object.pk %}">Revisar e finalizar</a>
+    <a class="btn btn-outline-danger" href="{% url 'sales:discard' object.pk %}">Descartar</a>
+    {% elif object.status == 'COMPLETED' %}
+    <a class="btn btn-outline-danger" href="{% url 'sales:cancel' object.pk %}">Cancelar venda</a>
+    <a class="btn btn-outline-secondary" href="{% url 'sales:replacement' object.pk %}">Registrar troca</a>
+    {% endif %}
+    <a class="btn btn-outline-secondary" href="{% url 'sales:history' %}">Voltar ao histórico</a>
+  </div>
+</div>
+
+{% if object.status == 'CANCELLED' %}<div class="alert alert-secondary" role="status"><i data-lucide="info" aria-hidden="true"></i><div><p class="mb-1"><strong>Cancelada em</strong> {{ object.cancelled_at }} por {{ object.cancelled_by }}.</p><p class="mb-1"><strong>Motivo:</strong> {{ object.cancellation_reason }}</p>{% if object.refund_justification %}<p class="mb-0"><strong>Reembolso:</strong> {{ object.refund_justification }}</p>{% endif %}</div></div>{% endif %}
+{% if replacement %}<div class="alert alert-info" role="status"><i data-lucide="link" aria-hidden="true"></i><div>Substituta vinculada: <a href="{% url 'sales:detail' replacement.pk %}">venda {{ replacement.sale_number }}</a>, R$ {{ replacement.net_total|floatformat:2 }}.</div></div>{% endif %}
+{% if object.replacement_of %}<div class="alert alert-info" role="status"><i data-lucide="link" aria-hidden="true"></i><div>Esta venda substitui a <a href="{% url 'sales:detail' object.replacement_of.pk %}">venda {{ object.replacement_of.sale_number }}</a>.</div></div>{% endif %}
+
+<div class="detail-layout">
+  <div class="detail-main">
+    <section class="panel" aria-labelledby="sale-detail-items-title">
+      <div class="panel-head"><h2 id="sale-detail-items-title">Itens</h2></div>
+      <div class="table-responsive">
+        <table class="table data-table">
+          <caption>Itens da venda {{ object.sale_number }}</caption>
+          <thead><tr><th scope="col">Produto</th><th scope="col">SKU</th><th scope="col">Categoria histórica</th><th scope="col" class="num">Qtd.</th><th scope="col" class="num">Preço</th><th scope="col" class="num">Desconto</th><th scope="col" class="num">Rateio geral</th><th scope="col" class="num">Líquido</th><th scope="col" class="num">Custo</th></tr></thead>
+          <tbody>
+            {% for item in items %}
+            <tr><td>{{ item.product_name_snapshot }}</td><td>{{ item.sku_snapshot }}</td><td>{{ item.category_name_snapshot }}</td><td class="num">{{ item.quantity }}</td><td class="num">R$ {{ item.unit_price|floatformat:2 }}</td><td class="num">R$ {{ item.discount_total|floatformat:2 }}</td><td class="num">R$ {{ item.allocated_discount|floatformat:2 }}</td><td class="num">R$ {{ item.net_total|floatformat:2 }}</td><td class="num">{% if item.cost_total is not None %}R$ {{ item.cost_total|floatformat:6 }}{% else %}Pendente{% endif %}</td></tr>
+            {% empty %}
+            <tr><td colspan="9" class="table-empty">Nenhum item.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {% if cancellation_items %}
+    <section class="panel" aria-labelledby="cancellation-title">
+      <div class="panel-head"><h2 id="cancellation-title">Decomposição do cancelamento</h2></div>
+      <div class="table-responsive">
+        <table class="table data-table">
+          <caption>Decomposição do cancelamento</caption>
+          <thead><tr><th scope="col">Item</th><th scope="col" class="num">Retornado</th><th scope="col" class="num">Mantido</th><th scope="col" class="num">Perdido</th><th scope="col" class="num">Custo retornado</th><th scope="col" class="num">Custo perdido</th></tr></thead>
+          <tbody>
+            {% for detail in cancellation_items %}<tr><td>{{ detail.sale_item.product_name_snapshot }}</td><td class="num">{{ detail.returned_quantity }}</td><td class="num">{{ detail.kept_quantity }}</td><td class="num">{{ detail.lost_quantity }}</td><td class="num">R$ {{ detail.returned_cost|floatformat:6 }}</td><td class="num">R$ {{ detail.lost_cost|floatformat:6 }}</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="panel" aria-labelledby="payments-title">
+      <div class="panel-head"><h2 id="payments-title">Pagamentos</h2></div>
+      {% for payment in payments %}<p class="mb-2">{{ payment.get_payment_method_display }}: R$ {{ payment.amount|floatformat:2 }} {{ payment.notes }}</p>{% empty %}<p class="muted">Nenhum pagamento registrado.</p>{% endfor %}
+    </section>
+
+    <section class="panel" aria-labelledby="payment-events-title">
+      <div class="panel-head"><h2 id="payment-events-title">Recebimentos e reembolsos</h2></div>
+      {% if payment_events %}
+      <div class="table-responsive">
+        <table class="table data-table">
+          <caption>Recebimentos e reembolsos</caption>
+          <thead><tr><th scope="col">Tipo</th><th scope="col">Forma</th><th scope="col" class="num">Valor</th><th scope="col">Data efetiva</th><th scope="col">Observação</th></tr></thead>
+          <tbody>{% for event in payment_events %}<tr><td>{{ event.get_event_type_display }}</td><td>{{ event.get_payment_method_display }}</td><td class="num">R$ {{ event.amount|floatformat:2 }}</td><td>{{ event.effective_date }}</td><td>{{ event.notes|default:'-' }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+      {% else %}<p class="muted">Nenhum evento de pagamento registrado.</p>{% endif %}
+    </section>
+
+    {% if reservations %}<section class="panel" aria-labelledby="reservations-title"><div class="panel-head"><h2 id="reservations-title">Reservas ativas</h2></div>{% for reservation in reservations %}<p class="mb-2">{{ reservation.product.name }}: {{ reservation.quantity }} un.</p>{% endfor %}</section>{% endif %}
+  </div>
+
+  <aside class="detail-aside">
+    <section class="panel" aria-labelledby="sale-detail-summary-title">
+      <div class="panel-head"><h2 id="sale-detail-summary-title">Resumo</h2></div>
+      <dl class="summary-list">
+        <div><dt>Subtotal</dt><dd>R$ {{ object.gross_total|floatformat:2 }}</dd></div>
+        <div><dt>Descontos dos itens</dt><dd>R$ {{ object.item_discount_total|floatformat:2 }}</dd></div>
+        <div><dt>Desconto geral ({{ object.get_general_discount_type_display }})</dt><dd>R$ {{ object.general_discount_total|floatformat:2 }}</dd></div>
+        <div class="summary-total"><dt>Total</dt><dd>R$ {{ object.net_total|floatformat:2 }}</dd></div>
+        <div><dt>Custo total</dt><dd>R$ {{ object.cost_total|floatformat:6 }}</dd></div>
+        <div><dt>Observações</dt><dd>{{ object.notes|default:'Nenhuma' }}</dd></div>
+        {% if object.completed_at %}<div><dt>Concluída em</dt><dd>{{ object.completed_at }} por {{ object.completed_by }}</dd></div>{% endif %}
+        {% if object.below_cost_confirmed_at %}<div><dt>Abaixo do custo confirmado</dt><dd>{{ object.below_cost_confirmed_at }} por {{ object.below_cost_confirmed_by }}</dd></div>{% endif %}
+      </dl>
+    </section>
+  </aside>
+</div>
 {% endblock %}

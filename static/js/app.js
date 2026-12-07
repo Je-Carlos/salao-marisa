@@ -1,6 +1,37 @@
 (() => {
   const icons = () => { if (window.lucide) window.lucide.createIcons(); };
   icons();
+  let scrollScheduled = false;
+  const markScrollRegions = () => {
+    document.querySelectorAll('.table-responsive').forEach(region => {
+      if (region.scrollWidth > region.clientWidth + 1) {
+        region.tabIndex = 0;
+        region.setAttribute('role', 'region');
+        const caption = region.querySelector('caption');
+        region.setAttribute(
+          'aria-label',
+          caption ? `Tabela: ${caption.textContent.trim()}` : 'Tabela com rolagem horizontal'
+        );
+      } else if (region.dataset.scrollRegion === 'true') {
+        region.removeAttribute('tabindex');
+        region.removeAttribute('role');
+        region.removeAttribute('aria-label');
+        delete region.dataset.scrollRegion;
+      }
+      if (region.hasAttribute('tabindex')) region.dataset.scrollRegion = 'true';
+    });
+  };
+  const scheduleScrollRegions = () => {
+    if (scrollScheduled) return;
+    scrollScheduled = true;
+    window.requestAnimationFrame(() => {
+      scrollScheduled = false;
+      markScrollRegions();
+    });
+  };
+  markScrollRegions();
+  window.addEventListener('resize', scheduleScrollRegions);
+  if (document.fonts) document.fonts.ready.then(scheduleScrollRegions);
   const pricesNode = document.getElementById('product-prices');
   const productPrices = pricesNode ? JSON.parse(pricesNode.textContent) : {};
   const money = value => value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -14,7 +45,7 @@
     if (!type || !input) return;
     const enabled = Boolean(type.value) && type.value !== 'NONE';
     input.disabled = !enabled;
-    input.placeholder = enabled ? '0,00' : 'Selecione o tipo';
+    input.placeholder = enabled ? '0,00' : 'Selecione o tipo…';
     if (!enabled) input.value = '';
   };
   const bindSaleLine = row => {
@@ -84,10 +115,14 @@
       total.value = String(Number(total.value) + 1);
     });
   });
-  document.querySelectorAll('.sidebar a.nav-link').forEach(link => {
-    if (link.pathname === window.location.pathname || (link.pathname !== '/' && window.location.pathname.startsWith(link.pathname))) {
-      link.setAttribute('aria-current', 'page');
-    }
+  document.querySelectorAll('[data-period-form]').forEach(form => {
+    const period = form.querySelector('select[name="periodo"]');
+    if (!period) return;
+    form.querySelectorAll('input[type="date"]').forEach(input => {
+      input.addEventListener('change', () => {
+        if (!period.disabled) period.value = 'custom';
+      });
+    });
   });
   const enableForm = form => {
     form.removeAttribute('aria-busy');
@@ -107,10 +142,14 @@
     }), 0);
   });
   document.body.addEventListener('htmx:afterRequest', event => {
-    const form = event.detail.elt.closest('form');
+    const element = event.detail.elt;
+    const form = element instanceof Element ? element.closest('form') : null;
     if (form) enableForm(form);
   });
-  document.body.addEventListener('htmx:afterSwap', icons);
+  document.body.addEventListener('htmx:afterSwap', () => {
+    icons();
+    scheduleScrollRegions();
+  });
   document.body.addEventListener('htmx:sendError', () => {
     document.getElementById('connection-status').hidden = false;
   });

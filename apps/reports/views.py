@@ -1,4 +1,3 @@
-import json
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -36,6 +35,98 @@ def _display(kind, value):
     return str(value)
 
 
+def _series_rows(series, unit="money"):
+    rows = []
+    for label, value in zip(series.get("labels", []), series.get("values", []), strict=False):
+        display = _money(value, 2) if unit == "money" else str(int(value))
+        rows.append({"label": label, "value": display})
+    return rows
+
+
+def _flow_rows(series):
+    return [
+        {"label": label, "entries": str(int(entries)), "exits": str(int(exits))}
+        for label, entries, exits in zip(
+            series.get("labels", []),
+            series.get("entries", []),
+            series.get("exits", []),
+            strict=False,
+        )
+    ]
+
+
+def _chart_cards(charts):
+    return [
+        {
+            "id": "chart-revenue",
+            "title": "Evolução do faturamento",
+            "subtitle": "Faturamento válido por dia.",
+            "label_header": "Período",
+            "value_label": "Faturamento",
+            "rows": _series_rows(charts["revenue"]),
+            "wide": True,
+        },
+        {
+            "id": "chart-profit",
+            "title": "Evolução do lucro bruto",
+            "subtitle": "Lucro bruto por dia.",
+            "label_header": "Período",
+            "value_label": "Lucro",
+            "rows": _series_rows(charts["profit"]),
+        },
+        {
+            "id": "chart-methods",
+            "title": "Vendas por modalidade",
+            "subtitle": "Valores recebidos por forma de pagamento.",
+            "label_header": "Modalidade",
+            "value_label": "Valor",
+            "rows": _series_rows(charts["methods"]),
+        },
+        {
+            "id": "chart-products",
+            "title": "Produtos mais vendidos",
+            "subtitle": "Unidades vendidas no período.",
+            "label_header": "Produto",
+            "value_label": "Unidades",
+            "rows": _series_rows(charts["products"], unit="units"),
+        },
+        {
+            "id": "chart-categories",
+            "title": "Categorias mais vendidas",
+            "subtitle": "Unidades por categoria histórica.",
+            "label_header": "Categoria",
+            "value_label": "Unidades",
+            "rows": _series_rows(charts["categories"], unit="units"),
+        },
+        {
+            "id": "chart-product-profit",
+            "title": "Produtos mais lucrativos",
+            "subtitle": "Lucro bruto por produto.",
+            "label_header": "Produto",
+            "value_label": "Lucro",
+            "rows": _series_rows(charts["product_profit"]),
+        },
+        {
+            "id": "chart-stock-category",
+            "title": "Valor de estoque por categoria",
+            "subtitle": "Valor de custo atual.",
+            "label_header": "Categoria",
+            "value_label": "Valor",
+            "rows": _series_rows(charts["stock_category"]),
+            "empty_message": "Sem estoque para exibir.",
+        },
+        {
+            "id": "chart-flow",
+            "title": "Entradas e saídas",
+            "subtitle": "Movimentações de estoque por dia.",
+            "label_header": "Período",
+            "rows": _flow_rows(charts["flow"]),
+            "flow": True,
+            "wide": True,
+        },
+    ]
+
+
 class Dashboard(LoginRequiredMixin, View):
     template_name = "reports/dashboard.html"
 
@@ -50,7 +141,8 @@ class Dashboard(LoginRequiredMixin, View):
             {
                 "stock": stock,
                 "sales": sales,
-                "charts": json.dumps(charts),
+                "charts": charts,
+                "chart_cards": _chart_cards(charts),
                 "period": request.GET.get("periodo") or "mes",
                 "period_choices": queries.PERIOD_CHOICES,
                 "period_label": label,
@@ -92,7 +184,10 @@ class BaseReport(LoginRequiredMixin, View):
         export = request.GET.get("exportar")
         if export in {"csv", "xlsx"}:
             return export_response(export, title, columns, rows)
-        display_rows = [[_display(kind, row.get(key)) for key, _, kind in columns] for row in rows]
+        display_rows = [
+            [{"value": _display(kind, row.get(key)), "kind": kind} for key, _, kind in columns]
+            for row in rows
+        ]
         params = request.GET.copy()
         params.pop("exportar", None)
         return render(

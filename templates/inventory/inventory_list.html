@@ -1,7 +1,45 @@
-{% extends 'layouts/app.html' %}{% block content %}
-<h1>Inventários</h1>
-<p><a class="btn btn-primary" href="{% url 'inventory:inventory_start' %}">Iniciar inventário</a></p>
-<form method="get" class="my-3"><label for="inventory-status">Situação</label><select id="inventory-status" name="status"><option value="">Todas</option><option value="IN_PROGRESS" {% if request.GET.status == 'IN_PROGRESS' %}selected{% endif %}>Em contagem</option><option value="COMPLETED" {% if request.GET.status == 'COMPLETED' %}selected{% endif %}>Confirmados</option><option value="CANCELLED" {% if request.GET.status == 'CANCELLED' %}selected{% endif %}>Cancelados</option></select><button class="btn btn-outline-secondary">Filtrar</button></form>
-<div class="table-responsive"><table class="table"><thead><tr><th>Inventário</th><th>Escopo</th><th>Situação</th><th>Itens</th><th>Criado em</th><th>Conclusão</th></tr></thead><tbody>
-{% for session in object_list %}<tr><td><a href="{% url 'inventory:inventory_detail' session.pk %}">#{{ session.pk }}</a></td><td>{{ session.get_scope_display }}</td><td>{{ session.get_status_display }}</td><td>{{ session.counts.count }}</td><td>{{ session.created_at }} por {{ session.created_by }}</td><td>{% if session.completed_at %}{{ session.completed_at }} por {{ session.completed_by }}{% elif session.cancelled_at %}{{ session.cancelled_at }} por {{ session.cancelled_by }}{% else %}Em andamento{% endif %}</td></tr>{% empty %}<tr><td colspan="6">Nenhum inventário registrado.</td></tr>{% endfor %}
-</tbody></table></div>{% include 'inventory/pagination.html' %}{% endblock %}
+{% extends 'layouts/app.html' %}
+{% block title %}Inventários · Salão Marisa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Estoque</p>
+    <h1>Inventários</h1>
+    <p class="page-subtitle">Contagens completas ou selecionadas, com versão capturada e confirmação atômica.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-primary" href="{% url 'inventory:inventory_start' %}"><i data-lucide="clipboard-check" aria-hidden="true"></i>Iniciar inventário</a></div>
+</div>
+
+<form method="get" class="filter-bar" aria-label="Filtros de inventários">
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-md-4"><label class="form-label" for="inventory-status">Situação</label><select class="form-select" id="inventory-status" name="status"><option value="">Todas</option><option value="IN_PROGRESS" {% if request.GET.status == 'IN_PROGRESS' %}selected{% endif %}>Em contagem</option><option value="COMPLETED" {% if request.GET.status == 'COMPLETED' %}selected{% endif %}>Confirmados</option><option value="CANCELLED" {% if request.GET.status == 'CANCELLED' %}selected{% endif %}>Cancelados</option></select></div>
+    <div class="col-12 col-md-2"><button class="btn btn-secondary w-100" type="submit">Filtrar</button></div>
+  </div>
+</form>
+
+<div class="section">
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="table data-table">
+        <caption>Inventários registrados</caption>
+        <thead><tr><th scope="col">Inventário</th><th scope="col">Escopo</th><th scope="col">Situação</th><th scope="col" class="num">Itens</th><th scope="col">Criado em</th><th scope="col">Conclusão</th></tr></thead>
+        <tbody>
+          {% for session in object_list %}
+          <tr>
+            <td><a href="{% url 'inventory:inventory_detail' session.pk %}">#{{ session.pk }}</a></td>
+            <td>{{ session.get_scope_display }}</td>
+            <td>{% if session.status == 'IN_PROGRESS' %}{% include 'components/status_badge.html' with label="Em contagem" tone="info" only %}{% elif session.status == 'COMPLETED' %}{% include 'components/status_badge.html' with label="Confirmado" tone="success" only %}{% else %}{% include 'components/status_badge.html' with label="Cancelado" tone="danger" only %}{% endif %}</td>
+            <td class="num">{{ session.counts.count }}</td>
+            <td>{{ session.created_at }} por {{ session.created_by }}</td>
+            <td>{% if session.completed_at %}{{ session.completed_at }} por {{ session.completed_by }}{% elif session.cancelled_at %}{{ session.cancelled_at }} por {{ session.cancelled_by }}{% else %}Em andamento{% endif %}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="table-empty">Nenhum inventário registrado.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% include 'inventory/pagination.html' %}
+</div>
+{% endblock %}
