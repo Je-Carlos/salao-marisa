@@ -306,6 +306,8 @@ def test_cancel_page_and_post(sales_client):
     page = client.get(url)
     assert page.status_code == 200
     assert "Cancelar venda" in page.content.decode()
+    assert "refund-empty-line" in page.content.decode()
+    assert "data-add-formset-line" in page.content.decode()
     response = client.post(
         url,
         {
@@ -317,11 +319,11 @@ def test_cancel_page_and_post(sales_client):
             "items-0-returned_quantity": "2",
             "items-0-lost_quantity": "0",
             "reason": "Cliente desistiu",
-            "refund_justification": "Sem reembolso; cliente não pediu",
+            "refund_justification": "",
             "refunds-TOTAL_FORMS": "1",
             "refunds-INITIAL_FORMS": "0",
-            "refunds-0-payment_method": "",
-            "refunds-0-amount": "",
+            "refunds-0-payment_method": "CASH",
+            "refunds-0-amount": "60.00",
         },
     )
     assert response.status_code == 302
@@ -330,6 +332,13 @@ def test_cancel_page_and_post(sales_client):
     assert StockBalance.objects.get(pk=product.pk).physical_quantity == 10
     detail = client.get(reverse("sales:detail", args=[sale.pk]))
     assert "Decomposi" in detail.content.decode()
+    assert "Recebimentos e reembolsos" in detail.content.decode()
+    assert "R$ 60,00" in detail.content.decode()
+    history = client.get(
+        reverse("sales:history"),
+        {"status": "CANCELLED", "from": timezone.localdate().isoformat()},
+    )
+    assert list(history.context["object_list"]) == [sale]
 
 
 def test_cancel_rejects_blank_reason_in_ui(sales_client):
@@ -368,6 +377,8 @@ def test_replacement_page_and_post(sales_client):
     page = client.get(url)
     assert page.status_code == 200
     assert "Registrar troca" in page.content.decode()
+    assert "new-item-empty-line" in page.content.decode()
+    assert "complement-empty-line" in page.content.decode()
     response = client.post(
         url,
         {

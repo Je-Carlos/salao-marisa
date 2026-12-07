@@ -14,7 +14,9 @@
 <h2 class="h4">Reembolso</h2>
 <p>Registre os valores efetivamente devolvidos. Se não houver reembolso, justifique a ausência.</p>
 {{ refunds.management_form }}{{ refunds.non_form_errors }}
-{% for line in refunds %}<fieldset class="border rounded p-3 mb-3"><legend class="h6">Reembolso {{ forloop.counter }}</legend>{% include 'inventory/fields.html' with form=line %}</fieldset>{% endfor %}
+<div id="refund-lines">{% for line in refunds %}<fieldset class="border rounded p-3 mb-3"><legend class="h6">Reembolso {{ forloop.counter }}</legend>{% include 'inventory/fields.html' with form=line %}</fieldset>{% endfor %}</div>
+<template id="refund-empty-line"><fieldset class="border rounded p-3 mb-3"><legend class="h6">Novo reembolso</legend>{% include 'inventory/fields.html' with form=refunds.empty_form %}</fieldset></template>
+<button type="button" class="btn btn-outline-secondary mb-3" data-add-formset-line data-prefix="refunds" data-template="refund-empty-line" data-target="refund-lines" data-max="10">Adicionar reembolso</button>
 <div class="mb-3"><label class="form-label" for="refund-justification">Justificativa da ausência de reembolso</label><textarea class="form-control" id="refund-justification" name="refund_justification" rows="2">{{ refund_justification }}</textarea></div>
 <button class="btn btn-danger" type="submit">Cancelar venda</button>
 <a class="btn btn-outline-secondary" href="{% url 'sales:detail' sale.pk %}">Voltar</a>

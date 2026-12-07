@@ -275,14 +275,25 @@ class Adjustment(StockAction):
 
 class Correction(LoginRequiredMixin, View):
     def get(self, request, pk):
+        movement = get_object_or_404(StockMovement, pk=pk)
+        if movement.sale_item_id:
+            messages.error(
+                request, "Movimentos de venda são corrigidos pelo cancelamento ou troca."
+            )
+            return redirect("inventory:movement_detail", pk=pk)
         return render(
             request,
             "inventory/correction.html",
-            {"movement": get_object_or_404(StockMovement, pk=pk), "form": CorrectionForm()},
+            {"movement": movement, "form": CorrectionForm()},
         )
 
     def post(self, request, pk):
         movement = get_object_or_404(StockMovement, pk=pk)
+        if movement.sale_item_id:
+            messages.error(
+                request, "Movimentos de venda são corrigidos pelo cancelamento ou troca."
+            )
+            return redirect("inventory:movement_detail", pk=pk)
         form = CorrectionForm(request.POST)
         context = {"movement": movement, "form": form}
         if form.is_valid():
@@ -419,6 +430,9 @@ class InventoryCount(LoginRequiredMixin, View):
 class InventoryConfirm(LoginRequiredMixin, View):
     def get(self, request, pk):
         session = get_object_or_404(InventorySession, pk=pk)
+        if session.status != InventorySession.Status.IN_PROGRESS:
+            messages.error(request, "O inventário não está em andamento.")
+            return redirect("inventory:inventory_detail", pk=session.pk)
         return render(
             request,
             "inventory/inventory_confirm.html",
@@ -463,6 +477,9 @@ class InventoryConfirm(LoginRequiredMixin, View):
 class InventoryCancel(LoginRequiredMixin, View):
     def get(self, request, pk):
         session = get_object_or_404(InventorySession, pk=pk)
+        if session.status != InventorySession.Status.IN_PROGRESS:
+            messages.error(request, "O inventário não está em andamento.")
+            return redirect("inventory:inventory_detail", pk=session.pk)
         return render(
             request,
             "inventory/inventory_cancel.html",

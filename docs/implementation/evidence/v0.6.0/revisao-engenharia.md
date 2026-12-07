@@ -51,3 +51,21 @@ Data: 06/12/2026. Autor: modelo LLM em uso na sessão. Base: tag `v0.5.0`.
   existência de decomposição; essa invariante é garantida pelo serviço e pelos testes.
 - Inventário completo inclui todos os saldos existentes no momento do início. Produto
   criado depois não entra na sessão.
+
+## Correções após revisão independente (07/12/2026)
+
+- Unidade marcada como perdida não gera reembolso automático; o valor retido entra na
+  substituta e o cliente continua cobrado pela unidade que não voltou.
+- Troca sem retorno, perda ou item novo é rejeitada; não cancela nem redata a venda.
+- Item novo abaixo do custo exige confirmação explícita e grava ator/data na substituta.
+- Reembolso de cancelamento é limitado ao valor líquido retornado e precisa usar uma
+  modalidade já presente na venda.
+- Correção manual de movimento ligado a item de venda é bloqueada; o caminho é
+  cancelamento ou troca.
+- Cada contagem incrementa a versão da sessão, invalidando uma confirmação aberta antes
+  da alteração.
+- Trigger permite INSERT em `payment_events` de venda concluída apenas para REFUND,
+  bloqueia reatribuição de `sale_id` e exige decomposição completa para cancelar.
+- UI aceita várias linhas de reembolso, item novo e complemento; detalhe mostra
+  recebimentos/reembolsos; canceladas filtram pela data do evento; sessão encerrada
+  redireciona as telas de confirmação.

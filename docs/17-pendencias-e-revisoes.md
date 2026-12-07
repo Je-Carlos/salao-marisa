@@ -65,5 +65,6 @@ Jean autorizou a implementação da v0.6.0 na branch `feature/v0.6.0-operacoes-a
 - Item mantido e unidade nova do mesmo produto ocupam uma única linha, com preço do item novo e desconto fixo que conserva o valor já pago.
 - Inventário cria `InventorySession` e `InventoryCount`, recaptura versão a cada contagem, exige reconferência após movimento e bloqueia contagem menor que o reservado sem cancelar rascunhos.
 - Contagem positiva com físico zero exige ajuste de custo prévio; o inventário não inventa custo médio sem referência.
+- Correções da revisão independente em 07/12/2026: unidade perdida continua cobrada na substituta e não gera reembolso automático; reembolso de cancelamento limitado ao valor retornado e à modalidade original; troca sem diferença rejeitada; item novo abaixo do custo exige confirmação; correção manual de movimento de venda bloqueada; cada contagem incrementa a versão da sessão; trigger só aceita INSERT de REFUND em venda concluída e exige decomposição para cancelar.
 
-Merge, tag, produção e v0.7.0 dependem de autorização separada. Merge autorizado em 06/12/2026 e integrado na main em `060323a`; tag, produção e v0.7.0 seguem pendentes.
+Merge autorizado em 06/12/2026 e integrado na main em `060323a`; tag, produção e v0.7.0 seguem pendentes.

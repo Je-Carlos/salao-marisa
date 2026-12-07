@@ -313,6 +313,70 @@ def test_replacement_cycle_is_rejected(actor, catalog):
         Sale.objects.filter(pk=original.pk).update(replacement_of=replacement)
 
 
+def test_replacement_lost_unit_is_charged_without_refund(actor, catalog):
+    product = catalog[0]
+    original = completed_sale(actor, product, quantity=2, unit_price=Decimal("30"))
+    replacement = services.create_replacement(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        sale_id=original.pk,
+        expected_version=original.version,
+        reason="Uma unidade não retornou",
+        items=decomposition(original, lost=1),
+        new_items=[],
+    )
+    assert replacement.net_total == Decimal("60.00")
+    assert not PaymentEvent.objects.filter(
+        sale=original, event_type=PaymentEvent.Type.REFUND
+    ).exists()
+    assert replacement.items.get().quantity == 2
+    assert not StockMovement.objects.filter(movement_type="SALE_RETURN").exists()
+
+
+def test_replacement_without_any_difference_is_rejected(actor, catalog):
+    product = catalog[0]
+    original = completed_sale(actor, product, quantity=2, unit_price=Decimal("30"))
+    with pytest.raises(ValidationError, match="diferença física ou comercial"):
+        services.create_replacement(
+            actor=actor,
+            request_id=uuid.uuid4(),
+            sale_id=original.pk,
+            expected_version=original.version,
+            reason="Nada mudou",
+            items=decomposition(original),
+            new_items=[],
+        )
+
+
+def test_replacement_below_cost_requires_confirmation(actor, catalog):
+    product = catalog[0]
+    original = completed_sale(actor, product, quantity=2, unit_price=Decimal("30"))
+    with pytest.raises(ValidationError, match="abaixo do custo"):
+        services.create_replacement(
+            actor=actor,
+            request_id=uuid.uuid4(),
+            sale_id=original.pk,
+            expected_version=original.version,
+            reason="Troca com item barato",
+            items=decomposition(original),
+            new_items=[{"product_id": product.pk, "quantity": 1, "unit_price": Decimal("1")}],
+            complement_payments=[{"payment_method": "CASH", "amount": Decimal("1")}],
+        )
+    replacement = services.create_replacement(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        sale_id=original.pk,
+        expected_version=original.version,
+        reason="Troca com item barato confirmada",
+        items=decomposition(original),
+        new_items=[{"product_id": product.pk, "quantity": 1, "unit_price": Decimal("1")}],
+        complement_payments=[{"payment_method": "CASH", "amount": Decimal("1")}],
+        below_cost_confirmed=True,
+    )
+    assert replacement.below_cost_confirmed_by_id == actor.pk
+    assert replacement.below_cost_confirmed_at is not None
+
+
 def test_replacement_chain_cannot_cancel_the_original_twice(actor, catalog):
     product = catalog[0]
     original = completed_sale(actor, product, quantity=2, unit_price=Decimal("30"))

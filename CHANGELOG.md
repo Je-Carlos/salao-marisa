@@ -7,6 +7,7 @@
 - Troca vinculada sem baixa duplicada: itens mantidos preservam custo, novos usam custo atual e só o complemento gera recebimento.
 - Inventário completo ou selecionado com versão capturada, reconferência, bloqueio de contagem menor que reservado e confirmação atômica.
 - UI de cancelamento, troca e inventário; histórico inclui vendas canceladas.
+- Correções da revisão independente: perda não gera reembolso, troca sem diferença rejeitada, item abaixo do custo com confirmação, reembolso limitado ao retornado e à modalidade original, trigger endurecido e versão de contagem.
 - Validação local e evals aprovados; merge autorizado. Tag e deploy de produção pendentes.
 
 ## [0.5.0] — 2026-12-06

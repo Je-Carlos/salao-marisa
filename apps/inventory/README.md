@@ -55,10 +55,13 @@ autenticação e CSRF. Nenhuma chamada externa ocorre com locks abertos.
   histórico devolvido. `consume_sale_stock` baixa unidades sem reserva para a
   substituta de uma troca.
 - Inventário `IN_PROGRESS -> COMPLETED/CANCELLED`. Iniciar cria contagens com a
-  versão física atual; cada contagem recaptura versão e saldo esperado. Confirmar
+  versão física atual; cada contagem recaptura versão e saldo esperado e incrementa a
+  versão da sessão, invalidando confirmações abertas antes da alteração. Confirmar
   revalida a versão sob lock, exige reconferência se o saldo mudou e bloqueia
   contagem menor que o reservado até resolução explícita dos rascunhos. Aplica
   todos os ajustes em uma transação ou nenhum. Cancelar não altera saldo.
+- Movimento ligado a item de venda (`SALE`/`SALE_RETURN`) não é corrigido pela tela de
+  correção: o caminho é cancelamento ou troca, que recompõem a cadeia sem duplicar baixa.
 - Contagem positiva com físico zero exige ajuste de custo prévio; o inventário não
   inventa custo médio sem referência.
 

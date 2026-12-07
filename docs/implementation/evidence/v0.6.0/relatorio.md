@@ -23,7 +23,7 @@ inventário aplica todos os ajustes ou nenhum e nunca aplica contagem de versão
 | --- | --- | --- |
 | Ruff | `ruff check .` e `ruff format --check .` | PASS |
 | Django | `check` e `makemigrations --check --dry-run` | PASS, sem drift |
-| Regressão PostgreSQL 18.7 | `pytest -m "not e2e" --cov --cov-fail-under=80` | 279 PASS; cobertura 92,01% |
+| Regressão PostgreSQL 18.7 | `pytest -m "not e2e" --cov --cov-fail-under=80` | 289 PASS; cobertura 92,05% |
 | Serviços críticos | `coverage report --include=apps/<módulo>/services.py --fail-under=90` | core 97%; audit/catalog 100%; inventory 92%; sales 90% |
 | E2E local | Chromium e Firefox, suíte completa | 90 PASS em 416 s |
 | E2E local dos fluxos novos | Chromium, Firefox e WebKit | 4 PASS; WebKit local BLOCKED por dependências de sistema (`sudo playwright install-deps`); CI cobre WebKit |

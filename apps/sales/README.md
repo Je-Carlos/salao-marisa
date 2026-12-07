@@ -39,13 +39,17 @@ divergente é rejeitado.
 - Cancelamento é integral e único, com motivo. Cada item é decomposto em retornado,
   mantido e perdido; quantidade e custo somam exatamente o original. Retornado reentra
   por movimento `SALE_RETURN` ao custo histórico; perdido fica separado e não sofre nova
-  baixa. Reembolso efetivado vira `PaymentEvent` REFUND; ausência exige justificativa.
+  baixa. Reembolso efetivado vira `PaymentEvent` REFUND, limitado ao valor líquido
+  retornado e a uma modalidade já usada na venda; ausência exige justificativa.
 - Troca vinculada cancela a original e cria uma substituta `COMPLETED` com
-  `replacement_of`. Itens mantidos preservam preço e custo históricos, novos itens usam
-  o custo médio atual, e só as unidades novas geram movimento `SALE`. O complemento
-  recebe apenas a diferença; pagamentos reaproveitados preservam origem e modalidade.
-  Troca mais barata registra REFUND da diferença. Cadeia sucessiva é permitida, sem
-  recancelar a original.
+  `replacement_of`. Itens mantidos e perdidos preservam preço e custo históricos, novos
+  itens usam o custo médio atual, e só as unidades novas geram movimento `SALE`. O
+  complemento recebe apenas a diferença; pagamentos reaproveitados preservam origem e
+  modalidade. Unidade perdida não gera reembolso automático: continua no valor retido da
+  substituta. Troca mais barata registra REFUND da diferença somente quando o valor
+  devolvido excede a substituta. Troca sem diferença física ou comercial é rejeitada.
+  Item novo abaixo do custo exige confirmação explícita, gravada na substituta. Cadeia
+  sucessiva é permitida, sem recancelar a original.
 - Venda concluída, itens, pagamentos e eventos são imutáveis por triggers PostgreSQL,
   exceto a transição `COMPLETED -> CANCELLED` com totais inalterados.
 

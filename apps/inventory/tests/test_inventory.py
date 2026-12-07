@@ -53,6 +53,35 @@ def product(actor):
     return product
 
 
+def test_record_count_invalidates_open_confirmation(actor, product):
+    session = services.start_inventory(actor=actor, request_id=uuid.uuid4())
+    services.record_count(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        session_id=session.pk,
+        product_id=product.pk,
+        counted_physical=8,
+    )
+    session.refresh_from_db()
+    reviewed_version = session.version
+    services.record_count(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        session_id=session.pk,
+        product_id=product.pk,
+        counted_physical=2,
+    )
+    with pytest.raises(ValidationError, match="alterado"):
+        services.confirm_inventory(
+            actor=actor,
+            request_id=uuid.uuid4(),
+            session_id=session.pk,
+            expected_version=reviewed_version,
+            reason="Confirmação aberta antes da segunda contagem",
+        )
+    assert StockBalance.objects.get(pk=product.pk).physical_quantity == 10
+
+
 def test_start_full_inventory_creates_counts_for_all_balances(actor, product):
     session = services.start_inventory(
         actor=actor, request_id=uuid.uuid4(), notes="Contagem mensal"
@@ -80,6 +109,7 @@ def test_record_count_and_confirm_apply_adjustment(actor, product):
         notes="Duas avariadas",
     )
     assert count.counted_physical == 8
+    session.refresh_from_db()
     preview = services.inventory_preview(session=session)
     row = next(row for row in preview if row["product"].pk == product.pk)
     assert (row["difference"], row["stale"], row["reserved_conflict"]) == (-2, False, False)
@@ -122,6 +152,7 @@ def test_confirm_blocks_while_counted_is_below_reserved(actor, product):
         product_id=product.pk,
         counted_physical=6,
     )
+    session.refresh_from_db()
     with pytest.raises(ValidationError, match="menor que o reservado"):
         services.confirm_inventory(
             actor=actor,
@@ -157,6 +188,7 @@ def test_confirm_requires_recount_after_stock_changes(actor, product):
         product_id=product.pk,
         counted_physical=8,
     )
+    session.refresh_from_db()
     register_stock_out(
         actor=actor,
         request_id=uuid.uuid4(),
@@ -180,6 +212,7 @@ def test_confirm_requires_recount_after_stock_changes(actor, product):
         product_id=product.pk,
         counted_physical=8,
     )
+    session.refresh_from_db()
     services.confirm_inventory(
         actor=actor,
         request_id=uuid.uuid4(),
@@ -199,6 +232,7 @@ def test_cancel_inventory_does_not_change_stock(actor, product):
         product_id=product.pk,
         counted_physical=5,
     )
+    session.refresh_from_db()
     before = StockBalance.objects.get(pk=product.pk)
     cancelled = services.cancel_inventory(
         actor=actor,
@@ -225,6 +259,7 @@ def test_confirm_replay_is_idempotent(actor, product):
         product_id=product.pk,
         counted_physical=9,
     )
+    session.refresh_from_db()
     request_id = uuid.uuid4()
     kwargs = {
         "actor": actor,
@@ -290,6 +325,7 @@ def test_confirm_races_stock_out_without_lost_update(actor, product):
         product_id=product.pk,
         counted_physical=8,
     )
+    session.refresh_from_db()
     barrier = Barrier(2)
 
     def confirm():

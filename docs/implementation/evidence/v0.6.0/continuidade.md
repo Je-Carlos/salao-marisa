@@ -21,8 +21,8 @@ US-040 a 047, autorizadas por Jean em 06/12/2026. Design em
 ## Validação
 
 - Ruff, formato, Django check e migrations sem drift: PASS.
-- Regressão não-E2E: 279 passed, cobertura total 92,01%; serviços críticos acima
-  de 90%.
+- Regressão não-E2E: 289 passed após as correções da revisão independente, cobertura
+  total acima de 80%; serviços críticos acima de 90%.
 - E2E completo em Chromium e Firefox: 90 passed em 416 s. Fluxos novos revalidados
   em Chromium e Firefox após o ajuste de tipo; WebKit local bloqueado por
   dependências de sistema e coberto pela CI.

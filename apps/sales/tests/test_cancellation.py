@@ -236,6 +236,30 @@ def test_cancel_rejects_refund_above_net_total(actor, product):
         )
 
 
+def test_cancel_refund_cannot_exceed_returned_value_or_use_new_method(actor, product):
+    sale = completed_sale(actor, product, quantity=2)
+    with pytest.raises(ValidationError, match="Reembolso"):
+        services.cancel_sale(
+            actor=actor,
+            request_id=uuid.uuid4(),
+            sale_id=sale.pk,
+            expected_version=sale.version,
+            reason="Teste",
+            items=cancellation_items(sale, returned=1, lost=1),
+            refunds=[{"payment_method": "CASH", "amount": Decimal("60")}],
+        )
+    with pytest.raises(ValidationError, match="não utilizada"):
+        services.cancel_sale(
+            actor=actor,
+            request_id=uuid.uuid4(),
+            sale_id=sale.pk,
+            expected_version=sale.version,
+            reason="Teste",
+            items=cancellation_items(sale, returned=2),
+            refunds=[{"payment_method": "PIX", "amount": Decimal("60")}],
+        )
+
+
 def test_cancel_rolls_back_when_audit_fails(actor, product):
     sale = completed_sale(actor, product)
 

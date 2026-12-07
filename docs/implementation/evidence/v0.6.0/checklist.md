@@ -11,6 +11,7 @@ Referências: [relatório](relatorio.md), [matriz](matriz-local.md), [revisão](
 - [x] Testes de concorrência em PostgreSQL real para cancelamento e inventário.
 - [x] Ruff, Django check, formato e migrations sem drift.
 - [x] Regressão não-E2E com cobertura acima de 80% e serviços críticos acima de 90%.
+- [x] Correções da revisão independente aplicadas com testes (perda sem reembolso, versão de contagem, trigger endurecido, reembolso limitado, correção de venda bloqueada).
 - [x] E2E local completo em Chromium e Firefox (90 PASS); fluxos novos revalidados após ajuste de tipo.
 - [ ] WebKit local: BLOCKED por dependências de sistema; CI executa WebKit.
 - [x] Evals: inventory 33/33; sales 28/29 na última execução completa, 0 erro e 0 falso aceite crítico; caso corrigido revalidado 1/1.

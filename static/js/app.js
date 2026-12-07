@@ -71,6 +71,19 @@
     document.getElementById('payment-lines').insertAdjacentHTML('beforeend', html);
     total.value = String(Number(total.value) + 1);
   });
+  document.querySelectorAll('[data-add-formset-line]').forEach(button => {
+    button.addEventListener('click', () => {
+      const prefix = button.dataset.prefix;
+      const total = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
+      const template = document.getElementById(button.dataset.template);
+      const target = document.getElementById(button.dataset.target);
+      if (!total || !template || !target) return;
+      if (Number(total.value) >= Number(button.dataset.max || 10)) return;
+      const html = template.innerHTML.replaceAll('__prefix__', total.value);
+      target.insertAdjacentHTML('beforeend', html);
+      total.value = String(Number(total.value) + 1);
+    });
+  });
   document.querySelectorAll('.sidebar a.nav-link').forEach(link => {
     if (link.pathname === window.location.pathname || (link.pathname !== '/' && window.location.pathname.startsWith(link.pathname))) {
       link.setAttribute('aria-current', 'page');

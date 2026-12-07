@@ -77,6 +77,7 @@ def test_inventory_start_count_and_confirm(inventory_client):
         },
     )
     assert response.status_code == 302
+    session.refresh_from_db()
     confirm_url = reverse("inventory:inventory_confirm", args=[session.pk])
     page = client.get(confirm_url)
     assert "-2" in page.content.decode()
@@ -93,6 +94,32 @@ def test_inventory_start_count_and_confirm(inventory_client):
     assert session.status == InventorySession.Status.COMPLETED
     assert StockBalance.objects.get(pk=product.pk).physical_quantity == 8
     assert StockMovement.objects.filter(movement_type="INVENTORY_ADJUSTMENT").count() == 1
+
+
+def test_inventory_closed_session_redirects_confirmation_pages(inventory_client):
+    client, actor, product = inventory_client
+    session = services.start_inventory(
+        actor=actor, request_id=uuid.uuid4(), product_ids=[product.pk]
+    )
+    services.record_count(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        session_id=session.pk,
+        product_id=product.pk,
+        counted_physical=0,
+    )
+    session.refresh_from_db()
+    services.confirm_inventory(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        session_id=session.pk,
+        expected_version=session.version,
+        reason="Confirmado",
+    )
+    for name in ("inventory_confirm", "inventory_cancel"):
+        response = client.get(reverse(f"inventory:{name}", args=[session.pk]))
+        assert response.status_code == 302
+        assert response.url == reverse("inventory:inventory_detail", args=[session.pk])
 
 
 def test_inventory_cancel_page_keeps_stock(inventory_client):

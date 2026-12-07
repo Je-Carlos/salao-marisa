@@ -318,6 +318,7 @@ class SaleReplacement(LoginRequiredMixin, View):
                     complement_payments=payment_rows(complement),
                     refund_justification=request.POST.get("refund_justification", ""),
                     sale_date=request.POST.get("sale_date") or None,
+                    below_cost_confirmed=request.POST.get("below_cost_confirmed") == "on",
                 )
             except (ValidationError, ValueError) as exc:
                 context["error"] = (
@@ -429,15 +430,17 @@ class SaleHistory(LoginRequiredMixin, ListView):
                 queryset = queryset.filter(sale_number=int(query))
             else:
                 queryset = queryset.filter(customer_name__icontains=query)
-        for key, lookup in (("from", "sale_date__gte"), ("to", "sale_date__lte")):
+        for key, lookup in (("from", "gte"), ("to", "lte")):
             value = self.request.GET.get(key)
             if value:
                 try:
-                    queryset = queryset.filter(
-                        **{lookup: datetime.strptime(value, "%Y-%m-%d").date()}
-                    )
+                    day = datetime.strptime(value, "%Y-%m-%d").date()
                 except ValueError:
                     return queryset.none()
+                field = "cancelled_at__date" if status == Sale.Status.CANCELLED else "sale_date"
+                queryset = queryset.filter(**{f"{field}__{lookup}": day})
+        if status == Sale.Status.CANCELLED:
+            return queryset.order_by("-cancelled_at", "-pk")
         return queryset.order_by("-sale_date", "-pk")
 
 
@@ -455,5 +458,6 @@ class SaleDetail(LoginRequiredMixin, DetailView):
         context["cancellation_items"] = self.object.cancellation_items.select_related(
             "sale_item"
         ).order_by("pk")
+        context["payment_events"] = self.object.payment_events.order_by("pk")
         context["replacement"] = self.object.replacements.first()
         return context

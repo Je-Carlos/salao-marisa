@@ -487,6 +487,8 @@ def _quantity_value(balance, quantity, unit_cost):
 
 
 def _correction_preview(movement, balance, quantity, value, unit_cost):
+    if movement.sale_item_id:
+        raise ValidationError("Movimentos de venda são corrigidos pelo cancelamento ou troca.")
     if movement.reversal_of_id:
         raise ValidationError("Corrija este movimento por ajuste justificado vinculado.")
     remaining_q, remaining_v = _remaining(movement)
@@ -671,6 +673,8 @@ def record_count(*, actor, request_id, session_id, product_id, counted_physical,
         count.notes = notes
         count.full_clean()
         count.save()
+        session.version += 1
+        session.save(update_fields=["version"])
         record_event(
             actor=actor,
             action="inventory.count_recorded",

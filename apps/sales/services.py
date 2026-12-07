@@ -576,7 +576,9 @@ def _decompose_cancellation(sale, items, *, allow_kept):
         returned_cost, kept_cost, lost_cost = _allocate_amount(
             item.cost_total, [returned, kept, lost], MICRO
         )
-        kept_net = _allocate_amount(item.net_total, [returned, kept, lost], CENT)[1]
+        returned_net, kept_net, lost_net = _allocate_amount(
+            item.net_total, [returned, kept, lost], CENT
+        )
         rows.append(
             {
                 "sale_item": item,
@@ -586,7 +588,9 @@ def _decompose_cancellation(sale, items, *, allow_kept):
                 "returned_cost": returned_cost,
                 "kept_cost": kept_cost,
                 "lost_cost": lost_cost,
+                "returned_net": returned_net,
                 "kept_net": kept_net,
+                "lost_net": lost_net,
             }
         )
     if seen != set(sale_items):
@@ -708,10 +712,15 @@ def cancel_sale(
             raise ValidationError("Venda alterada por outra sessão. Recarregue e revise.")
         justification = _required_text(reason, "Informe o motivo do cancelamento.")
         rows = _decompose_cancellation(sale, items, allow_kept=False)
-        clean_refunds, _ = _validate_refunds(refunds, sale.net_total)
+        returned_net = sum((row["returned_net"] for row in rows), Decimal("0.00"))
+        clean_refunds, _ = _validate_refunds(refunds, returned_net, label="Reembolso")
         refund_note = (refund_justification or "").strip()
         if not clean_refunds and not refund_note:
             raise ValidationError("Informe o reembolso efetuado ou justifique a ausência.")
+        if clean_refunds:
+            original_methods = set(sale.payments.values_list("payment_method", flat=True))
+            if any(refund["payment_method"] not in original_methods for refund in clean_refunds):
+                raise ValidationError("Forma de reembolso não utilizada na venda.")
         _return_eligible_units(sale=sale, rows=rows, actor=actor, request_id=request_id)
         _write_cancellation_details(sale, rows)
         _write_refund_events(
@@ -816,9 +825,9 @@ def _compose_replacement(rows, new_items, products):
     for row in rows:
         product_id = row["sale_item"].product_id
         composition[product_id] = {
-            "kept_quantity": row["kept_quantity"],
-            "kept_net": row["kept_net"],
-            "kept_cost": row["kept_cost"],
+            "retained_quantity": row["kept_quantity"] + row["lost_quantity"],
+            "retained_net": row["kept_net"] + row["lost_net"],
+            "retained_cost": row["kept_cost"] + row["lost_cost"],
             "original_item": row["sale_item"],
             "new_quantity": 0,
             "new_net": Decimal("0.00"),
@@ -831,9 +840,9 @@ def _compose_replacement(rows, new_items, products):
         entry = composition.setdefault(
             row["product_id"],
             {
-                "kept_quantity": 0,
-                "kept_net": Decimal("0.00"),
-                "kept_cost": Decimal("0.000000"),
+                "retained_quantity": 0,
+                "retained_net": Decimal("0.00"),
+                "retained_cost": Decimal("0.000000"),
                 "original_item": None,
                 "new_quantity": 0,
                 "new_net": Decimal("0.00"),
@@ -846,10 +855,10 @@ def _compose_replacement(rows, new_items, products):
     composed = []
     for product_id in sorted(composition):
         entry = composition[product_id]
-        quantity = entry["kept_quantity"] + entry["new_quantity"]
+        quantity = entry["retained_quantity"] + entry["new_quantity"]
         if quantity == 0:
             continue
-        desired_net = entry["kept_net"] + entry["new_net"]
+        desired_net = entry["retained_net"] + entry["new_net"]
         original = entry["original_item"]
         unit_price = entry["new_unit_price"] if entry["new_quantity"] else original.unit_price
         gross = rounded(unit_price * quantity, CENT)
@@ -902,6 +911,7 @@ def create_replacement(
     complement_payments=None,
     refund_justification="",
     sale_date=None,
+    below_cost_confirmed=False,
 ):
     payload = _replacement_payload(
         sale_id,
@@ -913,6 +923,7 @@ def create_replacement(
         refund_justification,
         sale_date,
     )
+    payload["below_cost_confirmed"] = bool(below_cost_confirmed)
 
     def action():
         original = Sale.objects.select_for_update().get(pk=sale_id)
@@ -924,9 +935,13 @@ def create_replacement(
             raise ValidationError("Venda alterada por outra sessão. Recarregue e revise.")
         if Sale.objects.filter(replacement_of=original).exists():
             raise ValidationError("Esta venda já possui substituta vinculada.")
-        justification = _required_text(reason, "Informe o motivo do cancelamento.")
+        justification = _required_text(reason, "Informe o motivo da troca.")
         rows = _decompose_cancellation(original, items, allow_kept=True)
         clean_new = _validate_new_items(new_items)
+        if not clean_new and all(
+            row["returned_quantity"] == 0 and row["lost_quantity"] == 0 for row in rows
+        ):
+            raise ValidationError("A troca não tem diferença física ou comercial.")
         product_ids = {row["sale_item"].product_id for row in rows} | {
             row["product_id"] for row in clean_new
         }
@@ -1018,9 +1033,14 @@ def create_replacement(
         new_cost_by_item = {
             item.pk: cost for (item, _), cost in zip(new_pairs, new_costs, strict=True)
         }
+        below_cost = any(
+            cost > entry["new_net"] for (_, entry), cost in zip(new_pairs, new_costs, strict=True)
+        )
+        if below_cost and not below_cost_confirmed:
+            raise ValidationError("Itens novos abaixo do custo exigem confirmação explícita.")
         cost_total = Decimal("0.000000")
         for item, entry in created_items:
-            total = entry["kept_cost"] + new_cost_by_item.get(item.pk, Decimal("0.000000"))
+            total = entry["retained_cost"] + new_cost_by_item.get(item.pk, Decimal("0.000000"))
             item.cost_total = total
             item.unit_cost_snapshot = rounded(total / item.quantity)
             item.save(update_fields=["cost_total", "unit_cost_snapshot"])
@@ -1090,6 +1110,9 @@ def create_replacement(
         replacement.status = Sale.Status.COMPLETED
         replacement.completed_by = actor
         replacement.completed_at = timezone.now()
+        if below_cost:
+            replacement.below_cost_confirmed_at = timezone.now()
+            replacement.below_cost_confirmed_by = actor
         replacement.version += 1
         replacement.full_clean()
         replacement.save()

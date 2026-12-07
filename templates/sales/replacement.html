@@ -14,11 +14,16 @@
 </tbody></table></div>
 <h2 class="h4">Itens novos ou acrescentados</h2>
 {{ new_items.management_form }}{{ new_items.non_form_errors }}
-{% for line in new_items %}<fieldset class="border rounded p-3 mb-3"><legend class="h6">Item novo {{ forloop.counter }}</legend>{% include 'inventory/fields.html' with form=line %}</fieldset>{% endfor %}
+<div id="new-item-lines">{% for line in new_items %}<fieldset class="border rounded p-3 mb-3"><legend class="h6">Item novo {{ forloop.counter }}</legend>{% include 'inventory/fields.html' with form=line %}</fieldset>{% endfor %}</div>
+<template id="new-item-empty-line"><fieldset class="border rounded p-3 mb-3"><legend class="h6">Novo item</legend>{% include 'inventory/fields.html' with form=new_items.empty_form %}</fieldset></template>
+<button type="button" class="btn btn-outline-secondary mb-3" data-add-formset-line data-prefix="new_items" data-template="new-item-empty-line" data-target="new-item-lines" data-max="100">Adicionar item novo</button>
 <h2 class="h4">Complemento recebido</h2>
 <p>Informe apenas o valor adicional. Pagamentos reaproveitados preservam a forma original.</p>
 {{ complement.management_form }}{{ complement.non_form_errors }}
-{% for line in complement %}<fieldset class="border rounded p-3 mb-3"><legend class="h6">Complemento {{ forloop.counter }}</legend>{% include 'inventory/fields.html' with form=line %}</fieldset>{% endfor %}
+<div id="complement-lines">{% for line in complement %}<fieldset class="border rounded p-3 mb-3"><legend class="h6">Complemento {{ forloop.counter }}</legend>{% include 'inventory/fields.html' with form=line %}</fieldset>{% endfor %}</div>
+<template id="complement-empty-line"><fieldset class="border rounded p-3 mb-3"><legend class="h6">Novo complemento</legend>{% include 'inventory/fields.html' with form=complement.empty_form %}</fieldset></template>
+<button type="button" class="btn btn-outline-secondary mb-3" data-add-formset-line data-prefix="complement" data-template="complement-empty-line" data-target="complement-lines" data-max="10">Adicionar complemento</button>
+<div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="below-cost-confirmed" name="below_cost_confirmed"><label class="form-check-label" for="below-cost-confirmed">Confirmo itens novos abaixo do custo</label></div>
 <div class="mb-3"><label class="form-label" for="trade-reason">Motivo da troca</label><textarea class="form-control" id="trade-reason" name="reason" rows="2" required>{{ reason }}</textarea></div>
 <div class="mb-3"><label class="form-label" for="trade-refund">Observação sobre diferença devolvida</label><textarea class="form-control" id="trade-refund" name="refund_justification" rows="2">{{ refund_justification }}</textarea></div>
 <button class="btn btn-primary" type="submit">Registrar troca</button>

@@ -156,6 +156,15 @@ def test_draft_can_be_edited_but_not_after_completion(actor, product):
 
 
 def test_cancel_transition_preserves_totals_and_allows_refund_event(completed, actor):
+    from apps.sales.models import SaleCancellationItem
+
+    item = completed.items.get()
+    SaleCancellationItem.objects.create(
+        sale=completed,
+        sale_item=item,
+        returned_quantity=item.quantity,
+        returned_cost=item.cost_total,
+    )
     operation = completed.payment_events.get().operation
     PaymentEvent.objects.create(
         sale=completed,
@@ -192,8 +201,86 @@ def test_cancel_transition_rejects_financial_changes(completed, actor):
 
 
 def test_cancelled_status_requires_actor_and_time(completed, actor):
+    from apps.sales.models import SaleCancellationItem
+
+    item = completed.items.get()
+    SaleCancellationItem.objects.create(
+        sale=completed,
+        sale_item=item,
+        returned_quantity=item.quantity,
+        returned_cost=item.cost_total,
+    )
     with pytest.raises(IntegrityError, match="sale_status_consistent"), transaction.atomic():
         Sale.objects.filter(pk=completed.pk).update(status=Sale.Status.CANCELLED)
+
+
+def test_direct_cancel_without_decomposition_is_rejected(completed, actor):
+    with pytest.raises(DatabaseError, match="decomposition"), transaction.atomic():
+        Sale.objects.filter(pk=completed.pk).update(
+            status=Sale.Status.CANCELLED,
+            cancelled_at=timezone.now(),
+            cancelled_by=actor,
+            cancellation_reason="Sem decomposição",
+        )
+
+
+def test_completed_sale_rejects_receipt_event(completed, actor):
+    operation = completed.payment_events.get().operation
+    with pytest.raises(DatabaseError, match="immutable"), transaction.atomic():
+        PaymentEvent.objects.create(
+            sale=completed,
+            event_type=PaymentEvent.Type.RECEIPT,
+            payment_method=SalePayment.Method.CASH,
+            amount=Decimal("999"),
+            effective_date=timezone.localdate(),
+            operation=operation,
+            created_by=actor,
+        )
+
+
+def test_completed_payment_cannot_move_to_draft(completed, actor, product):
+    draft = services.create_draft(
+        actor=actor,
+        request_id=uuid.uuid4(),
+        data={
+            "sale_date": timezone.localdate(),
+            "items": [
+                {
+                    "product_id": product.pk,
+                    "quantity": 1,
+                    "unit_price": Decimal("30"),
+                    "discount_type": "NONE",
+                    "discount_input": 0,
+                }
+            ],
+        },
+    )
+    payment = completed.payments.get()
+    with pytest.raises(DatabaseError, match="immutable"), transaction.atomic():
+        SalePayment.objects.filter(pk=payment.pk).update(sale=draft)
+
+
+def test_sale_movement_cannot_be_corrected(completed, actor):
+    from apps.inventory import services as inventory_services
+    from apps.inventory.models import StockBalance
+
+    movement = completed.items.get().movements.get()
+    before = StockBalance.objects.get(pk=movement.product_id)
+    with pytest.raises(ValidationError, match="cancelamento ou troca"):
+        inventory_services.preview_correction(movement_id=movement.pk)
+    with pytest.raises(ValidationError, match="cancelamento ou troca"):
+        inventory_services.correct_movement(
+            actor=actor,
+            request_id=uuid.uuid4(),
+            movement_id=movement.pk,
+            expected_version=movement.stock_version,
+            reason="Tentativa",
+        )
+    after = StockBalance.objects.get(pk=movement.product_id)
+    assert (after.physical_quantity, after.stock_value) == (
+        before.physical_quantity,
+        before.stock_value,
+    )
 
 
 def test_replacement_link_is_unique(actor, product):
